@@ -176,25 +176,10 @@ class Stepform_Value extends CommonDBTM
 
                     $metafield = new Field();
                     if ($metafield->getFromDB($fields_id)) {
-                        if ($metafield->fields["type"] == "basket") {
-                            if (isset($_SESSION['plugin_metademands'][$field["plugin_metademands_metademands_id"]]['quantities'])) {
-                                $quantities = $_SESSION['plugin_metademands'][$field["plugin_metademands_metademands_id"]]['quantities'];
-                                if (isset($quantities[$fields_id])) {
-                                    foreach ($quantities[$fields_id] as $k => $q) {
-                                        if ($q > 0) {
-                                            $field['value'] = json_encode($quantities[$fields_id]);
-                                            $_SESSION['plugin_metademands'][$metademands_id]['fields'][$fields_id] = $quantities[$fields_id];
-                                        }
-                                    }
-                                }
-                            } else {
-                                $field['value'] = json_encode($values[$fields_id]);
-                                $_SESSION['plugin_metademands'][$metademands_id]['fields'][$fields_id] = $values[$fields_id];
-                            }
-                        } else {
-                            $field['value'] = json_encode($values[$fields_id]);
-                            $_SESSION['plugin_metademands'][$metademands_id]['fields'][$fields_id] = $values[$fields_id];
-                        }
+                        // A basket asking for quantities gets them as its value (Step::getForwarding()):
+                        // never those the session holds, which its actor did not post for this step
+                        $field['value'] = json_encode($values[$fields_id]);
+                        $_SESSION['plugin_metademands'][$metademands_id]['fields'][$fields_id] = $values[$fields_id];
                     }
                 }
                 $field['value2'] = '';
@@ -215,27 +200,121 @@ class Stepform_Value extends CommonDBTM
     }
 
     /**
-     * @param $plugin_metademands_metademands_id
-     * @param $plugin_metademands_forms_id
+     * The values a step form holds: the most recent row of each field wins. setFormValues()
+     * appended one row per field and per forwarding, and a read without order left the
+     * winner to chance. Decoded as they go in session (JSON lists of checkboxes, multiple
+     * lists, baskets...); the "<id>-2" key (second value of the field) is set only when the
+     * row carries one, so an empty value2 of a later row clears the previous one.
+     *
+     * @param int $stepforms_id
+     *
+     * @return array<int|string, mixed> values keyed by field id, and "<id>-2"
+     */
+    public static function getStoredValues(int $stepforms_id): array
+    {
+        $values = [];
+        if ($stepforms_id <= 0) {
+            return $values;
+        }
+
+        $rows = (new self())->find(['plugin_metademands_stepforms_id' => $stepforms_id], ['id ASC']);
+        foreach ($rows as $row) {
+            $fields_id = (int) $row['plugin_metademands_fields_id'];
+            $values[$fields_id] = self::decodeStoredValue($row['value']);
+            unset($values[$fields_id . '-2']);
+            if (!empty($row['value2'])) {
+                $values[$fields_id . '-2'] = self::decodeStoredValue($row['value2']);
+            }
+        }
+
+        return $values;
+    }
+
+    /**
+     * Write the values of a forwarding without piling them up: the rows of the purged fields
+     * are deleted first, then the fields of $form are written once (setFormValues()).
+     *
+     * The caller purges the fields of the blocks the actor may fill (and those the step forms
+     * stored for the whole form before), and writes the fields he filled only: the rows of the
+     * blocks filled by the previous actors are never touched.
+     *
+     * @param int                              $metademands_id
+     * @param list<int>                        $purge_ids    fields whose rows are deleted
+     * @param array<int, array<string, mixed>> $form         fields to write, keyed by id
+     * @param array<int|string, mixed>         $values       values keyed by field id, and "<id>-2"
+     * @param int                              $stepforms_id
+     *
+     * @return void
+     */
+    public static function replaceFormValues(
+        int $metademands_id,
+        array $purge_ids,
+        array $form,
+        array $values,
+        int $stepforms_id
+    ): void {
+        if ($stepforms_id <= 0) {
+            return;
+        }
+
+        $purge_ids = array_values(array_unique(array_map('intval', $purge_ids)));
+        if ($purge_ids !== []) {
+            (new self())->deleteByCriteria([
+                'plugin_metademands_stepforms_id' => $stepforms_id,
+                'plugin_metademands_fields_id'    => $purge_ids,
+            ]);
+        }
+
+        self::setFormValues($metademands_id, $form, $values, $stepforms_id);
+    }
+
+    /**
+     * Put the values of a step form in the session of its meta-demand, as getStoredValues()
+     * reads them: one value per field, the most recent.
+     *
+     * @param int|string $plugin_metademands_metademands_id
+     * @param int|string $plugin_metademands_forms_id step form
+     *
+     * @return void
      */
     public static function loadFormValues($plugin_metademands_metademands_id, $plugin_metademands_forms_id)
     {
-        $form_value   = new self();
-        $forms_values = $form_value->find(['plugin_metademands_stepforms_id' => $plugin_metademands_forms_id]);
+        $metademands_id = (int) $plugin_metademands_metademands_id;
+        $stepforms_id   = (int) $plugin_metademands_forms_id;
+        $stored         = self::getStoredValues($stepforms_id);
 
-        $_SESSION['plugin_metademands'][$plugin_metademands_metademands_id]['plugin_metademands_stepforms_id'] = $plugin_metademands_forms_id;
-        Signature::registerLoadedValues(array_column($forms_values, 'value', 'plugin_metademands_fields_id'));
-        foreach ($forms_values as $values) {
-            if (isset($_SESSION['plugin_metademands'][$plugin_metademands_metademands_id]['fields'][$values['plugin_metademands_fields_id']])) {
-                unset($_SESSION['plugin_metademands'][$plugin_metademands_metademands_id]['fields'][$values['plugin_metademands_fields_id']]);
-            }
-            if (isset($_SESSION['plugin_metademands'][$plugin_metademands_metademands_id]['fields'][$values['plugin_metademands_fields_id'] . "-2"])) {
-                unset($_SESSION['plugin_metademands'][$plugin_metademands_metademands_id]['fields'][$values['plugin_metademands_fields_id'] . "-2"]);
-            }
-            $_SESSION['plugin_metademands'][$plugin_metademands_metademands_id]['fields'][$values['plugin_metademands_fields_id']] = json_decode($values['value'], true) ?? $values['value'];
-            if (!empty($values['value2'])) {
-                $_SESSION['plugin_metademands'][$plugin_metademands_metademands_id]['fields'][$values['plugin_metademands_fields_id'] . "-2"] = json_decode($values['value2'], true) ?? $values['value2'];
+        $_SESSION['plugin_metademands'][$metademands_id]['plugin_metademands_stepforms_id'] = $stepforms_id;
+        // A signature is the value of its own field: the "<id>-2" keys carry none
+        Signature::registerLoadedValues(array_filter($stored, 'is_int', ARRAY_FILTER_USE_KEY));
+
+        // A stored field replaces both values the session had for it: its "<id>-2" is only
+        // put back when stored
+        foreach (array_keys($stored) as $key) {
+            if (is_int($key)) {
+                unset(
+                    $_SESSION['plugin_metademands'][$metademands_id]['fields'][$key],
+                    $_SESSION['plugin_metademands'][$metademands_id]['fields'][$key . '-2'],
+                );
             }
         }
+        foreach ($stored as $key => $value) {
+            $_SESSION['plugin_metademands'][$metademands_id]['fields'][$key] = $value;
+        }
+    }
+
+    /**
+     * A stored value as the session holds it: the JSON of a list decoded, anything else as is.
+     *
+     * @param string|null $value
+     *
+     * @return mixed
+     */
+    private static function decodeStoredValue(?string $value): mixed
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        return json_decode($value, true) ?? $value;
     }
 }

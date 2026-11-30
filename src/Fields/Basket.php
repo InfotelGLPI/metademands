@@ -692,28 +692,46 @@ class Basket extends CommonDBTM
         FieldOption::displayHiddenTrigger($data, ['name' => 'field[' . $data['id'] . ']', 'match' => 'prefix'], 'checked', $options);
     }
 
-    public static function blocksHiddenScript($data)
+    /**
+     * The block trigger of the field (FieldOption::displayBlockTrigger()) without the value kept in
+     * session: what the wizard listens to and how it compares, which the server reads as well
+     * (FieldOption::getBlockVisibility()). With quantities: any quantity above zero; otherwise
+     * the boxes checked, value -1: any of them.
+     *
+     * @param array<string, mixed> $data the field, with its options
+     *
+     * @return array{source: array<string, string>, mode: string, options: array<string, mixed>}|null
+     */
+    public static function getBlockTriggerConfig(array $data): ?array
     {
         $custom_values = isset($data['custom_values']) ? FieldParameter::_unserialize($data['custom_values']) : [];
         if (isset($custom_values[0]) && $custom_values[0] == 1) {
-            // With quantities: any quantity above zero
-            FieldOption::displayBlockTrigger(
-                $data,
-                ['name' => 'quantity[' . $data['id'] . ']', 'match' => 'prefix'],
-                'quantity',
-                [],
-            );
-            return;
+            return [
+                'source'  => ['name' => 'quantity[' . $data['id'] . ']', 'match' => 'prefix'],
+                'mode'    => 'quantity',
+                'options' => [],
+            ];
         }
-        $values = $data['value'] ?? [];
-        $values = is_array($values) ? $values : [$values];
-        $options = [
-            'any' => [-1],
+
+        return [
+            'source'  => ['name' => 'field[' . $data['id'] . ']', 'match' => 'prefix'],
+            'mode'    => 'checked',
+            'options' => ['any' => [-1]],
         ];
-        if (count($values) > 0) {
-            $options['restore'] = ['check' => array_map('strval', array_values($values))];
+    }
+
+    public static function blocksHiddenScript($data)
+    {
+        $config  = self::getBlockTriggerConfig($data);
+        $options = $config['options'];
+        if ($config['mode'] === 'checked') {
+            $values = $data['value'] ?? [];
+            $values = is_array($values) ? $values : [$values];
+            if (count($values) > 0) {
+                $options['restore'] = ['check' => array_map('strval', array_values($values))];
+            }
         }
-        FieldOption::displayBlockTrigger($data, ['name' => 'field[' . $data['id'] . ']', 'match' => 'prefix'], 'checked', $options);
+        FieldOption::displayBlockTrigger($data, $config['source'], $config['mode'], $options);
     }
     /**
      * Label and value of one field of a basket, as a pair of table cells. The method

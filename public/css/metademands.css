@@ -411,6 +411,22 @@ button.clear-basket {
     display: none;
 }
 
+/* Block a previous actor of the step form filled: consulted in place, read only (inert body,
+   see templates/wizard/block_content.html.twig) */
+.md-step-locked > .card-body[inert] {
+    opacity: .7;
+}
+
+.md-step-locked > .card-body[inert] .form-control,
+.md-step-locked > .card-body[inert] .form-select,
+.md-step-locked > .card-body[inert] .select2-selection {
+    background-color: var(--tblr-bg-surface-secondary, #f6f8fb);
+}
+
+.nav-link.tablinks.md-tab-locked {
+    color: var(--tblr-secondary);
+}
+
 .alertelt .alertelttext {
     visibility: hidden;
     color: red;

@@ -326,17 +326,34 @@ class Radio extends CommonDBTM
         FieldOption::displayHiddenTrigger($data, ['name' => 'field[' . $data['id'] . ']', 'match' => 'prefix'], 'checked', $options);
     }
 
+    /**
+     * The block trigger of the field (FieldOption::displayBlockTrigger()) without the value kept in
+     * session: what the wizard listens to and how it compares, which the server reads as well
+     * (FieldOption::getBlockVisibility()). Values 0 and -1: any button checked.
+     *
+     * @param array<string, mixed> $data the field, with its options
+     *
+     * @return array{source: array<string, string>, mode: string, options: array<string, mixed>}|null
+     */
+    public static function getBlockTriggerConfig(array $data): ?array
+    {
+        return [
+            'source'  => ['name' => 'field[' . $data['id'] . ']', 'match' => 'prefix'],
+            'mode'    => 'checked',
+            'options' => ['any' => [0, -1]],
+        ];
+    }
+
     public static function blocksHiddenScript($data)
     {
-        $values = $data['value'] ?? [];
-        $values = is_array($values) ? $values : [$values];
-        $options = [
-            'any' => [0, -1],
-        ];
+        $config  = self::getBlockTriggerConfig($data);
+        $options = $config['options'];
+        $values  = $data['value'] ?? [];
+        $values  = is_array($values) ? $values : [$values];
         if (count($values) > 0) {
             $options['restore'] = ['check' => array_map('strval', array_values($values))];
         }
-        FieldOption::displayBlockTrigger($data, ['name' => 'field[' . $data['id'] . ']', 'match' => 'prefix'], 'checked', $options);
+        FieldOption::displayBlockTrigger($data, $config['source'], $config['mode'], $options);
     }
 
     public static function checkConditions($data, $metaparams)

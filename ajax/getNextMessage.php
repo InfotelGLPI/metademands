@@ -28,6 +28,7 @@
  */
 
 use Glpi\Exception\Http\AccessDeniedHttpException;
+use GlpiPlugin\Metademands\Group;
 use GlpiPlugin\Metademands\Metademand;
 use GlpiPlugin\Metademands\Step;
 
@@ -48,6 +49,13 @@ $metademands = new Metademand();
 if (
     !$metademands->getFromDB((int) $_POST['plugin_metademands_metademands_id'])
     || !Session::haveAccessToEntity($metademands->fields['entities_id'], $metademands->fields['is_recursive'])
+    // The groups the form is restricted to, as the wizard; the next actors of a step form (loaded by
+    // ajax/loadstepform.php, which checks them) need not be in them
+    || !(
+        Metademand::canCreate()
+        || Group::isUserHaveRight($metademands->getID())
+        || ($_SESSION['plugin_metademands'][$metademands->getID()]['plugin_metademands_stepforms_id'] ?? 0) > 0
+    )
 ) {
     throw new AccessDeniedHttpException();
 }

@@ -108,6 +108,17 @@ class Ticket_Task extends CommonDBTM
         return false;
     }
 
+    public function post_addItem()
+    {
+        parent::post_addItem();
+
+        // A son ticket of the meta-demand: linked, as its parent, to the tickets chosen in the form
+        Metademand::linkSonTickets(
+            (int) ($this->fields['tickets_id'] ?? 0),
+            (int) ($this->fields['parent_tickets_id'] ?? 0),
+        );
+    }
+
     public static function install(Migration $migration)
     {
         global $DB;

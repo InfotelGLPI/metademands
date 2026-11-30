@@ -117,6 +117,11 @@ function isMandatory(field) {
     if (field.querySelector('input[isswitch]') !== null) {
         return false;
     }
+    // A block a previous actor of the step form filled (data-md-locked): consulted read only,
+    // nothing left to fill in it
+    if (field.closest('[data-md-locked]') !== null) {
+        return false;
+    }
     const mark = field.querySelector('.metademands_wizard_red');
     return mark !== null && mark.textContent.includes('*') && isShown(field);
 }

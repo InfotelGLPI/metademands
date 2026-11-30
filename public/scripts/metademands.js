@@ -163,6 +163,12 @@ function plugin_metademands_wizard_validateForm(metademandparams)
         var x = document.getElementsByClassName('tab-nostep');
     }
 
+    // A tab a previous actor filled is consulted read only: nothing of it to validate
+    if (metademandparams.use_as_step == 1
+        && plugin_metademands_wizard_isLockedTab(x[metademandparams.currentTab])) {
+        return true;
+    }
+
     if (typeof x[metademandparams.currentTab] !== 'undefined') {
         //only inputs with div visible
         const inputs = x[metademandparams.currentTab].getElementsByTagName('input');
@@ -695,6 +701,9 @@ function plugin_metademands_wizard_showTab(firstnumTab, metademandparams, metade
 
 
     //First loading of first tab
+    // "Previous" goes back to any tab before, the start tab of a step form included: the tabs the
+    // previous actors filled are consulted read only (data-md-locked), firstnumTab only tells
+    // where the actor starts
     if (metademandparams.currentTab == 0) {
         document.getElementById('prevBtn').style.display = 'none';
     } else {
@@ -702,18 +711,11 @@ function plugin_metademands_wizard_showTab(firstnumTab, metademandparams, metade
     }
     if (typeof x[metademandparams.currentTab] !== 'undefined') {
         x[metademandparams.currentTab].style.display = 'block';
-    }
-    //... and fix the Previous/Next buttons:
-    if (typeof firstnumTab !== 'undefined') {
-        if (metademandparams.currentTab == firstnumTab) {
-            document.getElementById('prevBtn').style.display = 'none';
-        } else {
-            document.getElementById('prevBtn').style.display = 'inline';
-        }
+        plugin_metademands_wizard_resizeLockedEditors(x[metademandparams.currentTab]);
     }
 
+    // A request already sent is no draft of the actor
     if (metademandparams.updatestepform == 1) {
-        document.getElementById('prevBtn').style.display = 'none';
         if (document.getElementById('button_save_draft') != null) {
             document.getElementById('button_save_draft').style.display = 'none';
         }
@@ -754,37 +756,38 @@ function plugin_metademands_wizard_displayStepButton(metademandparams)
         //     x[i + 1] = tabs[i];
         // }
 
-        let create = false;
         const asArray = Array.from(x);
-        const displayed = asArray.find(e => e.style.display == 'block');
+        const current = asArray.findIndex(e => e.style.display == 'block');
 
-        let nextTab = asArray.indexOf(displayed) + 1;
+        let nextTab = current + 1;
 
         while (nextTab < x.length && x[nextTab].firstChild.style.display == 'none') {
             nextTab = nextTab + 1;
         }
 
-        if (x[nextTab] != undefined) {
-            let bloc = x[nextTab].firstChild.getAttribute('bloc-id');
-
-            let id_bloc = parseInt(bloc.replace('bloc', ''));
-
-            if (typeof metademandparams !== 'undefined') {
-                if (!metademandparams.listStepBlock.includes(id_bloc)) {
-                    create = true;
-                }
-            }
-        }
+        // The next tab is the one of another actor: "Next" hands the request over (the same rule
+        // as plugin_metademands_wizard_nextBtn()), the request is created only when none is left
+        const boundary = plugin_metademands_wizard_stepBoundary(x, metademandparams);
+        const forwards = nextTab >= boundary && boundary < x.length;
+        // A tab a previous actor filled, or any tab before the start (the information of the form),
+        // consulted only: "Next" moves on to the start at most (plugin_metademands_wizard_nextBtn())
+        const start = plugin_metademands_wizard_stepStart(x, metademandparams);
+        const consulted = plugin_metademands_wizard_isLockedTab(x[current]) || current < start;
+        // The change option hands the request over from a tab the actor fills only
+        const editable = !consulted;
 
         if (metademandparams.seeform == 0) {
             document.getElementById('nextBtn').style.display = 'inline';
-            if (nextTab >= x.length) {
+            if (consulted) {
+                plugin_metademands_wizard_setNextBtnTitle('next');
+                document.getElementById('nextBtn2').style.display = 'none';
+            } else if (nextTab >= x.length && !forwards) {
                 plugin_metademands_wizard_setNextBtnTitle('submit');
             } else {
-                if (create) {
+                if (forwards) {
                     plugin_metademands_wizard_setNextBtnTitle('submitstep');
                     document.getElementById('nextBtn2').style.display = 'none';
-                } else if (metademandparams.changestepbystepoption) {
+                } else if (metademandparams.changestepbystepoption && editable) {
                     plugin_metademands_wizard_setNextBtnTitle('submitstep');
                     document.getElementById('nextBtn2').style.display = 'inline';
                 } else {
@@ -932,6 +935,17 @@ async function plugin_metademands_wizard_nextBtn(n, firstnumTab, metademandparam
             }
         }
     }
+    // Step by step, judged before leaving the tab on what the browser shows, as the server judges
+    // the route (Step::getRoute()): the boundary is the first tab of another actor after the start
+    const step_mode = metademandparams.use_as_step == 1;
+    const leaving = metademandparams.currentTab;
+    const boundary = step_mode ? plugin_metademands_wizard_stepBoundary(x, metademandparams) : x.length;
+    // The change option hands the request over from a tab the actor fills only, never from a tab a
+    // previous actor filled
+    const leaving_editable = step_mode
+        && !plugin_metademands_wizard_isLockedTab(x[leaving])
+        && leaving >= plugin_metademands_wizard_stepStart(x, metademandparams);
+
     // Increase or decrease the current tab by 1:
     let nextTab = metademandparams.currentTab + n;
     // Hide the current tab:
@@ -974,8 +988,28 @@ async function plugin_metademands_wizard_nextBtn(n, firstnumTab, metademandparam
         }
     }
 
+    // From a tab consulted only (filled by a previous actor, or before the start: the information of the
+    // form), "Next" goes to the start of the actor at most, shown even when its block is hidden as on
+    // loading (plugin_metademands_wizard_findFirstTab()): neither handed over nor created from there
+    if (step_mode && n > 0) {
+        const start = plugin_metademands_wizard_stepStart(x, metademandparams);
+        if ((plugin_metademands_wizard_isLockedTab(x[leaving]) || leaving < start)
+            && (createNow || metademandparams.currentTab >= boundary || metademandparams.currentTab >= x.length)) {
+            metademandparams.currentTab = start;
+            createNow = false;
+        }
+    }
+
+    // The tab of another actor reached: the request is handed over there. The end of the form creates
+    // the request only when no such tab is left on the way.
+    let forward_tab = null;
+    if (step_mode && boundary < x.length
+        && (metademandparams.currentTab >= boundary || createNow)) {
+        forward_tab = boundary;
+    }
+
     // if you have reached the end of the form...
-    if (metademandparams.currentTab >= x.length || createNow) {
+    if (forward_tab === null && (metademandparams.currentTab >= x.length || createNow)) {
         document.getElementById('nextBtn').style.display = 'none';
         // ... the form gets submitted:
         if (typeof tinyMCE !== 'undefined') {
@@ -1070,6 +1104,19 @@ async function plugin_metademands_wizard_nextBtn(n, firstnumTab, metademandparam
 
     if (metademandparams.use_as_step == 1
         && typeof metademandparams !== 'undefined') {
+        // The change option: the main button hands the request over at the next tab, one of the actor
+        // up to the boundary, from a tab he fills
+        if (forward_tab === null
+            && x[metademandparams.currentTab] !== undefined
+            && metademandparams.changestepbystepoption
+            && !ischangestepbystepoption
+            && leaving_editable) {
+            forward_tab = metademandparams.currentTab;
+        }
+        if (forward_tab !== null) {
+            metademandparams.currentTab = forward_tab;
+        }
+
         if (x[metademandparams.currentTab] !== undefined) {
             let bloc = x[metademandparams.currentTab].firstChild.getAttribute('bloc-id');
             let id_bloc = parseInt(bloc.replace('bloc', ''));
@@ -1080,7 +1127,7 @@ async function plugin_metademands_wizard_nextBtn(n, firstnumTab, metademandparam
                 document.querySelector('.scrollable-tabs').scrollBy({left: 150, behavior: 'smooth'});
             }
 
-            if (!metademandparams.listStepBlock.includes(id_bloc)|| (metademandparams.changestepbystepoption && !ischangestepbystepoption)) {
+            if (forward_tab !== null) {
                 if (typeof tinyMCE !== 'undefined') {
                     tinyMCE.triggerSave();
                 }
@@ -1094,11 +1141,19 @@ async function plugin_metademands_wizard_nextBtn(n, firstnumTab, metademandparam
                 arrayDatas.push({name: 'form_name', value: metademandparams.nameform});
                 arrayDatas.push({name: 'update_stepform', value: metademandparams.updatestepform});
 
+                // The server may refuse to hand the request over: the tab left is shown again, with
+                // the answers of the actor as he entered them
+                const back = () => plugin_metademands_wizard_backToTab(
+                    leaving,
+                    firstnumTab,
+                    metademandparams,
+                    metademandconditionsparams,
+                );
                 if (metademandparams.havenextuser == true && ischangestepbystepoption == false) {
-                    plugin_metademands_wizard_showStep(metademandparams.root_doc, arrayDatas);
+                    plugin_metademands_wizard_showStep(metademandparams.root_doc, arrayDatas, back);
                     return false;
                 } else {
-                    plugin_metademands_wizard_nextUser(metademandparams.root_doc, arrayDatas);
+                    plugin_metademands_wizard_nextUser(metademandparams.root_doc, arrayDatas, back);
                 }
             }
         } else {
@@ -1107,24 +1162,67 @@ async function plugin_metademands_wizard_nextBtn(n, firstnumTab, metademandparam
     }
 }
 
+/**
+ * Show again the tab "Next" left, once the server refused to hand the request over (Step::showStep(),
+ * Step::nextUser()): the answers of the actor are still in the page.
+ *
+ * @param {number} leaving    index of the .tab-step left
+ * @param {number} firstnumTab
+ * @param {Object} metademandparams
+ * @param {Object} metademandconditionsparams
+ */
+function plugin_metademands_wizard_backToTab(leaving, firstnumTab, metademandparams, metademandconditionsparams)
+{
+    const tabs = document.getElementsByClassName(metademandparams.use_as_step == 1 ? 'tab-step' : 'tab-nostep');
+    if (tabs[metademandparams.currentTab] !== undefined) {
+        tabs[metademandparams.currentTab].style.display = 'none';
+    }
+    metademandparams.currentTab = leaving;
+    const block = plugin_metademands_wizard_tabBlock(tabs[leaving]);
+    document.querySelectorAll('a[id^="ablock"]').forEach(a => a.classList.remove('active'));
+    if (block !== null) {
+        document.getElementById('ablock' + block)?.classList.add('active');
+    }
+    plugin_metademands_wizard_showTab(firstnumTab, metademandparams, metademandconditionsparams);
+}
+
+/**
+ * Fit the rich text editors of a block a previous actor filled to their answer once its tab is shown:
+ * measured while the tab was hidden, the height may be wrong, and nothing scrolls in an inert block.
+ *
+ * @param {Element} tab a .tab-step
+ */
+function plugin_metademands_wizard_resizeLockedEditors(tab)
+{
+    if (typeof tinyMCE === 'undefined' || !plugin_metademands_wizard_isLockedTab(tab)) {
+        return;
+    }
+    tab.querySelectorAll('textarea[id]').forEach(textarea => {
+        tinyMCE.get(textarea.id)?.execCommand('mceAutoResize');
+    });
+}
+
+/**
+ * Open the wizard at the tab the actor starts at: the block of the step form he holds, as the
+ * server set it (Wizard::getDefaultParams()), the first tab otherwise.
+ *
+ * @param {number|string} block_id
+ * @param {Object} metademandparams
+ * @returns {number} the index of that tab, window.firstnumTab
+ */
 function plugin_metademands_wizard_findFirstTab(block_id, metademandparams)
 {
-    if (metademandparams.use_as_step == 1) {
-        var x = document.getElementsByClassName('tab-step');
-    } else {
-        var x = document.getElementsByClassName('tab-nostep');
+    if (metademandparams.use_as_step == 1 && parseInt(block_id, 10) > 0) {
+        const tabs = document.getElementsByClassName('tab-step');
+        for (let t = 0; t < tabs.length; t++) {
+            if (plugin_metademands_wizard_tabBlock(tabs[t]) === parseInt(block_id, 10)) {
+                metademandparams.currentTab = t;
+                break;
+            }
+        }
     }
 
-    if (block_id > 0) {
-        let bloc = x[metademandparams.currentTab].firstChild.getAttribute('bloc-id');
-        let id_bloc = parseInt(bloc.replace('bloc', ''));
-        while (block_id != id_bloc) {
-            metademandparams.currentTab = metademandparams.currentTab + 1;
-            bloc = x[metademandparams.currentTab].firstChild.getAttribute('bloc-id');
-            id_bloc = parseInt(bloc.replace('bloc', ''));
-        }
-        firstnumTab = metademandparams.currentTab;
-    }
+    return metademandparams.currentTab;
 }
 
 function plugin_metademands_wizard_prevBtn(n, firstnumTab, metademandparams, metademandconditionsparams)
@@ -1197,7 +1295,15 @@ function plugin_metademands_wizard_prevBtn(n, firstnumTab, metademandparams, met
     }
 }
 
-function plugin_metademands_wizard_nextUser(root_doc, arrayDatas)
+/**
+ * Hand the request over without the "Next recipient" modal (ajax/nextUser.php).
+ *
+ * @param {string}   root_doc
+ * @param {Array}    arrayDatas the wizard, serialized
+ * @param {Function} [back]     shows the tab left again when the server refuses (Step::nextUser()):
+ *                              the answers stay in the page, the message telling why is displayed
+ */
+function plugin_metademands_wizard_nextUser(root_doc, arrayDatas, back)
 {
     $.ajax(
         {
@@ -1209,20 +1315,33 @@ function plugin_metademands_wizard_nextUser(root_doc, arrayDatas)
 
                 if (ret == 0) {
                     location.href = root_doc + '/front/wizard.form.php';
+                } else if (typeof back === 'function') {
+                    if (typeof window.displayAjaxMessageAfterRedirect === 'function') {
+                        window.displayAjaxMessageAfterRedirect();
+                    }
+                    back();
                 } else {
                     window.location.reload();
                 }
             },
-            error: function (xhr, status, error) {
-                // console.log(xhr);
-                // console.log(status);
-                // console.log(error);
+            error: function () {
+                // A forwarding the server refused (403): the page shows why once reloaded, instead of
+                // leaving the tab hidden with nothing displayed
+                window.location.reload();
             }
         }
     );
 }
 
-function plugin_metademands_wizard_showStep(root_doc, arrayDatas)
+/**
+ * Open the "Next recipient" modal (ajax/showStep.php).
+ *
+ * @param {string}   root_doc
+ * @param {Array}    arrayDatas the wizard, serialized
+ * @param {Function} [back]     shows the tab left again when the server answers with the alert of the
+ *                              setup instead of the modal (Step::showStep()), the alert kept in view
+ */
+function plugin_metademands_wizard_showStep(root_doc, arrayDatas, back)
 {
     $.ajax(
         {
@@ -1247,13 +1366,19 @@ function plugin_metademands_wizard_showStep(root_doc, arrayDatas)
                 if (typeof response.js === 'string') {
                     $.globalEval(response.js, {nonce: CFG_GLPI.csp_nonce});
                 }
+                const span = document.getElementById('modalgroupspan');
+                if (typeof back === 'function' && span !== null && span.querySelector('#modalgroup') === null) {
+                    // Refused: no modal, the tab left comes back under the alert
+                    back();
+                    span.scrollIntoView({block: 'nearest'});
+                    return;
+                }
                 $('#modalgroup').modal('show');
                 document.dispatchEvent(event);
             },
-            error: function (xhr, status, error) {
-                // console.log(xhr);
-                // console.log(status);
-                // console.log(error);
+            error: function () {
+                // A forwarding the server refused (403): the page shows why once reloaded
+                window.location.reload();
             }
 
         }
@@ -1274,8 +1399,9 @@ function plugin_metademands_wizard_showStep(root_doc, arrayDatas)
 function plugin_metademands_wizard_stepHasInput(div)
 {
     // Block not found: keep previous behaviour (do not prompt, let navigation proceed).
-    // The information of the form has nothing to fill (Fields/Forminformation.php).
-    if (!div || div.hasAttribute('data-md-form-information')) {
+    // The information of the form has nothing to fill (Fields/Forminformation.php), nor a block
+    // a previous actor filled, consulted read only.
+    if (!div || div.hasAttribute('data-md-form-information') || div.closest('[data-md-locked]') !== null) {
         return true;
     }
 
@@ -1369,6 +1495,41 @@ function plugin_metademands_wizard_tabBlock(tab)
 }
 
 /**
+ * Whether a .tab-step holds a block a previous actor of the step form filled: consulted in place,
+ * read only (data-md-locked, set by templates/wizard/form_blocks.html.twig). Nothing of it is
+ * validated, and "Next" from it never hands the request over.
+ *
+ * @param {Element|undefined} tab
+ * @returns {boolean}
+ */
+function plugin_metademands_wizard_isLockedTab(tab)
+{
+    return tab instanceof Element && tab.hasAttribute('data-md-locked');
+}
+
+/**
+ * Index of the .tab-step the actor starts at: the block of the step form he holds, as the server
+ * computed it (step_start_block, Step::getRoute()), the first tab of a new request. The tabs
+ * before it are the locked ones.
+ *
+ * @param {HTMLCollectionOf<Element>} tabs
+ * @param {Object} metademandparams
+ * @returns {number}
+ */
+function plugin_metademands_wizard_stepStart(tabs, metademandparams)
+{
+    const start_block = parseInt(metademandparams.step_start_block ?? metademandparams.block_id, 10) || 0;
+    if (start_block > 0) {
+        for (let t = 0; t < tabs.length; t++) {
+            if (plugin_metademands_wizard_tabBlock(tabs[t]) === start_block) {
+                return t;
+            }
+        }
+    }
+    return 0;
+}
+
+/**
  * Index of the first .tab-step the current actor cannot open: the first displayed block after
  * the one they start on (the block a step form resumes on, the first one otherwise) that is not
  * among their step blocks (listStepBlock). That is where "Next" hands the form over to the next
@@ -1382,16 +1543,7 @@ function plugin_metademands_wizard_tabBlock(tab)
 function plugin_metademands_wizard_stepBoundary(tabs, metademandparams)
 {
     const list = (metademandparams.listStepBlock ?? []).map(Number);
-    const start_block = parseInt(metademandparams.block_id, 10) || 0;
-    let start = 0;
-    if (start_block > 0) {
-        for (let t = 0; t < tabs.length; t++) {
-            if (plugin_metademands_wizard_tabBlock(tabs[t]) === start_block) {
-                start = t;
-                break;
-            }
-        }
-    }
+    const start = plugin_metademands_wizard_stepStart(tabs, metademandparams);
     for (let t = start + 1; t < tabs.length; t++) {
         if (tabs[t]?.firstChild?.style.display === 'none') {
             continue;
@@ -1405,7 +1557,8 @@ function plugin_metademands_wizard_stepBoundary(tabs, metademandparams)
 
 /**
  * Grey out the tabs of the blocks the current actor cannot open (see
- * plugin_metademands_wizard_stepBoundary()).
+ * plugin_metademands_wizard_stepBoundary()), and mark those the previous actors filled: they stay
+ * clickable, consulted read only.
  *
  * @param {Object} metademandparams
  */
@@ -1417,6 +1570,10 @@ function plugin_metademands_wizard_refreshStepTabs(metademandparams)
         const link = document.getElementById('ablock' + plugin_metademands_wizard_tabBlock(tabs[t]));
         if (link === null) {
             continue;
+        }
+        const read_only = plugin_metademands_wizard_isLockedTab(tabs[t]);
+        if (link.classList.contains('md-tab-locked') !== read_only) {
+            link.classList.toggle('md-tab-locked', read_only);
         }
         const locked = t >= boundary;
         if (link.classList.contains('disabled') !== locked) {
@@ -1458,7 +1615,9 @@ async function plugin_metademands_wizard_goToTab(targetBlockId, firstnumTab, met
     const goingForward = targetTabIndex > metademandparams.currentTab;
 
     if (goingForward) {
-        // Valider tous les tabs intermédiaires (du tab courant jusqu'au tab cible exclu)
+        // Valider tous les tabs intermédiaires (du tab courant jusqu'au tab cible exclu). A tab a
+        // previous actor filled is consulted read only: plugin_metademands_wizard_validateForm()
+        // accepts it as it is
         const originalTab = metademandparams.currentTab;
         for (let checkIdx = originalTab; checkIdx < targetTabIndex; checkIdx++) {
             metademandparams.currentTab = checkIdx;
@@ -1480,8 +1639,9 @@ async function plugin_metademands_wizard_goToTab(targetBlockId, firstnumTab, met
         }
         metademandparams.currentTab = originalTab;
 
-        // Confirmation si aucune valeur saisie dans le step courant
-        if (metademandparams.useconfirm > 0 && metademandparams.edit_model == 0) {
+        // Confirmation si aucune valeur saisie dans le step courant, que l'acteur remplit
+        if (metademandparams.useconfirm > 0 && metademandparams.edit_model == 0
+            && !plugin_metademands_wizard_isLockedTab(tabs[metademandparams.currentTab])) {
             const currentBlocAttr = tabs[metademandparams.currentTab]?.firstChild?.getAttribute('bloc-id');
             const id_bloc = currentBlocAttr ? parseInt(currentBlocAttr.replace('bloc', '')) : 0;
             const div = document.querySelector('[bloc-id="bloc' + id_bloc + '"]');

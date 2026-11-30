@@ -90,12 +90,16 @@ class Checkbox extends CommonDBTM
         // Build the option list with raw text (Twig auto-escapes name/icon) and pre-sanitized
         // rich HTML for comments.
         $options = [];
+        // A block a previous actor of the step form filled (Wizard::displayBlockFields()): the boxes he
+        // checked only, never the default ones he unchecked, as the server keeps them and the triggers of
+        // the browser read them
+        $step_locked = !empty($data['md_step_locked']);
         if (count($custom_values) > 0) {
             foreach ($custom_values as $key => $label) {
                 $is_checked = false;
                 if (isset($value[$key]) && $value[$key] == $key) {
                     $is_checked = true;
-                } elseif (isset($label['is_default']) && $on_order == false) {
+                } elseif (!$step_locked && isset($label['is_default']) && $on_order == false) {
                     $is_checked = ($label['is_default'] == 1);
                 }
 
@@ -339,17 +343,34 @@ class Checkbox extends CommonDBTM
         FieldOption::displayHiddenTrigger($data, ['name' => 'field[' . $data['id'] . ']', 'match' => 'prefix'], 'checked', $options);
     }
 
+    /**
+     * The block trigger of the field (FieldOption::displayBlockTrigger()) without the value kept in
+     * session: what the wizard listens to and how it compares, which the server reads as well
+     * (FieldOption::getBlockVisibility()). Value -1: any box checked.
+     *
+     * @param array<string, mixed> $data the field, with its options
+     *
+     * @return array{source: array<string, string>, mode: string, options: array<string, mixed>}|null
+     */
+    public static function getBlockTriggerConfig(array $data): ?array
+    {
+        return [
+            'source'  => ['name' => 'field[' . $data['id'] . ']', 'match' => 'prefix'],
+            'mode'    => 'checked',
+            'options' => ['any' => [-1]],
+        ];
+    }
+
     public static function blocksHiddenScript($data)
     {
-        $values = $data['value'] ?? [];
-        $values = is_array($values) ? $values : [$values];
-        $options = [
-            'any' => [-1],
-        ];
+        $config  = self::getBlockTriggerConfig($data);
+        $options = $config['options'];
+        $values  = $data['value'] ?? [];
+        $values  = is_array($values) ? $values : [$values];
         if (count($values) > 0) {
             $options['restore'] = ['check' => array_map('strval', array_values($values))];
         }
-        FieldOption::displayBlockTrigger($data, ['name' => 'field[' . $data['id'] . ']', 'match' => 'prefix'], 'checked', $options);
+        FieldOption::displayBlockTrigger($data, $config['source'], $config['mode'], $options);
     }
 
     public static function checkConditions($data, $metaparams)

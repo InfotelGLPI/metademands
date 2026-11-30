@@ -112,6 +112,11 @@ class Textarea extends CommonDBTM
                 $comment = RichText::getTextFromHtml($comment);
             }
             $name_attr = $namefield . "[" . $data['id'] . "]";
+            // A block a previous actor of the step form filled is inert (Wizard::displayBlockFields()):
+            // nothing scrolls in it, the whole answer is shown
+            if (!empty($data['md_step_locked']) && is_string($value)) {
+                $rows = max($rows, substr_count($value, "\n") + 1 + intdiv(mb_strlen($value), 80));
+            }
             echo TemplateRenderer::getInstance()->render(
                 '@metademands/fields/field_textarea.html.twig',
                 [
@@ -250,20 +255,43 @@ class Textarea extends CommonDBTM
         FieldOption::displayHiddenTrigger($data, ['name' => 'field[' . $data['id'] . ']', 'match' => 'prefix'], 'filled', $options);
     }
 
-    public static function blocksHiddenScript($data)
+    /**
+     * The block trigger of the field (FieldOption::displayBlockTrigger()) without the value kept in
+     * session: what the wizard listens to and how it compares, which the server reads as well
+     * (FieldOption::getBlockVisibility()). Value 1: blocks shown when the field is filled,
+     * any other value: when it is empty. A rich text editor has none.
+     *
+     * @param array<string, mixed> $data the field, with its options
+     *
+     * @return array{source: array<string, string>, mode: string, options: array<string, mixed>}|null
+     */
+    public static function getBlockTriggerConfig(array $data): ?array
     {
         if (isset($data['use_richtext']) && $data['use_richtext'] == 1) {
             // Not supported
+            return null;
+        }
+
+        return [
+            'source'  => ['name' => 'field[' . $data['id'] . ']', 'match' => 'prefix'],
+            'mode'    => 'filled',
+            'options' => [
+                'negate' => array_values(array_filter(array_keys($data['options'] ?? []), static fn($idc) => $idc != 1)),
+            ],
+        ];
+    }
+
+    public static function blocksHiddenScript($data)
+    {
+        $config = self::getBlockTriggerConfig($data);
+        if ($config === null) {
             return;
         }
-        // Value 1: blocks shown when the field is filled, otherwise when it is empty
-        $options = [
-            'negate' => array_values(array_filter(array_keys($data['options'] ?? []), static fn($idc) => $idc != 1)),
-        ];
+        $options = $config['options'];
         if (isset($data['value'])) {
             $options['restore'] = ['val' => (string) $data['value']];
         }
-        FieldOption::displayBlockTrigger($data, ['name' => 'field[' . $data['id'] . ']', 'match' => 'prefix'], 'filled', $options);
+        FieldOption::displayBlockTrigger($data, $config['source'], $config['mode'], $options);
     }
 
     public static function checkConditions($data, $metaparams)

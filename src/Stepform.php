@@ -780,35 +780,93 @@ class Stepform extends CommonDBTM
     }
 
     /**
-     * @return array
+     * Whether the user holds the step form now, i.e. is the one expected to fill its next
+     * block: its recipient user, or, when it was handed to a group without a user, a direct
+     * member of that group. Nobody holds a step form addressed to neither.
+     *
+     * Holding is what loading, forwarding and completing the request take. Neither the last
+     * sender (users_id, rewritten on each forwarding) nor the former actors (Stepform_Actor)
+     * hold it: they may still read or cancel it, see Step::canActOnStepform().
+     *
+     * @param int $users_id
+     *
+     * @return bool
+     */
+    public function isHeldBy(int $users_id): bool
+    {
+        if ($users_id <= 0) {
+            return false;
+        }
+
+        $users_id_dest = (int) ($this->fields['users_id_dest'] ?? 0);
+        if ($users_id_dest > 0) {
+            return $users_id_dest === $users_id;
+        }
+
+        $groups_id_dest = (int) ($this->fields['groups_id_dest'] ?? 0);
+        if ($groups_id_dest > 0) {
+            return countElementsInTable(Group_User::getTable(), [
+                'users_id'  => $users_id,
+                'groups_id' => $groups_id_dest,
+            ]) > 0;
+        }
+
+        return false;
+    }
+
+    /**
+     * The step form of the meta-demand the user holds (isHeldBy()), from an id the session or
+     * a request carries: nothing when it does not exist, belongs to another meta-demand or is
+     * held by someone else.
+     *
+     * @param int      $metademands_id
+     * @param int      $stepforms_id
+     * @param int|null $users_id the current user by default
+     *
+     * @return self|null
+     */
+    public static function getHeldStepform(int $metademands_id, int $stepforms_id, ?int $users_id = null): ?self
+    {
+        if ($metademands_id <= 0 || $stepforms_id <= 0) {
+            return null;
+        }
+
+        $stepform = new self();
+        if (!$stepform->getFromDB($stepforms_id)
+            || (int) $stepform->fields['plugin_metademands_metademands_id'] !== $metademands_id) {
+            return null;
+        }
+
+        return $stepform->isHeldBy($users_id ?? (int) Session::getLoginUserID()) ? $stepform : null;
+    }
+
+    /**
+     * The step forms the current user holds (isHeldBy()), the most recent first.
+     *
+     * @return array<int, array<string, mixed>>
      */
     public static function getWaitingForms()
     {
-        $group_user   = new Group_User();
-        $groups_users = $group_user->find(['users_id' => Session::getLoginUserID()]);
-        $groups       = [];
-        foreach ($groups_users as $gu) {
-            $groups[] = $gu['groups_id'];
+        $users_id = (int) Session::getLoginUserID();
+        if ($users_id <= 0) {
+            return [];
         }
-        $stepforms  = [];
-        $condition = [];
-        if (count($groups) > 0) {
-            $condition = ['groups_id' => $groups];
-        }
-        $step       = new Step();
 
-        $stepform   = new Stepform();
-        $waitingForms = [];
-        $stepforms  = $stepform->find([], ["date DESC"]);
+        $groups = array_values(array_map(
+            'intval',
+            array_column((new Group_User())->find(['users_id' => $users_id]), 'groups_id'),
+        ));
 
-        foreach ($stepforms as $id => $form) {
-            if ((in_array($form['groups_id_dest'], $groups)
-                    && $form['users_id_dest'] == 0)
-                || Session::getLoginUserID() == $form['users_id_dest']) {
-                $waitingForms[$id] = $form;
-            }
-        }
-        return $waitingForms;
+        // Same predicate as isHeldBy(), in one query instead of reading the whole table
+        return (new self())->find([
+            'OR' => [
+                ['users_id_dest' => $users_id],
+                [
+                    'users_id_dest'  => 0,
+                    'groups_id_dest' => $groups !== [] ? $groups : [-1],
+                ],
+            ],
+        ], ['date DESC']);
     }
 
     /**

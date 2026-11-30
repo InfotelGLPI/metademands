@@ -984,6 +984,16 @@ class Metademand extends CommonDBTM implements ServiceCatalogLeafInterface, Prov
     }
 
     /**
+     * Whether new requests may be made with the form (#377): active, not in the trashbin, not a template
+     */
+    public function isAvailable(): bool
+    {
+        return (int) ($this->fields['is_active'] ?? 0) === 1
+            && (int) ($this->fields['is_deleted'] ?? 0) === 0
+            && (int) ($this->fields['is_template'] ?? 0) === 0;
+    }
+
+    /**
      * Check that the form can be filled (#377): an inactive meta-demand, one in the trashbin or a template is not
      * opened from its URL, nor a ticket created from it, whoever asks. The step form of a request already sent
      * (loaded by its next actor, ajax/loadstepform.php) is still completed: only the new requests stop.
@@ -995,18 +1005,19 @@ class Metademand extends CommonDBTM implements ServiceCatalogLeafInterface, Prov
      */
     public function canBeFilled(bool $designer_preview = false): bool
     {
-        if (
-            (int) $this->fields['is_active'] === 1
-            && (int) $this->fields['is_deleted'] === 0
-            && (int) ($this->fields['is_template'] ?? 0) === 0
-        ) {
+        if ($this->isAvailable()) {
             return true;
         }
-        if (
-            (int) ($this->fields['is_template'] ?? 0) === 0
-            && (int) ($_SESSION['plugin_metademands'][$this->getID()]['plugin_metademands_stepforms_id'] ?? 0) > 0
-        ) {
-            return true;
+        // The step form the session loaded, as long as it is one of this form the caller still holds (the session
+        // outlives its forwarding and its deletion): its last sender and its former actors no longer complete it
+        $stepforms_id = (int) ($_SESSION['plugin_metademands'][$this->getID()]['plugin_metademands_stepforms_id'] ?? 0);
+        if ((int) ($this->fields['is_template'] ?? 0) === 0 && $stepforms_id > 0) {
+            $stepform = new Stepform();
+            if ($stepform->getFromDB($stepforms_id)
+                && (int) $stepform->fields['plugin_metademands_metademands_id'] === $this->getID()
+                && $stepform->isHeldBy((int) Session::getLoginUserID())) {
+                return true;
+            }
         }
 
         return $designer_preview && $this->can($this->getID(), UPDATE);
@@ -1413,6 +1424,221 @@ class Metademand extends CommonDBTM implements ServiceCatalogLeafInterface, Prov
     }
 
     /**
+     * The values of a line of a basket (Basketline), as filterSubmittedValues(): stored as posted, those of a multiple
+     * field serialized (FieldParameter::_serialize()), which they stay
+     *
+     * @param array<int|string, array<string, mixed>> $fields       definitions of the fields with their parameters
+     * @param array<int|string, mixed>                $line         values of the line, by field id
+     * @param bool                                    $with_presets see filterSubmittedValues()
+     * @param array<int|string, mixed>                $context      the other values of the form (linked fields)
+     *
+     * @return array<int|string, mixed>
+     */
+    private static function filterSubmittedBasketValues(array $fields, array $line, bool $with_presets, array $context = []): array
+    {
+        $multiples = [];
+        foreach ($line as $fields_id => $value) {
+            if (is_string($value) && ($fields[$fields_id]['type'] ?? '') === 'dropdown_multiple') {
+                $line[$fields_id]      = self::decodeBasketList($value);
+                $multiples[$fields_id] = true;
+            }
+        }
+        $line = self::filterSubmittedValues($fields, $line, $with_presets, $context);
+        foreach (array_keys($multiples) as $fields_id) {
+            $line[$fields_id] = is_array($line[$fields_id]) && $line[$fields_id] !== []
+                ? FieldParameter::_serialize($line[$fields_id])
+                : '';
+        }
+
+        return $line;
+    }
+
+    /**
+     * The identifiers of a multiple field stored in a basket (FieldParameter::_serialize()): its scalar items only,
+     * whatever the stored string holds
+     *
+     * @return list<string>
+     */
+    private static function decodeBasketList(string $value): array
+    {
+        $list = json_decode($value, true);
+        if (!is_array($list)) {
+            return is_numeric($value) ? [$value] : [];
+        }
+
+        return array_values(array_map(
+            static fn($item) => urldecode((string) $item),
+            array_filter($list, 'is_scalar'),
+        ));
+    }
+
+    /**
+     * The fields of a form with their parameters (read-only, presets, "only users of my groups", "members of these
+     * groups", linked field...), which the filters of the posted values need: the definitions of
+     * constructMetademands() carry the rows of the fields only
+     *
+     * @param array<int|string, array<string, mixed>> $form       fields of the form, by id
+     * @param bool                                    $its_author the values are judged for who filled them; not for
+     *                                                            values filled by somebody else (a locked field of
+     *                                                            a step by step request): "only users of my groups"
+     *                                                            is left aside
+     *
+     * @return array<int|string, array<string, mixed>>
+     */
+    private static function getFieldsWithParameters(array $form, bool $its_author = true): array
+    {
+        $ids = array_map('intval', array_keys($form));
+        FieldParameter::preloadForFields($ids);
+        FieldCustomvalue::preloadForFields($ids);
+        foreach ($form as $fields_id => $definition) {
+            $field = Field::getCachedField((int) $fields_id);
+            if (is_array($definition) && $field !== null) {
+                $form[$fields_id] = array_merge($definition, Field::getAllParamsFromField($field));
+                if (!$its_author && is_array($form[$fields_id]['custom_values'] ?? null)) {
+                    $form[$fields_id]['custom_values']['user_group'] = 0;
+                }
+            }
+        }
+
+        return $form;
+    }
+
+    /**
+     * The values a form was submitted with, as its fields offer them to the submitter: the read-only user fields hold
+     * what the server presets (filterReadonlyPreset(), first the fields linked to no other one, then those reading
+     * the user of their linked field), and the list fields what their dropdowns offer (filterOfferedValues()). The
+     * ticket content, its actors, the stored answers (Ticket_Field) and the children then use them.
+     *
+     * @param array<int|string, array<string, mixed>> $form         fields of the form with their parameters, by id
+     * @param array<int|string, mixed>                $values       posted values, by field id
+     * @param bool                                    $with_presets the read-only presets as well: not for values
+     *                                                              filled by somebody else (the locked fields of a
+     *                                                              step by step request, kept as stored)
+     * @param array<int|string, mixed>                $context      the other values of the form (linked fields)
+     *
+     * @return array<int|string, mixed>
+     */
+    private static function filterSubmittedValues(
+        array $form,
+        array $values,
+        bool $with_presets,
+        array $context = [],
+        bool $with_absent_presets = false,
+    ): array {
+        if ($with_presets) {
+            if ($with_absent_presets) {
+                // A preset field the wizard always shows is filled by the server, its hidden input removed
+                // or emptied included (it then reaches neither the session nor the values)
+                foreach (self::getAlwaysShownReadonlyPresets($form) as $fields_id) {
+                    if (!isset($values[$fields_id]) || $values[$fields_id] === '' || $values[$fields_id] === '0' || $values[$fields_id] === 0) {
+                        $values[$fields_id] = '';
+                    }
+                }
+            }
+            foreach ([false, true] as $linked) {
+                foreach ($values as $fields_id => $value) {
+                    if (isset($form[$fields_id]) && is_array($form[$fields_id])
+                        && ((int) ($form[$fields_id]['link_to_user'] ?? 0) > 0) === $linked) {
+                        $values[$fields_id] = self::filterReadonlyPreset($form[$fields_id], $value, $values + $context);
+                    }
+                }
+            }
+            foreach ($values as $fields_id => $value) {
+                if ($value === '' && isset($form[$fields_id]) && self::isReadonlyPreset($form[$fields_id])) {
+                    unset($values[$fields_id]);
+                }
+            }
+        }
+
+        // The other values of the form as well, for the fields reading a linked one (location of a user, his
+        // devices...), the values themselves only returned
+        return array_intersect_key(self::filterOfferedValues($form, $values + $context), $values);
+    }
+
+    /**
+     * The values of the locked fields of a step by step request (Step::prepareCreation()), "<id>-2" keys included,
+     * apart from the others: what the previous actors stored, already judged for them
+     *
+     * @param array<int|string, mixed> $values by field id
+     * @param array<int, int|true>     $locked the locked field ids, as keys
+     *
+     * @return array{0: array<int|string, mixed>, 1: array<int|string, mixed>} the other values, the locked ones
+     */
+    private static function splitLockedValues(array $values, array $locked): array
+    {
+        $locked_values = [];
+        if ($locked === []) {
+            return [$values, $locked_values];
+        }
+        foreach ($values as $key => $value) {
+            if (preg_match('/^(\d+)(-2)?$/', (string) $key, $matches) && isset($locked[(int) $matches[1]])) {
+                $locked_values[$key] = $value;
+                unset($values[$key]);
+            }
+        }
+
+        return [$values, $locked_values];
+    }
+
+    /**
+     * The values an actor of a step form fills, as its fields offer them to him (filterSubmittedValues()): read-only
+     * presets filled by the server, absent ones included, "only users of my groups" and the objects of the lists
+     * judged for the current user. Only the fields of $form are his: the presets of the other blocks are left alone.
+     *
+     * @param array<int|string, array<string, mixed>> $form    the actor's fields, by id (constructMetademands())
+     * @param array<int|string, mixed>                $values  his posted values, by field id, "<id>-2" keys included
+     * @param array<int|string, mixed>                $context the values already kept (linked fields), not returned
+     *
+     * @return array<int|string, mixed>
+     */
+    public static function filterValuesForActor(array $form, array $values, array $context = []): array
+    {
+        return self::filterSubmittedValues(self::getFieldsWithParameters($form, true), $values, true, $context, true);
+    }
+
+    /**
+     * The read-only preset fields (isReadonlyPreset()) of a form the wizard always shows: no option of the form hides
+     * them (hidden_link) nor their block (hidden_block, childs_blocks), so that their value may be missing on purpose
+     * only
+     *
+     * @param array<int|string, array<string, mixed>> $form fields of the form with their parameters, by id
+     *
+     * @return list<int>
+     */
+    private static function getAlwaysShownReadonlyPresets(array $form): array
+    {
+        $presets = [];
+        foreach ($form as $fields_id => $definition) {
+            if (is_array($definition) && self::isReadonlyPreset($definition)) {
+                $presets[(int) $fields_id] = (int) ($definition['rank'] ?? 0);
+            }
+        }
+        if ($presets === [] || $form === []) {
+            return [];
+        }
+
+        $hidden_fields = [];
+        $hidden_ranks  = [];
+        foreach ((new FieldOption())->find(['plugin_metademands_fields_id' => array_map('intval', array_keys($form))]) as $option) {
+            $hidden_fields[(int) $option['hidden_link']] = true;
+            $hidden_ranks[(int) $option['hidden_block']] = true;
+            foreach (json_decode((string) ($option['childs_blocks'] ?? '[]'), true) ?: [] as $blocks) {
+                foreach ((array) $blocks as $rank) {
+                    if (is_scalar($rank)) {
+                        $hidden_ranks[(int) $rank] = true;
+                    }
+                }
+            }
+        }
+
+        return array_keys(array_filter(
+            $presets,
+            static fn(int $rank, int $fields_id) => !isset($hidden_fields[$fields_id]) && !isset($hidden_ranks[$rank]),
+            ARRAY_FILTER_USE_BOTH,
+        ));
+    }
+
+    /**
      * The value of one list field, as its dropdown offers it (filterOfferedValues())
      *
      * @param array<string, mixed>     $field         definition of the field
@@ -1458,10 +1684,13 @@ class Metademand extends CommonDBTM implements ServiceCatalogLeafInterface, Prov
                     && $user->getFromDB($linked_users_id)) {
                     $supervisors[] = (int) $user->fields['users_id_supervisor'];
                 }
+                // Within "members of these groups", as the wizard keeps them (Fields\Dropdownobject)
+                $member_groups = FieldParameter::getMemberGroupsIds($field['custom'] ?? ($field['custom_values'] ?? []));
                 foreach (is_array($value) ? $value : [$value] as $users_id) {
                     if (is_scalar($users_id) && (int) $users_id > 0
                         && in_array((int) $users_id, $supervisors, true)
-                        && !in_array((int) $users_id, $accepted, true)) {
+                        && !in_array((int) $users_id, $accepted, true)
+                        && ($member_groups === [] || FieldParameter::isMemberOfGroups((int) $users_id, $member_groups))) {
                         $accepted[] = (int) $users_id;
                     }
                 }
@@ -2994,6 +3223,28 @@ class Metademand extends CommonDBTM implements ServiceCatalogLeafInterface, Prov
     //    }
 
     /**
+     * The step form a request was completed from (verified as held, Step::prepareCreation()) goes with its
+     * values and its actors as soon as the object of the request exists: added, or an existing ticket
+     * rewritten or completed. A child ticket or a task failing afterwards ("Demand add failed"), an
+     * exception, a child meta-demand launched by a redirection, would otherwise leave it waiting, to be
+     * created a second time. Kept when nothing was created: it may be completed again.
+     *
+     * Once only: the id leaves the options.
+     *
+     * @param array<string, mixed> $options the options of addObjects()
+     *
+     * @return void
+     */
+    private static function deleteCreatedStepform(array &$options): void
+    {
+        $stepforms_id = (int) ($options['plugin_metademands_stepforms_id'] ?? 0);
+        unset($options['plugin_metademands_stepforms_id']);
+        if ($stepforms_id > 0) {
+            (new Stepform())->deleteAfterCreate($stepforms_id, false);
+        }
+    }
+
+    /**
      * @param       $metademands_id
      * @param       $values
      * @param array $options
@@ -3028,6 +3279,8 @@ class Metademand extends CommonDBTM implements ServiceCatalogLeafInterface, Prov
         $ancestor_tickets_id = 0;
         $ticket_exists_array = [];
         $config = Config::getInstance();
+        // A request of a step form (Step::prepareCreation()), whose id leaves the options once deleted
+        $from_stepform = (int) ($options['plugin_metademands_stepforms_id'] ?? 0) > 0;
 
 
         unset($values['freetables']);
@@ -3093,13 +3346,24 @@ class Metademand extends CommonDBTM implements ServiceCatalogLeafInterface, Prov
                     // Get form fields
                     //                    $parent_fields['content'] = '';
 
+                    // The submitted values are judged for who filled them: the fields with their parameters
+                    // ("only users of my groups", read-only presets...), for the user creating the objects. The
+                    // locked fields of a step by step request (Step::prepareCreation()) hold what their actors
+                    // stored, judged for them when they forwarded it: kept as such, the context of the others.
+                    $locked       = array_flip(array_map('intval', $options['step_locked_fields'] ?? []));
+                    $offered_form = self::getFieldsWithParameters($line['form'], true);
+                    $creator_form = array_diff_key($offered_form, $locked);
+
                     if ($metademand->fields['is_order'] == 0) {
                         if (count($line['form'])
                             && isset($values['fields'])) {
                             // The list fields name objects by id: only the ones their dropdowns
-                            // offered reach the ticket content, the PDF and the associated items
+                            // offered reach the ticket content, the PDF and the associated items,
+                            // and the read-only user fields hold what the server preset
                             if (is_array($values['fields'])) {
-                                $values['fields'] = self::filterOfferedValues($line['form'], $values['fields']);
+                                [$own_values, $locked_values] = self::splitLockedValues($values['fields'], $locked);
+                                $values['fields'] = self::filterSubmittedValues($creator_form, $own_values, true, $locked_values, true)
+                                    + $locked_values;
                             }
                             $forms_id = 0;
                             if (isset($_SESSION['plugin_metademands'][$form_metademands_id]['form_to_compare'])) {
@@ -3154,6 +3418,32 @@ class Metademand extends CommonDBTM implements ServiceCatalogLeafInterface, Prov
                         }
                     } elseif ($metademand->fields['is_order'] == 1) {
                         $options['is_order'] = true;
+                        // The values of the form and of the lines of its basket, as for a form, in the format of
+                        // the basket (Basketline stores them as posted, a multiple field serialized): the ticket,
+                        // its actors, its stored answers and its children
+                        $basket_lines = [];
+                        if (isset($values['basket']) && is_array($values['basket'])) {
+                            // One line, one ticket (Wizard::createMetademands()), or all of them
+                            $basket_lines = $metademand->fields['create_one_ticket'] == 0
+                                ? [$values['basket']]
+                                : array_filter($values['basket'], 'is_array');
+                        }
+                        // The values of the form outside the lines are those of the last line (ajax/createmetademands.php)
+                        $last_line = $basket_lines !== [] ? end($basket_lines) : [];
+                        if (isset($values['fields']) && is_array($values['fields'])) {
+                            [$own_values, $locked_values] = self::splitLockedValues($values['fields'], $locked);
+                            $values['fields'] = self::filterSubmittedBasketValues($creator_form, $own_values, true, $locked_values + $last_line)
+                                + $locked_values;
+                        }
+                        // The lines of the basket are the creator's own (Basketline)
+                        $fields_context = is_array($values['fields'] ?? null) ? $values['fields'] : [];
+                        if ($metademand->fields['create_one_ticket'] == 0 && $basket_lines !== []) {
+                            $values['basket'] = self::filterSubmittedBasketValues($offered_form, $values['basket'], true, $fields_context);
+                        } elseif ($basket_lines !== []) {
+                            foreach ($basket_lines as $basket_line => $basket_values) {
+                                $values['basket'][$basket_line] = self::filterSubmittedBasketValues($offered_form, $basket_values, true, $fields_context);
+                            }
+                        }
                         if ($metademand->fields['create_one_ticket'] == 0) {
                             //create one ticket for each basket
                             $values_form[0] = $values['basket'] ?? [];
@@ -3320,19 +3610,12 @@ class Metademand extends CommonDBTM implements ServiceCatalogLeafInterface, Prov
                         }
                     }
 
-                    //Add all form contributors as ticket requester is using step by step
-                    $configstep = new Configstep();
-                    if ($configstep->getFromDBByCrit(['plugin_metademands_metademands_id' => $metademand->getID()])) {
-                        if ($configstep->fields['add_user_as_requester']) {
-                            $stepformActor = new Stepform_Actor();
-                            if (isset($values['plugin_metademands_stepforms_id'])) {
-                                $stepformActors = $stepformActor->find(
-                                    ['plugin_metademands_stepforms_id' => $values['plugin_metademands_stepforms_id']],
-                                );
-                                foreach ($stepformActors as $actor) {
-                                    $parent_fields['_users_id_requester'][] = $actor['users_id'];
-                                }
-                            }
+                    // Every contributor of a step by step request as requester (add_user_as_requester): the actors
+                    // of the step form verified as held by the creator (Step::prepareCreation()), never of an id
+                    // the session carries
+                    foreach ($options['step_requesters'] ?? [] as $requesters_id) {
+                        if ((int) $requesters_id > 0) {
+                            $parent_fields['_users_id_requester'][] = (int) $requesters_id;
                         }
                     }
                     if (count($parent_fields['_users_id_requester']) == 0) {
@@ -3369,6 +3652,11 @@ class Metademand extends CommonDBTM implements ServiceCatalogLeafInterface, Prov
                             $params = Field::getAllParamsFromField($metafield);
                         }
                         $fields_values = array_merge($fields_values, $params);
+                        // "Only users of my groups" is the one of who filled the field: left aside for a locked
+                        // field of a step by step request, filled by a previous actor (see $locked above)
+                        if (isset($locked[(int) $id]) && is_array($fields_values['custom_values'] ?? null)) {
+                            $fields_values['custom_values']['user_group'] = 0;
+                        }
 
                         // ignore used_by_ticket when used to autofill text field
                         if ($fields_values['used_by_ticket'] > 0
@@ -3714,7 +4002,9 @@ class Metademand extends CommonDBTM implements ServiceCatalogLeafInterface, Prov
                             $inputUpdate['content'] = $input['content'];
                             $inputUpdate['name'] = $input['name'];
                             $parent_tickets_id = $inputUpdate['id'];
-                            $object->update($inputUpdate);
+                            if ($object->update($inputUpdate)) {
+                                self::deleteCreatedStepform($options);
+                            }
                             $object->getFromDB($inputUpdate['id']);
                             $ticket_exists_array[] = 1;
                         } else {
@@ -3728,6 +4018,9 @@ class Metademand extends CommonDBTM implements ServiceCatalogLeafInterface, Prov
 
                             $parent_tickets_id = $object->add($input);
                             self::incrementFormUsageCount($metademand);
+                            if ($parent_tickets_id) {
+                                self::deleteCreatedStepform($options);
+                            }
                         }
                         if ($parent_tickets_id && $object_class == 'Ticket' && $linked_tickets !== []) {
                             self::linkTickets((int) $parent_tickets_id, $linked_tickets);
@@ -3933,6 +4226,8 @@ class Metademand extends CommonDBTM implements ServiceCatalogLeafInterface, Prov
                     //                    }
 
                     if ($parent_tickets_id) {
+                        // The request goes on an existing ticket as well
+                        self::deleteCreatedStepform($options);
                         // Create link for metademand task with ancestor metademand
                         if ($form_metademands_id == $metademands_id) {
                             $ancestor_tickets_id = $parent_tickets_id;
@@ -4007,6 +4302,9 @@ class Metademand extends CommonDBTM implements ServiceCatalogLeafInterface, Prov
                                     'tickets_id_2' => $options['ancestor_tickets_id'],
                                     'link' => Ticket_Ticket::SON_OF,
                                 ]);
+                                // As a son ticket: linked to the tickets chosen in the form of its parent, those
+                                // the submitter may read (the ancestor is only checked readable)
+                                self::linkSonTickets((int) $parent_tickets_id, (int) $options['ancestor_tickets_id'], true);
                                 $ancestor_tickets_id = $parent_tickets_id;
                             }
                             if (!empty($ancestor_tickets_id) && $object_class == 'Ticket') {
@@ -4411,6 +4709,13 @@ class Metademand extends CommonDBTM implements ServiceCatalogLeafInterface, Prov
                     ) . "?id=" . $object->fields['id'] . "'>" . $object->fields['id'] . "</a>",
                 );
             }
+            // The request of a step form is created, its step form already deleted (deleteCreatedStepform()):
+            // nothing of it stays in session, a child meta-demand being launched by a redirection before the
+            // session of the forms is cleared below. Its step form id would refuse the form opened again.
+            if ($from_stepform) {
+                unset($_SESSION['plugin_metademands'][$metademands_id]);
+            }
+
             //launch child meta if needed
             $childs_meta = MetademandTask::getChildMetademandsToCreate($metademands_id);
             if (count($childs_meta) > 0) {
@@ -4461,6 +4766,123 @@ class Metademand extends CommonDBTM implements ServiceCatalogLeafInterface, Prov
                 'link'         => \CommonITILObject_CommonITILObject::LINK_TO,
             ]);
         }
+    }
+
+    /**
+     * Link a son ticket, as its parent, to the tickets chosen in the "Ticket" fields used as linked tickets
+     * (LINKED_TICKETS_OPTION). The values are saved on the ticket of the form: the parent, or the first ticket for
+     * the sons of a later level (addSonTickets()), whose chain of sons is followed up, and so on up to the ticket of
+     * the meta-demand that launched a sub meta-demand.
+     *
+     * @param bool $check_rights Only the tickets the session may read: a son created by its own submitter, who
+     *                           chose its parent (the sons of the tasks are created by whoever closes a ticket)
+     */
+    public static function linkSonTickets(int $son_tickets_id, int $parent_tickets_id, bool $check_rights = false): void
+    {
+        if ($son_tickets_id <= 0) {
+            return;
+        }
+
+        $linked_tickets = [];
+        $visited        = [];
+        $tickets_id     = $parent_tickets_id;
+        while ($tickets_id > 0 && $tickets_id !== $son_tickets_id && !isset($visited[$tickets_id])) {
+            $visited[$tickets_id] = true;
+            $linked_tickets += self::getFormLinkedTickets($tickets_id);
+
+            $rows = (new Ticket_Task())->find(['tickets_id' => $tickets_id], [], 1);
+            if ($rows !== []) {
+                $tickets_id = (int) reset($rows)['parent_tickets_id'];
+            } elseif (countElementsInTable(Ticket_Metademand::getTable(), ['tickets_id' => $tickets_id]) > 0) {
+                // The first ticket of a sub meta-demand: the ticket of the meta-demand that launched it
+                $tickets_id = Interticketfollowup::getLaunchingTicket($tickets_id);
+            } else {
+                $tickets_id = 0;
+            }
+        }
+
+        $ticket = new \Ticket();
+        $link   = new \Ticket_Ticket();
+        foreach (array_keys($linked_tickets) as $linked_id) {
+            if ($linked_id === $son_tickets_id
+                || self::areTicketsLinked($son_tickets_id, $linked_id)
+                || ($check_rights && !$ticket->can($linked_id, READ))) {
+                continue;
+            }
+            $link->add([
+                'tickets_id_1' => $son_tickets_id,
+                'tickets_id_2' => $linked_id,
+                'link'         => \CommonITILObject_CommonITILObject::LINK_TO,
+            ]);
+        }
+    }
+
+    /**
+     * Tickets chosen in the "Ticket" fields used as linked tickets of the form saved on a ticket, kept when that
+     * ticket is linked to them: linkTickets() checked them when the form was sent (READ right of the requester),
+     * and a link removed since is not given back
+     *
+     * @return array<int, true> keyed by ticket identifier
+     */
+    private static function getFormLinkedTickets(int $tickets_id): array
+    {
+        global $DB;
+
+        $chosen   = [];
+        $iterator = $DB->request([
+            'SELECT'     => [Ticket_Field::getTable() . '.value'],
+            'FROM'       => Ticket_Field::getTable(),
+            'INNER JOIN' => [
+                Field::getTable() => [
+                    'ON' => [
+                        Field::getTable()        => 'id',
+                        Ticket_Field::getTable() => 'plugin_metademands_fields_id',
+                    ],
+                ],
+                FieldParameter::getTable() => [
+                    'ON' => [
+                        FieldParameter::getTable() => 'plugin_metademands_fields_id',
+                        Ticket_Field::getTable()   => 'plugin_metademands_fields_id',
+                    ],
+                ],
+            ],
+            'WHERE' => [
+                Ticket_Field::getTable() . '.tickets_id'       => $tickets_id,
+                Field::getTable() . '.type'                    => 'dropdown_object',
+                Field::getTable() . '.item'                    => \Ticket::class,
+                FieldParameter::getTable() . '.used_by_ticket' => self::LINKED_TICKETS_OPTION,
+            ],
+        ]);
+        foreach ($iterator as $data) {
+            // A ticket identifier, or the JSON list of the multiple field (Ticket_Field::setTicketFieldsValues())
+            $value = json_decode((string) $data['value'], true) ?? $data['value'];
+            foreach ((array) $value as $linked_id) {
+                if (is_numeric($linked_id) && (int) $linked_id > 0 && (int) $linked_id !== $tickets_id) {
+                    $chosen[(int) $linked_id] = true;
+                }
+            }
+        }
+
+        foreach (array_keys($chosen) as $linked_id) {
+            if (!self::areTicketsLinked($tickets_id, $linked_id)) {
+                unset($chosen[$linked_id]);
+            }
+        }
+
+        return $chosen;
+    }
+
+    /**
+     * Whether two tickets are linked, whatever the link and its direction
+     */
+    private static function areTicketsLinked(int $tickets_id_1, int $tickets_id_2): bool
+    {
+        return countElementsInTable(\Ticket_Ticket::getTable(), [
+            'OR' => [
+                ['tickets_id_1' => $tickets_id_1, 'tickets_id_2' => $tickets_id_2],
+                ['tickets_id_1' => $tickets_id_2, 'tickets_id_2' => $tickets_id_1],
+            ],
+        ]) > 0;
     }
 
     public static function mergeFields($parent_fields, $parent_ticketfields)
@@ -5257,7 +5679,14 @@ class Metademand extends CommonDBTM implements ServiceCatalogLeafInterface, Prov
         }
 
         foreach ($groups as $validation_fields_ids => $group_tasks) {
-            $validators = self::getAcceptedValidators(explode(',', (string) $validation_fields_ids), $values, $form);
+            // The values already submitted: their read-only presets were kept by addObjects() (stored as such
+            // in Ticket_Field), not recomputed for whoever creates the children (the validator of the meta-demand)
+            $validators = self::getAcceptedValidators(
+                explode(',', (string) $validation_fields_ids),
+                $values,
+                $form,
+                false,
+            );
 
             // Never created before their validation: without any validator accepted (the
             // submitter decides that one), or when it cannot be requested, they are left out
@@ -5298,11 +5727,20 @@ class Metademand extends CommonDBTM implements ServiceCatalogLeafInterface, Prov
      * @param array<int|string> $validation_fields_ids
      * @param array<mixed>      $values                posted values, by field id
      * @param array<mixed>      $form                  fields of the form, by id
+     * @param bool              $with_presets          the values are posted by the submitter: a read-only field
+     *                                                 preset by the server holds that preset, never the submitter
+     *                                                 himself as validator. Not for the values already submitted
+     *                                                 (addObjects() kept the presets, Ticket_Field stores them),
+     *                                                 nor for the locked fields of a step by step request.
      *
      * @return list<int>
      */
-    public static function getAcceptedValidators(array $validation_fields_ids, array $values, array $form = []): array
-    {
+    public static function getAcceptedValidators(
+        array $validation_fields_ids,
+        array $values,
+        array $form = [],
+        bool $with_presets = true,
+    ): array {
         $validators = [];
         foreach (array_map('intval', $validation_fields_ids) as $validation_fields_id) {
             $field_params = $form[$validation_fields_id] ?? [];
@@ -5310,16 +5748,24 @@ class Metademand extends CommonDBTM implements ServiceCatalogLeafInterface, Prov
             if ($field !== null) {
                 $field_params = array_merge($field_params, Field::getAllParamsFromField($field));
             }
+            // "Only users of my groups" is the one of who filled the field, not of whoever creates the children
+            if (!$with_presets && is_array($field_params['custom_values'] ?? null)) {
+                $field_params['custom_values']['user_group'] = 0;
+            }
             $posted = $values[$validation_fields_id] ?? 0;
-            // A read-only field preset with the supervisor: that supervisor only, whatever the
-            // browser posts (the submitter chose who validated, himself included)
-            if ((int) ($field_params['readonly'] ?? 0) === 1
-                && (int) ($field_params['default_use_id_requester_supervisor'] ?? 0) === 1) {
-                $posted = array_values(array_intersect(
+            if ($with_presets && self::isReadonlyPreset($field_params)) {
+                // The preset of the server, whatever the browser posts; the submitter does not validate his own
+                // demand through his supervisor's field. Not chosen in a list: "only users of my groups" is left
+                // aside, as filterOfferedValue() keeps the supervisors.
+                $posted = self::filterReadonlyPreset($field_params, $posted, $values);
+                if (is_array($field_params['custom_values'] ?? null)) {
+                    $field_params['custom_values']['user_group'] = 0;
+                }
+                $posted = array_values(array_diff(
                     array_map('intval', is_array($posted) ? $posted : [$posted]),
-                    self::getPresetSupervisors($field_params, $values),
+                    (int) ($field_params['default_use_id_requester'] ?? 0) === 1 ? [] : [(int) Session::getLoginUserID()],
                 ));
-                if ($posted === []) {
+                if ($posted === [] || $posted === [0]) {
                     continue;
                 }
             }
@@ -5334,8 +5780,97 @@ class Metademand extends CommonDBTM implements ServiceCatalogLeafInterface, Prov
     }
 
     /**
+     * Whether a field is a read-only user field the server presets with the submitter (default_use_id_requester) or
+     * his supervisor (default_use_id_requester_supervisor): the browser only disables its widget and posts a hidden
+     * input (Fields\Dropdownobject::showWizardField())
+     *
+     * @param array<string, mixed> $field definition of the field with its parameters
+     */
+    public static function isReadonlyPreset(array $field): bool
+    {
+        return ($field['type'] ?? '') === 'dropdown_object'
+            && ($field['item'] ?? '') === User::class
+            && (int) ($field['readonly'] ?? 0) === 1
+            && ((int) ($field['default_use_id_requester'] ?? 0) === 1
+                || (int) ($field['default_use_id_requester_supervisor'] ?? 0) === 1);
+    }
+
+    /**
+     * The value of a read-only user field the server presets (isReadonlyPreset()): one of the values the wizard fills
+     * it with, kept as posted - the submitter, his supervisor, the supervisor of the user of its linked field
+     * (ajax/umanagerUpdate.php) -, or else what the server presets (getReadonlyPresetValue()): another user posted, a
+     * value saved for somebody else (a public model, a draft before the supervisor changed). Any other field: as
+     * posted.
+     *
+     * @param array<string, mixed>     $field  definition of the field with its parameters
+     * @param mixed                    $value  posted value
+     * @param array<int|string, mixed> $values posted values, by field id (linked user field)
+     *
+     * @return mixed
+     */
+    public static function filterReadonlyPreset(array $field, $value, array $values)
+    {
+        if (!self::isReadonlyPreset($field)) {
+            return $value;
+        }
+
+        $presets = (int) ($field['default_use_id_requester'] ?? 0) === 1 ? [(int) Session::getLoginUserID()] : [];
+        if ((int) ($field['default_use_id_requester_supervisor'] ?? 0) === 1) {
+            $presets = array_merge($presets, self::getPresetSupervisors($field, $values));
+        }
+        $kept = array_values(array_intersect(
+            array_map('intval', array_filter(is_array($value) ? $value : [$value], 'is_scalar')),
+            array_filter($presets, static fn(int $id) => $id > 0),
+        ));
+        if ($kept !== []) {
+            return is_array($value) ? $kept : $kept[0];
+        }
+
+        $preset = self::getReadonlyPresetValue($field, $values);
+        if (is_array($value)) {
+            return $preset > 0 ? [$preset] : [];
+        }
+
+        return $preset > 0 ? $preset : '';
+    }
+
+    /**
+     * The value the server presets in a read-only user field (isReadonlyPreset()), as the wizard fills it: the
+     * submitter (default_use_id_requester), else the supervisor of the user of its linked field when the submitter
+     * may designate that user (ajax/umanagerUpdate.php), else his own (default_use_id_requester_supervisor)
+     *
+     * @param array<string, mixed>     $field  definition of the field with its parameters
+     * @param array<int|string, mixed> $values posted values, by field id (linked user field)
+     *
+     * @return int 0 when there is none
+     */
+    public static function getReadonlyPresetValue(array $field, array $values): int
+    {
+        if ((int) ($field['default_use_id_requester'] ?? 0) === 1) {
+            return (int) Session::getLoginUserID();
+        }
+        if ((int) ($field['default_use_id_requester_supervisor'] ?? 0) !== 1) {
+            return 0;
+        }
+
+        $user            = new User();
+        $link_to_user    = (int) ($field['link_to_user'] ?? 0);
+        $linked_users_id = $link_to_user > 0 && is_scalar($values[$link_to_user] ?? null)
+            ? (int) $values[$link_to_user]
+            : 0;
+        if ($linked_users_id > 0
+            && Config::canCurrentUserViewRequester($linked_users_id, $link_to_user)
+            && $user->getFromDB($linked_users_id)) {
+            return (int) $user->fields['users_id_supervisor'];
+        }
+
+        return $user->getFromDB((int) Session::getLoginUserID()) ? (int) $user->fields['users_id_supervisor'] : 0;
+    }
+
+    /**
      * The supervisors a user field preselects (default_use_id_requester_supervisor): the one of
-     * the submitter, the one of the user of its linked field; never the submitter himself
+     * the submitter, the one of the user of its linked field (the submitter himself when he fills
+     * the form for one of his team)
      *
      * @param array<string, mixed>     $field_params
      * @param array<int|string, mixed> $values posted values, by field id
@@ -5359,10 +5894,7 @@ class Metademand extends CommonDBTM implements ServiceCatalogLeafInterface, Prov
             $supervisors[] = (int) $user->fields['users_id_supervisor'];
         }
 
-        return array_values(array_diff(
-            array_filter($supervisors, static fn(int $id) => $id > 0),
-            [(int) Session::getLoginUserID()],
-        ));
+        return array_values(array_filter($supervisors, static fn(int $id) => $id > 0));
     }
 
     /**
@@ -5535,6 +6067,12 @@ class Metademand extends CommonDBTM implements ServiceCatalogLeafInterface, Prov
                                         $field = Field::getCachedField((int) $id);
                                         if ($field !== null) {
                                             $params = Field::getAllParamsFromField($field);
+                                        }
+                                        // Stored answers (Ticket_Field), judged for their submitter: not "only
+                                        // users of my groups" of whoever creates the children (a technician
+                                        // solving a son, a validator)
+                                        if (is_array($params['custom_values'] ?? null)) {
+                                            $params['custom_values']['user_group'] = 0;
                                         }
 
                                         if ($params['used_by_ticket'] > 0 && $params['used_by_child'] == 1) {

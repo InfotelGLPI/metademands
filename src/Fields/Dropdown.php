@@ -465,7 +465,23 @@ class Dropdown extends CommonDBTM
                 // The location selected at load time, shown by the location card: the classic
                 // list reads it back from the session (below), the other renderings from $value
                 $card_value = $value;
-                if ($data['link_to_user'] > 0) {
+                if ($data['link_to_user'] > 0 && !empty($data['md_step_locked'])) {
+                    // A block a previous actor of the step form filled (Wizard::displayBlockFields()): the
+                    // location he stored, never computed again for the reader (ajax/ulocationUpdate.php:
+                    // the location of the user, of the entities of the reader)
+                    $field .= TemplateRenderer::getInstance()->render(
+                        '@metademands/fields/field_input_group.html.twig',
+                        [
+                            'id'      => 'location_user' . $data['link_to_user'] . $data['id'],
+                            'content' => Location::dropdown([
+                                'name'    => $namefield . "[" . $data['id'] . "]",
+                                'value'   => is_scalar($value) ? (int) $value : 0,
+                                'width'   => '200px',
+                                'display' => false,
+                            ]),
+                        ],
+                    );
+                } elseif ($data['link_to_user'] > 0) {
                     // The included endpoint prints the field: capture it and let the template
                     // own the input-group wrapper, which two distant `echo` used to open and close.
                     ob_start();
@@ -982,21 +998,42 @@ class Dropdown extends CommonDBTM
         FieldOption::displayHiddenTrigger($data, ['name' => 'field[' . $data['id'] . ']', 'match' => 'exact'], 'select', $options);
     }
 
+    /**
+     * The block trigger of the field (FieldOption::displayBlockTrigger()) without the value kept in
+     * session: what the wizard listens to and how it compares, which the server reads as well
+     * (FieldOption::getBlockVisibility()). Values 0 and -1: any value. The category is posted
+     * outside field[].
+     *
+     * @param array<string, mixed> $data the field, with its options
+     *
+     * @return array{source: array<string, string>, mode: string, options: array<string, mixed>}|null
+     */
+    public static function getBlockTriggerConfig(array $data): ?array
+    {
+        $name = ($data['item'] ?? '') == 'ITILCategory_Metademands'
+            ? 'field_plugin_servicecatalog_itilcategories_id'
+            : 'field[' . $data['id'] . ']';
+
+        return [
+            'source'  => ['name' => $name, 'match' => 'exact'],
+            'mode'    => 'select',
+            'options' => ['any' => [0, -1]],
+        ];
+    }
+
     public static function blocksHiddenScript($data)
     {
-        $name = 'field[' . $data['id'] . ']';
-        if ($data['item'] == 'ITILCategory_Metademands') {
-            $name = 'field_plugin_servicecatalog_itilcategories_id';
-            // The category chosen in the service catalog
-            if (!isset($data['value']) && isset($_GET['itilcategories_id'])) {
-                $data['value'] = (int) $_GET['itilcategories_id'];
-            }
+        // The category chosen in the service catalog
+        if ($data['item'] == 'ITILCategory_Metademands'
+            && !isset($data['value']) && isset($_GET['itilcategories_id'])) {
+            $data['value'] = (int) $_GET['itilcategories_id'];
         }
-        $options = ['any' => [0, -1]];
+        $config  = self::getBlockTriggerConfig($data);
+        $options = $config['options'];
         if (isset($data['value']) && $data['value'] > 0) {
             $options['restore'] = ['val' => (string) $data['value']];
         }
-        FieldOption::displayBlockTrigger($data, ['name' => $name, 'match' => 'exact'], 'select', $options);
+        FieldOption::displayBlockTrigger($data, $config['source'], $config['mode'], $options);
     }
 
     public static function checkConditions($data, $metaparams)

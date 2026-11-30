@@ -31,6 +31,7 @@ use Glpi\Exception\Http\AccessDeniedHttpException;
 use GlpiPlugin\Metademands\Basketline;
 use GlpiPlugin\Metademands\Config;
 use GlpiPlugin\Metademands\Field;
+use GlpiPlugin\Metademands\Group;
 use GlpiPlugin\Metademands\Menu;
 use GlpiPlugin\Metademands\Metademand;
 use GlpiPlugin\Metademands\Stepform;
@@ -159,9 +160,11 @@ $_POST['metademands_id'] = is_scalar($_POST['metademands_id'] ?? null) ? (int) $
 if ($_GET['metademands_id'] > 0) {
     if ($metademands->getFromDB($_GET['metademands_id'])) {
         // Inactive, in the trashbin or a template (#377): neither displayed nor created, but rendered by the "Preview"
-        // button of its designers (render). The creation itself (step create_metademands) also comes through here,
-        // without render: refused to everybody.
-        $is_unavailable = !$metademands->canBeFilled(!empty($_GET['render']));
+        // button of its designers (render). The creation itself (step create_metademands) also comes through here:
+        // refused to everybody, a render posted along included (Wizard::createMetademands() checks it again).
+        $is_unavailable = !$metademands->canBeFilled(
+            !empty($_GET['render']) && ($_GET['step'] ?? null) !== Metademand::STEP_CREATE,
+        );
         if ($is_unavailable || !Session::haveAccessToEntity($metademands->fields['entities_id'], $metademands->fields['is_recursive'])) {
             $message = $is_unavailable
                 ? __('This form is not available', 'metademands')
@@ -194,7 +197,11 @@ if (array_intersect_key($_POST, array_flip($basket_actions)) !== []) {
         }
         $posted_meta = new Metademand();
         if (!$posted_meta->getFromDB($_POST[$key])
-            || !Session::haveAccessToEntity($posted_meta->fields['entities_id'], $posted_meta->fields['is_recursive'])) {
+            || !Session::haveAccessToEntity($posted_meta->fields['entities_id'], $posted_meta->fields['is_recursive'])
+            // Checking the values of a line reads the fields of the form: restricted to its groups, as the
+            // wizard. Deleting or clearing the own lines of the caller stays possible.
+            || (isset($_POST['update_basket_line'])
+                && !(Metademand::canCreate() || Group::isUserHaveRight($posted_meta->getID())))) {
             throw new AccessDeniedHttpException();
         }
     }

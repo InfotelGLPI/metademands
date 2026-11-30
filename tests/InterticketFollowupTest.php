@@ -71,7 +71,13 @@ class InterticketFollowupTest extends DbTestCase
             'tickets_id'                        => $parent->getID(),
             'parent_tickets_id'                 => $parent->getID(),
         ]);
+        // As Metademand::createSonsTickets(): a meta-demand row and a task row whose parent is the first ticket
         foreach ([$son_1, $son_2] as $son) {
+            $this->createItem(Ticket_Metademand::class, [
+                'plugin_metademands_metademands_id' => $metademand->getID(),
+                'tickets_id'                        => $son->getID(),
+                'parent_tickets_id'                 => $parent->getID(),
+            ]);
             $this->createItem(Ticket_Task::class, [
                 'tickets_id'        => $son->getID(),
                 'parent_tickets_id' => $parent->getID(),

@@ -15,6 +15,7 @@
          <file>tests/TicketContentCellsTest.php</file>
          <file>tests/InterticketFollowupTest.php</file>
          <file>tests/MetademandAvailabilityTest.php</file>
+         <file>tests/LinkedTicketsSonsTest.php</file>
          <file>tests/TicketTaskFormTest.php</file>
          <file>tests/FieldOptionListTest.php</file>
         <file>tests/TaskListTest.php</file>
@@ -32,6 +33,7 @@
         <file>tests/HiddenTriggerTest.php</file>
         <file>tests/CheckboxTriggerTest.php</file>
         <file>tests/BlockTriggerTest.php</file>
+        <file>tests/BlockVisibilityTest.php</file>
         <file>tests/FieldCustomvalueListTest.php</file>
         <file>tests/FieldParameterGlobalTest.php</file>
         <file>tests/GroupListTest.php</file>
@@ -84,6 +86,9 @@
         <file>tests/RenumberBlockTest.php</file>
         <file>tests/SecurityReportFixesTest.php</file>
         <file>tests/SecurityReport2FixesTest.php</file>
+        <file>tests/SecurityReport3FixesTest.php</file>
+        <file>tests/ReadonlyPresetTest.php</file>
+        <file>tests/StepRoutingTest.php</file>
       </testsuite>
    </testsuites>
 </phpunit>

@@ -344,7 +344,9 @@ class Interticketfollowup extends CommonITILObject
             && $_SESSION['glpiactiveprofile']['interface'] == 'central'
             && ($item->fields['status'] != \Ticket::SOLVED
                 && $item->fields['status'] != \Ticket::CLOSED)
-            && Session::haveRight(Interticketfollowup::$rightname, READ)) {
+            // The answer action writes a followup: the right showForm() and its submission require (the
+            // followups already written are listed by getlistItems() with the read right)
+            && self::canCreate()) {
             $itemtypes['interticketfollowup'] = [
                 'type'  => Interticketfollowup::class,
                 'class' => Interticketfollowup::class,
@@ -420,7 +422,7 @@ class Interticketfollowup extends CommonITILObject
      *
      * @return int 0 when there is none
      */
-    private static function getLaunchingTicket(int $tickets_id): int
+    public static function getLaunchingTicket(int $tickets_id): int
     {
         $ticket_ticket = new \Ticket_Ticket();
         foreach ($ticket_ticket->find(['tickets_id_1' => $tickets_id, 'link' => \Ticket_Ticket::SON_OF]) as $link) {
@@ -622,11 +624,20 @@ class Interticketfollowup extends CommonITILObject
      **/
     public function showForm($ID, $options = [])
     {
+        // Reached through the generic ajax/viewsubitem.php, which loads the posted parent without
+        // any check, whereas the list of the targets names the tickets of its meta-demand: only for
+        // a ticket the session may read, to who may write a followup (the checks replayed by
+        // front/interticketfollowup.form.php on submission)
+        $item = $options['parent'] ?? null;
+        if (!$item instanceof \Ticket
+            || !self::canCreate()
+            || !$item->can($item->getID(), READ)) {
+            return false;
+        }
+
         if ($this->isNewItem()) {
             $this->getEmpty();
         }
-
-        $item       = $options['parent'];
 
         TemplateRenderer::getInstance()->display('@metademands/interticketfollowup_form.html.twig', [
             'item'               => $options['parent'],

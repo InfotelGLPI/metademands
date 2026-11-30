@@ -52,30 +52,14 @@ $metademands = new Metademand();
 $wizard      = new Wizard();
 $form        = new Stepform();
 
-// A step-form may only be loaded by its owner, its direct destinee, or a member
-// of the destination group (when not assigned to a specific user). Mirrors the
-// access model of Stepform::getWaitingForms() and prevents IDOR by id enumeration.
+// A step-form may only be loaded by its holder (Stepform::isHeldBy()): its direct
+// destinee, or a member of the destination group when not assigned to a specific
+// user. Neither its last sender nor its former actors, who may still read or cancel
+// it. Mirrors Stepform::getWaitingForms() and prevents IDOR by id enumeration.
 $form_id  = (int) ($_POST['plugin_metademands_stepforms_id'] ?? 0);
-$users_id = Session::getLoginUserID();
+$users_id = (int) Session::getLoginUserID();
 
-$can_load = false;
-if ($form->getFromDB($form_id)) {
-    if (
-        (int) $form->fields['users_id'] === $users_id
-        || (int) $form->fields['users_id_dest'] === $users_id
-    ) {
-        $can_load = true;
-    } elseif (
-        (int) $form->fields['users_id_dest'] === 0
-        && (int) $form->fields['groups_id_dest'] > 0
-    ) {
-        $group_user = new Group_User();
-        $can_load = (bool) $group_user->getFromDBByCrit([
-            'users_id'  => $users_id,
-            'groups_id' => (int) $form->fields['groups_id_dest'],
-        ]);
-    }
-}
+$can_load = $form->getFromDB($form_id) && $form->isHeldBy($users_id);
 if (!$can_load) {
     throw new AccessDeniedHttpException();
 }
@@ -92,6 +76,10 @@ if (
         $metademands->fields['entities_id'],
         $metademands->fields['is_recursive'],
     )
+    // A request of a form still filled step by step, which did not become a template. Whatever the
+    // interface: a request already started stays step by step (Configstep::isStepByStepActive())
+    || (int) $metademands->fields['step_by_step_mode'] !== 1
+    || (int) ($metademands->fields['is_template'] ?? 0) !== 0
 ) {
     throw new AccessDeniedHttpException();
 }
