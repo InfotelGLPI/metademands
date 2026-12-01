@@ -33,6 +33,7 @@ use GlpiPlugin\Metademands\FieldOption;
 use GlpiPlugin\Metademands\FieldValidation;
 use GlpiPlugin\Metademands\Fields\Basket;
 use GlpiPlugin\Metademands\Metademand;
+use GlpiPlugin\Metademands\Step;
 use GlpiPlugin\Metademands\Wizard;
 use GlpiPlugin\Metademands\Group;
 use Glpi\Exception\Http\AccessDeniedHttpException;
@@ -164,6 +165,8 @@ if ($nofreetable == false) {
             !$metademands->getFromDB($_POST['form_metademands_id'])
             || !($metademands->canCreate() || Group::isUserHaveRight($_POST['form_metademands_id']))
             || !Session::haveAccessToEntity($metademands->fields['entities_id'], $metademands->fields['is_recursive'])
+            // Inactive, in the trashbin or a template (#377): the preview of its designers only
+            || !$metademands->canBeFilled(true)
         ) {
             throw new AccessDeniedHttpException();
         }
@@ -211,8 +214,28 @@ if ($nofreetable == false) {
                 || !Session::haveAccessToEntity(
                     $metademands->fields['entities_id'],
                     $metademands->fields['is_recursive'],
-                )) {
+                )
+                // Inactive, in the trashbin or a template (#377): the checks of the preview of its designers only, the
+                // ticket is not created (front/wizard.form.php, step create_metademands)
+                || !$metademands->canBeFilled(true)) {
                 throw new AccessDeniedHttpException();
+            }
+
+            // Step by step, the request is created by its last actor only (Step::prepareCreation()): told here,
+            // before the step create_metademands, which checks it again (a GET reaches it). The category and
+            // the quantities of a basket, which show blocks, are put in session below: taken as posted.
+            $step_values = $_SESSION['plugin_metademands'][$_POST['form_metademands_id']] ?? [];
+            $step_values = is_array($step_values) ? $step_values : [];
+            if (isset($_POST['field_plugin_servicecatalog_itilcategories_id'])) {
+                $step_values['field_plugin_servicecatalog_itilcategories_id'] = $_POST['field_plugin_servicecatalog_itilcategories_id'];
+            }
+            if (isset($_POST['quantity'])) {
+                $step_values['quantities'] = $_POST['quantity'];
+            }
+            $creation = Step::prepareCreation($metademands, $step_values);
+            if (!$creation['allowed']) {
+                Session::addMessageAfterRedirect($creation['message'], false, ERROR);
+                $KO = true;
             }
 
             $meta = [];
@@ -460,11 +483,15 @@ if ($nofreetable == false) {
                             //                            $content = array_merge($content, $check['content']);
                         }
                         // Child tickets waiting for validators chosen in the form: at least one
-                        // the pickers offered, the fields are named otherwise
+                        // the pickers offered, the fields are named otherwise. Step by step, the
+                        // values the request is created with, a locked field judged as stored.
                         if ($KO === false
                             && !FieldValidation::checkSubmittedValidators(
                                 (int) $_POST['form_metademands_id'],
-                                is_array($_POST['field']) ? $_POST['field'] : [],
+                                $creation['step_by_step']
+                                    ? (is_array($creation['values']['fields'] ?? null) ? $creation['values']['fields'] : [])
+                                    : (is_array($_POST['field']) ? $_POST['field'] : []),
+                                $creation['locked_fields'],
                             )) {
                             $KO = true;
                         }

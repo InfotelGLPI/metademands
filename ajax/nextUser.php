@@ -43,6 +43,13 @@ Session::checkSeveralRightsOr([
 ]);
 
 $KO = Step::nextUser();
+// Who the request was sent to is kept for the confirmation of the modal (front/nextGroup.form.php):
+// nothing reads it on this direct path
+$user_id = Session::getLoginUserID();
+unset($_SESSION['plugin_metademands_step'][$user_id]['sent_to']);
+if (($_SESSION['plugin_metademands_step'][$user_id] ?? null) === []) {
+    unset($_SESSION['plugin_metademands_step'][$user_id]);
+}
 if ($KO === false) {
     echo 0;
 } else {

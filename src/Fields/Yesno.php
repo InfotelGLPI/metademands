@@ -351,10 +351,31 @@ class Yesno extends CommonDBTM
         FieldOption::displayHiddenTrigger($data, ['name' => 'field[' . $data['id'] . ']', 'match' => 'prefix'], 'switch', $options);
     }
 
+    /**
+     * The block trigger of the field (FieldOption::displayBlockTrigger()) without the value kept in
+     * session: what the wizard listens to and how it compares, which the server reads as well
+     * (FieldOption::getBlockVisibility()). A list compares its value; the switch is rendered in
+     * its state, value 2 (yes): shown when it is on, value 1 (no): when it is off.
+     *
+     * @param array<string, mixed> $data the field, with its options
+     *
+     * @return array{source: array<string, string>, mode: string, options: array<string, mixed>}|null
+     */
+    public static function getBlockTriggerConfig(array $data): ?array
+    {
+        $source = ['name' => 'field[' . $data['id'] . ']', 'match' => 'prefix'];
+        if (self::usesSelect($data['display_type'] ?? 0)) {
+            return ['source' => $source, 'mode' => 'select', 'options' => []];
+        }
+
+        return ['source' => $source, 'mode' => 'switch', 'options' => ['negate' => [1]]];
+    }
+
     public static function blocksHiddenScript($data)
     {
-        $options = [];
-        if (self::usesSelect($data['display_type'])) {
+        $config  = self::getBlockTriggerConfig($data);
+        $options = $config['options'];
+        if ($config['mode'] === 'select') {
             // The value kept in session, otherwise the default one
             $value = isset($data['value']) && $data['value'] > 0
                 ? $data['value']
@@ -362,13 +383,8 @@ class Yesno extends CommonDBTM
             if (is_scalar($value) && array_key_exists($value, $data['options'] ?? [])) {
                 $options['restore'] = ['val' => (string) $value];
             }
-            FieldOption::displayBlockTrigger($data, ['name' => 'field[' . $data['id'] . ']', 'match' => 'prefix'], 'select', $options);
-            return;
         }
-        // The switch is rendered in its state. Value 2 (yes): shown when it is on,
-        // value 1 (no): when it is off
-        $options['negate'] = [1];
-        FieldOption::displayBlockTrigger($data, ['name' => 'field[' . $data['id'] . ']', 'match' => 'prefix'], 'switch', $options);
+        FieldOption::displayBlockTrigger($data, $config['source'], $config['mode'], $options);
     }
 
     public static function checkConditions($data, $metaparams)

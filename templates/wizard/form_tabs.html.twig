@@ -31,18 +31,21 @@
  #    blocks        : {block rank (int): block title (string)} kept in display order
  #    hidden_blocks : ranks that a field option hides, rendered but not displayed
  #    block_id      : rank of the block the step flow asked for, restored by wizard_form.js
+ #    locked_blocks : ranks filled by the previous actors of the step form: consulted read only,
+ #                    still clickable
 -#}
 <div class="tabs-container" data-metademands-block-id="{{ block_id }}">
     <button type="button" form="" class="scroll-btn scroll-left"><i class="ti ti-chevron-left"></i></button>
     <div class="d-flex flex-nowrap scrollable-tabs">
         <ul class="nav nav-tabs flex-nowrap" style="border-bottom:unset" role="tablist" id="fieldslist">
             {% for idblock, nameblock in blocks %}
+                {% set tab_locked = idblock in (locked_blocks ?? []) %}
                 <li class="nav-item">
-                    <a class="nav-link tablinks"
+                    <a class="nav-link tablinks{{ tab_locked ? ' md-tab-locked' }}"
                        style="display:{{ idblock in hidden_blocks ? 'none' : 'block' }}"
                        id="ablock{{ idblock }}"
                        href="#block{{ idblock }}"
-                       data-toggle="tab">{{ nameblock }}</a>
+                       {% if tab_locked %}title="{{ __('Read-Only', 'metademands') }}" {% endif %}data-toggle="tab">{% if tab_locked %}<i class="ti ti-lock me-1" aria-hidden="true"></i>{% endif %}{{ nameblock }}</a>
                 </li>
             {% endfor %}
         </ul>

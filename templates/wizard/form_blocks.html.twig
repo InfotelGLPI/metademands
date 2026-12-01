@@ -32,9 +32,11 @@
  #                         read by plugin_metademands_wizard_* in scripts/metademands.js
  #    is_basket          : posts see_basket_summary when the meta-demand is a basket
  #    tabs               : context of form_tabs.html.twig, null when the blocks are not shown as tabs
- #    blocks             : list of {in_step, html} built by Wizard::constructForm(); in_step
+ #    blocks             : list of {in_step, locked, html} built by Wizard::constructForm(); in_step
  #                         tells whether the block belongs to the step-by-step flow, which
- #                         hides it through .tab-step until its step opens
+ #                         hides it through .tab-step until its step opens; locked, a block a
+ #                         previous actor of the step form filled, read only: data-md-locked on
+ #                         its .tab-step (scripts/metademands.js, wizard_form.js, wizard_layout.js)
  #
  #  html is captured from Wizard::displayBlockContent(): the field widgets of the
  #  Wizard::constructForm() step form (§3.2).
@@ -48,7 +50,7 @@
 <div id="ajax_loader" class="ajax_loader hidden"></div>
 {%- if tabs is not null %}{% include '@metademands/wizard/form_tabs.html.twig' with tabs only %}{% endif -%}
 {%- for block in blocks -%}
-    {%- if block.in_step %}<div class="tab-step">{% endif -%}
+    {%- if block.in_step %}<div class="tab-step"{% if block.locked ?? false %} data-md-locked{% endif %}>{% endif -%}
     {#- raw: block of the Wizard::constructForm() step form, field widgets included (§3.2) -#}
     {{- block.html|raw -}}
     {%- if block.in_step %}</div>{% endif -%}

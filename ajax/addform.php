@@ -35,6 +35,7 @@ use GlpiPlugin\Metademands\Form;
 use GlpiPlugin\Metademands\Group;
 use GlpiPlugin\Metademands\Form_Value;
 use GlpiPlugin\Metademands\Metademand;
+use GlpiPlugin\Metademands\Step;
 use GlpiPlugin\Metademands\Wizard;
 
 header("Content-Type: application/json; charset=UTF-8");
@@ -348,6 +349,36 @@ if (isset($_POST['save_form']) && isset($_POST['metademands_id'])) {
                 $_SESSION['plugin_metademands'][$_POST['metademands_id']]['form_to_compare'] = $last;
             }
 
+            // The answers of the blocks a previous actor of the step form filled, as the creation keeps
+            // them (Step::prepareCreation()): the history of the forms does not keep the values the
+            // browser posted for them
+            $md_session        = $_SESSION['plugin_metademands'][$_POST['metademands_id']] ?? [];
+            $locked_quantities = [];
+            if (!empty($md_session['plugin_metademands_stepforms_id'])) {
+                $creation = Step::prepareCreation(
+                    $metademands,
+                    ['fields' => $post]
+                    + (is_array($_POST['quantity'] ?? null) ? ['quantities' => $_POST['quantity']] : [])
+                    + $md_session,
+                );
+                if ($creation['allowed'] && $creation['step_by_step']) {
+                    // The quantities of the locked baskets as well, read in session below
+                    $locked_quantities = array_intersect_key(
+                        is_array($creation['values']['quantities'] ?? null) ? $creation['values']['quantities'] : [],
+                        array_flip($creation['locked_fields']),
+                    );
+                    $locked_values = $creation['values']['fields'] ?? [];
+                    foreach ($creation['locked_fields'] as $locked_id) {
+                        foreach ([$locked_id, $locked_id . '-2'] as $locked_key) {
+                            unset($post[$locked_key]);
+                            if (array_key_exists($locked_key, $locked_values)) {
+                                $post[$locked_key] = $locked_values[$locked_key];
+                            }
+                        }
+                    }
+                }
+            }
+
             if ($form_new_id = $forms->add($inputs)) {
                 $_SESSION['plugin_metademands'][$_POST['metademands_id']]['plugin_metademands_forms_id'] = $form_new_id;
                 $_SESSION['plugin_metademands'][$_POST['metademands_id']]['plugin_metademands_forms_name'] = $_POST['form_name'];
@@ -357,6 +388,9 @@ if (isset($_POST['save_form']) && isset($_POST['metademands_id'])) {
                 if ($metademands->fields['is_basket'] == 1
                     && isset($_POST['quantity'])) {
                     $_SESSION['plugin_metademands'][$_POST['form_metademands_id']]['quantities'] = $_POST['quantity'];
+                    foreach ($locked_quantities as $locked_id => $quantities) {
+                        $_SESSION['plugin_metademands'][$_POST['form_metademands_id']]['quantities'][$locked_id] = $quantities;
+                    }
                 }
 
                 if (count($metademands_data) && $form_new_id > 0) {

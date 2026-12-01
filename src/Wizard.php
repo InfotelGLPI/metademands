@@ -1441,7 +1441,20 @@ class Wizard extends CommonDBTM
     }
 
 
-    public static function getDefaultParams($metademands, $preview, $seeform, $current_ticket, $meta_validated)
+    /**
+     * @param Metademand    $metademands
+     * @param bool          $preview
+     * @param bool|int      $seeform
+     * @param int           $current_ticket
+     * @param bool|int      $meta_validated
+     * @param Stepform|null $held step form the current user holds, which keeps the request step
+     *                            by step (Configstep::isStepByStepActive())
+     * @param array<string, mixed>|null $route the route of the request (Step::getRoute()) the
+     *                            wizard renders, step by step only
+     *
+     * @return array<string, mixed>
+     */
+    public static function getDefaultParams($metademands, $preview, $seeform, $current_ticket, $meta_validated, ?Stepform $held = null, ?array $route = null)
     {
 
         $root_doc = PLUGIN_METADEMANDS_WEBDIR;
@@ -1449,64 +1462,33 @@ class Wizard extends CommonDBTM
 
         $see_summary = $metademands->fields['is_basket'] == 1 ? 1 : 0;
 
-        $block_id = $_SESSION['plugin_metademands'][$metademands->fields['id']]['block_id'] ?? 0;
-
         $edit_model = $_SESSION['plugin_metademands'][$metademands->fields['id']]['edit_model'] ?? 0;
 
         $use_model = $_SESSION['plugin_metademands'][$metademands->fields['id']]['use_model'] ?? 0;
 
-        $block_current_id_stepform = $_SESSION['plugin_metademands'][$metademands->fields['id']]['block_id'] ?? 99999999;
-
         $listStepBlocks = [];
 
-        $use_as_step = 0;
-        $stepConfig = new Configstep();
-        $stepConfig->getFromDBByCrit(['plugin_metademands_metademands_id' => $metademands->fields['id']]);
+        // First settings row: a duplicate no longer throws (getFromDBByCrit())
+        $step_config = Configstep::getRow((int) $metademands->getID());
+        $use_as_step = Configstep::isStepByStepActive($metademands, (bool) $preview, $held) ? 1 : 0;
 
-        if ($metademands->fields['step_by_step_mode'] == 1) {
-            if (isset($stepConfig->fields['step_by_step_interface'])) {
-                switch ($stepConfig->fields['step_by_step_interface']) {
-                    case Configstep::BOTH_INTERFACE:
-                        $use_as_step = 1;
-                        break;
-                    case Configstep::ONLY_HELPDESK_INTERFACE:
-                        if (Session::getCurrentInterface() == 'helpdesk') {
-                            $use_as_step = 1;
-                        }
-                        break;
-                    case Configstep::ONLY_CENTRAL_INTERFACE:
-                        if (Session::getCurrentInterface() == 'central') {
-                            $use_as_step = 1;
-                        }
-                        break;
-                }
-            }
-        }
-        if ($preview) {
-            $use_as_step = 0;
-        }
+        // The route the server judges the request on (Step::getRoute()): the blocks of the actor,
+        // the tab it starts at (the block of the step form, never one the request names) and the
+        // tabs before it, filled by the previous actors and shown read only
+        $route_valid      = $use_as_step == 1 && is_array($route) && !empty($route['valid']);
+        $block_id         = $route_valid ? (int) $route['start'] : 0;
+        $step_start_block = $block_id;
+        $locked_blocks    = $route_valid && $held !== null ? array_map('intval', $route['locked_tabs'] ?? []) : [];
 
         if ($use_as_step == 1) {
-            $listStepBlocks = Step::defineStepblocks($metademands->fields['id']);
+            $listStepBlocks = $route_valid
+                ? array_map('intval', $route['mine'] ?? [])
+                : Step::defineStepblocks($metademands->fields['id']);
         }
 
-        $updatestepform = 0;
-        $havenextuser = true;
-
-        if (!isset($stepConfig->fields['supervisor_validation'])
-            && !isset($stepConfig->fields['link_user_block'])
-            && !isset($stepConfig->fields['multiple_link_groups_blocks'])) {
-            $havenextuser = false;
-        } elseif ($block_current_id_stepform != 99999999) {
-            $canSeeNextBlock = Step::canSeeBlock(
-                $metademands->fields['id'],
-                $block_current_id_stepform + 1,
-            );
-            if (!$canSeeNextBlock) {
-                $havenextuser = true;
-                $updatestepform = 1;
-            }
-        }
+        $havenextuser = $step_config !== null;
+        // A request already sent is updated when forwarded again; no draft of it
+        $updatestepform = $held !== null ? 1 : 0;
         $changestepbystepoption = false;
 
         if ($metademands->fields['step_by_step_mode'] == 1) {
@@ -1547,18 +1529,6 @@ class Wizard extends CommonDBTM
         $paramUrl = "";
         if ($current_ticket > 0 && !$meta_validated) {
             $paramUrl = "current_ticket_id=$current_ticket&meta_validated=" . (int) $meta_validated . "&";
-        }
-
-        $stepConfig = new Configstep();
-        $stepConfig->getFromDBByCrit(['plugin_metademands_metademands_id' => $metademands->getID()]);
-        if ($metademands->fields['step_by_step_mode'] == 1
-            && $stepConfig->fields['see_blocks_as_tab'] == 1  && !$preview) {
-            $block_id = 0;
-            if (isset($_REQUEST['block_id'])) {
-                // Handed to public/scripts/wizard_form.js as the first tab to show:
-                // normalise at the source.
-                $block_id = (int) $_REQUEST['block_id'];
-            }
         }
 
         $metaparams['root_doc'] = $root_doc;
@@ -1608,6 +1578,9 @@ class Wizard extends CommonDBTM
 
         //For block as tab ?
         $metaparams['block_id'] = $block_id;
+        // The tab the actor starts at, and those before it the previous actors filled
+        $metaparams['step_start_block'] = $step_start_block;
+        $metaparams['locked_blocks'] = $locked_blocks;
 
         return $metaparams;
     }
@@ -1768,17 +1741,20 @@ class Wizard extends CommonDBTM
         $debug = (isset($_SESSION['glpi_use_mode'])
         && $_SESSION['glpi_use_mode'] == Session::DEBUG_MODE ? true : false);
 
-        $block_current_id_stepform = $_SESSION['plugin_metademands'][$metademands_id]['block_id'] ?? 99999999;
-        if ($block_current_id_stepform != 99999999) {
-            if (!Step::canSeeBlock($metademands_id, $block_current_id_stepform)
-                && $preview == false) {
-                Session::addMessageAfterRedirect(__('You do not have access to the form', 'metademands'));
-                Html::redirect($url);
-            }
+        // A step form of the session is filled by its holder only (Stepform::isHeldBy()): its last
+        // sender, a former actor, a session still carrying a request forwarded since leave it
+        $session_stepforms_id = $_SESSION['plugin_metademands'][$metademands_id]['plugin_metademands_stepforms_id'] ?? 0;
+        $held = Stepform::getHeldStepform(
+            (int) $metademands_id,
+            is_scalar($session_stepforms_id) ? (int) $session_stepforms_id : 0,
+        );
+        if (!empty($session_stepforms_id) && $held === null && !$preview) {
+            unset($_SESSION['plugin_metademands'][$metademands_id]);
+            Session::addMessageAfterRedirect(__('You do not have access to the form', 'metademands'), false, ERROR);
+            Html::redirect($url);
         }
         $lineForStepByStep = [];
         $data_form = [];
-        $values_saved = $_SESSION['plugin_metademands'][$metademands_id]['fields'] ?? [];
 
         // fields arranged by their ranks
         $allfields = [];
@@ -1788,46 +1764,21 @@ class Wizard extends CommonDBTM
             } else {
                 $allfields[$fields["rank"]] = [$fields];
             }
-            if ($metademands->fields['step_by_step_mode'] == 1
-                && $fields['rank'] < $block_current_id_stepform) {
-                $lineForStepByStep[$fields['id']] = $fields;
-                if (isset($values_saved[$fields['id']])) {
-                    $data_form[$fields['id']] = $values_saved[$fields['id']];
-                }
-            }
         }
 
-        //Prepare subblocks
-        $subblocks = [];
+        // Sub-blocks: the blocks an option opens inside the block of its field, the same
+        // answer as the server checks of the steps (Step::getTabBlocks())
+        $subblocks = array_values(array_diff(array_keys($allfields), Step::getTabBlocks($lines)['tabs']));
         $subblocks_data = [];
-        foreach ($allfields as $blockid => $blockfields) {
-            foreach ($blockfields as $value) {
-                $cached_opts = FieldOption::getFromStaticCache((int) $value['id']);
-                if ($cached_opts === false) {
-                    // cache miss — fallback to DB
-                    $fieldopt = new FieldOption();
-                    $cached_opts = $fieldopt->find([
-                        "plugin_metademands_fields_id" => $value['id'],
-                        "hidden_block_same_block"      => 1,
-                    ]);
-                }
-                foreach ($cached_opts as $opt) {
-                    if (($opt['hidden_block_same_block'] ?? 0) == 1) {
-                        $subblocks[] = $opt['hidden_block'];
-                    }
-                }
-            }
-        }
         // Once every sub-block is known: a sub-block may come before the block opening it
         foreach ($allfields as $blockid => $blockfields) {
             foreach ($blockfields as $value) {
-                if (in_array($value['rank'], $subblocks)) {
+                if (in_array((int) $value['rank'], $subblocks, true)) {
                     $subblocks_data[$value['rank']][] = $value;
                 }
             }
         }
 
-        $use_as_step = 0;
         $stepConfig = new Configstep();
         if (countElementsInTable("glpi_plugin_metademands_configsteps", ['plugin_metademands_metademands_id' => $metademands_id]) > 1) {
             $stepConfig->deleteByCriteria(['plugin_metademands_metademands_id' => $metademands_id]);
@@ -1837,30 +1788,58 @@ class Wizard extends CommonDBTM
                 'level'   => 'warning',
             ]);
         }
-        $stepConfig->getFromDBByCrit(['plugin_metademands_metademands_id' => $metademands_id]);
+        $step_config = Configstep::getRow((int) $metademands_id);
 
-        if (isset($metademands->fields['step_by_step_mode'])
-            && $metademands->fields['step_by_step_mode'] == 1) {
-            if (isset($stepConfig->fields['step_by_step_interface'])) {
-                switch ($stepConfig->fields['step_by_step_interface']) {
-                    case Configstep::BOTH_INTERFACE:
-                        $use_as_step = 1;
-                        break;
-                    case Configstep::ONLY_HELPDESK_INTERFACE:
-                        if (Session::getCurrentInterface() == 'helpdesk') {
-                            $use_as_step = 1;
+        // A request the current user holds stays step by step on any interface
+        $use_as_step = Configstep::isStepByStepActive($metademands, (bool) $preview, $held) ? 1 : 0;
+
+        // The route of the request as the server judges it (Step::getRoute()), from the values the
+        // previous actors stored only: the browser follows the answers of the actor live. The tabs
+        // before its start were filled by the previous actors: shown read only, as stored.
+        $route       = null;
+        $locked_tabs = [];
+        if ($use_as_step == 1) {
+            $route_form = $metademands_data[Metademand::STEP_SHOW][$metademands_id]['form'] ?? null;
+            $route_form = is_array($route_form) ? $route_form : $lines;
+            $stored     = $held === null ? [] : Stepform_Value::getStoredValues((int) $held->getID());
+            $route      = Step::getRoute((int) $metademands_id, $route_form, $held, $stored, [], (int) $user_id);
+            if (!$route['valid']) {
+                // A request sent at a block the form no longer has: neither forwarded nor created
+                // from here (Step::nextUser(), Step::prepareCreation())
+                TemplateRenderer::getInstance()->display('@metademands/wizard/alert.html.twig', [
+                    'message' => __('There is a problem with the setup', 'metademands'),
+                    'level'   => 'warning',
+                ]);
+            } elseif ($held !== null) {
+                // The information of the form (block 0) is no block a previous actor filled: shown as
+                // is, neither marked nor inert
+                $has_information = in_array('forminformation', array_column(array_filter($route_form, 'is_array'), 'type'), true);
+                $locked_tabs     = array_values(array_filter(
+                    array_map('intval', $route['locked_tabs']),
+                    static fn(int $tab): bool => !($has_information && $tab === Forminformation::BLOCK),
+                ));
+                $route['locked_tabs'] = $locked_tabs;
+                foreach ($route_form as $key => $field) {
+                    $host = is_array($field) && isset($field['rank']) ? ($route['hosts'][(int) $field['rank']] ?? null) : null;
+                    if ($host === null || $host >= $route['start']) {
+                        continue;
+                    }
+                    $fields_id = (int) ($field['id'] ?? $key);
+                    // What the session holds for a locked field (a former visit, a value posted since,
+                    // emptied once rendered by showMetademands()) gives way to the stored value: an
+                    // upload is stored by its name only, nothing to show
+                    foreach ([$fields_id, $fields_id . '-2'] as $value_key) {
+                        if (array_key_exists($value_key, $stored) && ($field['type'] ?? '') !== 'upload') {
+                            $_SESSION['plugin_metademands'][$metademands_id]['fields'][$value_key] = $stored[$value_key];
+                            $data_form[$value_key] = $stored[$value_key];
+                        } else {
+                            unset($_SESSION['plugin_metademands'][$metademands_id]['fields'][$value_key]);
                         }
-                        break;
-                    case Configstep::ONLY_CENTRAL_INTERFACE:
-                        if (Session::getCurrentInterface() == 'central') {
-                            $use_as_step = 1;
-                        }
-                        break;
+                    }
+                    // The "Previous data edited" dialog: the answers of the locked blocks, as stored
+                    $lineForStepByStep[$fields_id] = $field;
                 }
             }
-        }
-        if ($preview) {
-            $use_as_step = 0;
         }
 
         $see_summary = 0;
@@ -1898,7 +1877,7 @@ class Wizard extends CommonDBTM
             // The Enter key handler moved to public/scripts/wizard_form.js, delegated on #meta-form
             // so that it survives the Ajax reinjection of the wizard.
 
-            $metaparams = self::getDefaultParams($metademands, $preview, $seeform, $current_ticket, $meta_validated);
+            $metaparams = self::getDefaultParams($metademands, $preview, $seeform, $current_ticket, $meta_validated, $held, $route);
 
             $metaconditionsparams = self::getConditionsParams($metademands);
 
@@ -1906,8 +1885,7 @@ class Wizard extends CommonDBTM
 
             $displayBlocksAsTab = 0;
             if ($metademands->fields['step_by_step_mode'] == 1
-                && isset($stepConfig->fields['see_blocks_as_tab'])
-                && $stepConfig->fields['see_blocks_as_tab'] == 1) {
+                && (int) ($step_config['see_blocks_as_tab'] ?? 0) === 1) {
                 $displayBlocksAsTab = 1;
             }
             //Prepare subblocks
@@ -1956,8 +1934,9 @@ class Wizard extends CommonDBTM
                             $i++;
                             if ($i > 0) {
                                 $name = empty(Field::displayField($value['id'], 'name')) ? $value['name'] : Field::displayField($value['id'], 'name');
+                                // The number of the block first, for the designer
                                 if ($debug || $preview) {
-                                    $name .= " #$blockid";
+                                    $name = "#$blockid | " . $name;
                                 }
                                 $blocks[$blockid] = $name;
                             }
@@ -2002,6 +1981,8 @@ class Wizard extends CommonDBTM
                         'blocks'        => $tab_blocks,
                         'hidden_blocks' => $hidden_tabs,
                         'block_id'      => (int) $block_id,
+                        // Filled by the previous actors: consulted read only
+                        'locked_blocks' => $locked_tabs,
                     ];
                 }
             }
@@ -2016,9 +1997,13 @@ class Wizard extends CommonDBTM
                     $cpt++;
                 }
 
+                // A tab before the start of the route, with the sub-blocks it renders: the answers
+                // of the previous actors, shown in place but read only
+                $locked = $in_step && in_array((int) $block, $locked_tabs, true);
+
                 ob_start();
-                self::displayBlockContent($metademands, $metademands_data, $preview, $block, $line, $subblocks_data, $itilcategories_id, $use_model);
-                $blocks_html[] = ['in_step' => $in_step, 'html' => trim((string) ob_get_clean())];
+                self::displayBlockContent($metademands, $metademands_data, $preview, $block, $line, $subblocks_data, $itilcategories_id, $use_model, $locked);
+                $blocks_html[] = ['in_step' => $in_step, 'locked' => $locked, 'html' => trim((string) ob_get_clean())];
             }
 
             // The .tab-nostep wrapper, the basket flag, the Ajax loader and the block tab bar
@@ -2077,60 +2062,40 @@ class Wizard extends CommonDBTM
                     'button_titles'     => self::getButtonTitles($metademands),
                 ]);
 
-                if (!empty($data_form)) {
+                // The answers of the locked blocks, as the previous actors stored them
+                if ($held !== null && !empty($data_form)) {
                     $parent_fields = Metademand::formatFields(
                         $lineForStepByStep,
                         $metademands_id,
                         [$metademands_id => $data_form],
                         [],
                     );
-                    $form = new Stepform();
-                    if (isset($_SESSION['plugin_metademands'][$metademands_id]['plugin_metademands_stepforms_id'])
-                        && $form->getFromDBByCrit(
-                            ['id' => $_SESSION['plugin_metademands'][$metademands_id]['plugin_metademands_stepforms_id']],
-                        )) {
-                        // The dialog markup moved to a template: Twig escapes the requester
-                        // supplied name and public/scripts/wizard_form.js opens the dialog, so
-                        // nothing is concatenated into a JavaScript string literal any more.
-                        $previousUser = new User();
-                        $user_label = '';
-                        $user_name = '';
-                        if ($previousUser->getFromDBByCrit(['id' => $form->fields['users_id']])) {
-                            $user_label = __('Previous user', 'metademands');
-                            $user_name = trim(
-                                $previousUser->fields['realname'] . ' ' . $previousUser->fields['firstname'],
-                            );
-                        }
-
-                        TemplateRenderer::getInstance()->display('@metademands/wizard/form_previous_data.html.twig', [
-                            'title' => __('Previous data edited', 'metademands'),
-                            'user_label' => $user_label,
-                            'user_name' => $user_name,
-                            'content' => stripslashes($parent_fields['content']),
-                        ]);
-
-                        $hidden_blocks = $_SESSION['plugin_metademands'][$metademands_id]['hidden_blocks'] ?? [];
-                        if (is_array($hidden_blocks) && count($hidden_blocks) > 0) {
-                            $hidden_ranks = [];
-                            foreach ($hidden_blocks as $hidden_b) {
-                                foreach ($hidden_b as $hidden_) {
-                                    $hidden_ranks[] = (int) $hidden_;
-                                }
-                            }
-                            TemplateRenderer::getInstance()->display(
-                                '@metademands/wizard/form_hidden_blocks.html.twig',
-                                ['hidden_blocks' => $hidden_ranks],
-                            );
-                        }
+                    // The dialog markup moved to a template: Twig escapes the requester
+                    // supplied name and public/scripts/wizard_form.js opens the dialog, so
+                    // nothing is concatenated into a JavaScript string literal any more.
+                    $previousUser = new User();
+                    $user_label = '';
+                    $user_name = '';
+                    if ($previousUser->getFromDBByCrit(['id' => $held->fields['users_id']])) {
+                        $user_label = __('Previous user', 'metademands');
+                        $user_name = trim(
+                            $previousUser->fields['realname'] . ' ' . $previousUser->fields['firstname'],
+                        );
                     }
+
+                    TemplateRenderer::getInstance()->display('@metademands/wizard/form_previous_data.html.twig', [
+                        'title' => __('Previous data edited', 'metademands'),
+                        'user_label' => $user_label,
+                        'user_name' => $user_name,
+                        'content' => stripslashes($parent_fields['content']),
+                    ]);
                 }
 
-
-                if (isset($_SESSION['plugin_metademands'][$metademands_id]['plugin_metademands_stepforms_id'])) {
+                // The step form verified as held: the session one is never echoed as such
+                if ($held !== null) {
                     TemplateRenderer::getInstance()->display('@metademands/wizard/hidden_inputs.html.twig', [
                         'inputs' => [
-                            'plugin_metademands_stepforms_id'
-                                => $_SESSION['plugin_metademands'][$metademands_id]['plugin_metademands_stepforms_id'],
+                            'plugin_metademands_stepforms_id' => (int) $held->getID(),
                         ],
                     ]);
                 }
@@ -2174,8 +2139,10 @@ class Wizard extends CommonDBTM
      * @param array      $subblocks_data
      * @param int        $itilcategories_id
      * @param int        $use_model
+     * @param bool       $locked            a block a previous actor of the step form filled, its
+     *                                      sub-blocks included: shown as stored, read only
      */
-    public static function displayBlockContent($metademands, $metademands_data, $preview, $block, $line, $subblocks_data, $itilcategories_id, $use_model)
+    public static function displayBlockContent($metademands, $metademands_data, $preview, $block, $line, $subblocks_data, $itilcategories_id, $use_model, bool $locked = false)
     {
         $debug = isset($_SESSION['glpi_use_mode'])
             && $_SESSION['glpi_use_mode'] == Session::DEBUG_MODE;
@@ -2213,7 +2180,7 @@ class Wizard extends CommonDBTM
 
         ob_start();
         foreach ($line as $key => $data) {
-            self::displayBlockFields($metademands, $metademands_data, $preview, $keys, $line, $key, $data, $block, $itilcategories_id);
+            self::displayBlockFields($metademands, $metademands_data, $preview, $keys, $line, $key, $data, $block, $itilcategories_id, $locked);
         }
         $fields_html = (string) ob_get_clean();
 
@@ -2247,6 +2214,7 @@ class Wizard extends CommonDBTM
                     $sub,
                     $block,
                     $itilcategories_id,
+                    $locked,
                 );
             }
             $subblocks_html[] = ['id' => $subfield, 'html' => (string) ob_get_clean()];
@@ -2264,6 +2232,7 @@ class Wizard extends CommonDBTM
             'title_html' => $title_html,
             'fields_html' => $fields_html,
             'subblocks' => $subblocks_html,
+            'locked' => $locked,
         ]);
     }
 
@@ -2397,11 +2366,17 @@ class Wizard extends CommonDBTM
      * @param array      $data
      * @param int        $block
      * @param int        $itilcategories_id
+     * @param bool       $locked            a field of a block a previous actor of the step form
+     *                                      filled: shown as stored (Field::displayFieldByType())
      */
-    public static function displayBlockFields($metademands, $metademands_data, $preview, $keys, $line, $key, $data, $block, $itilcategories_id)
+    public static function displayBlockFields($metademands, $metademands_data, $preview, $keys, $line, $key, $data, $block, $itilcategories_id, bool $locked = false)
     {
         $debug = isset($_SESSION['glpi_use_mode'])
             && $_SESSION['glpi_use_mode'] == Session::DEBUG_MODE;
+
+        if ($locked) {
+            $data['md_step_locked'] = true;
+        }
 
         $config_url = '';
         if (Session::getCurrentInterface() == 'central' && $preview) {
@@ -2633,6 +2608,10 @@ class Wizard extends CommonDBTM
             'id'                     => (string) $metaparams['ID'],
             'nameform'               => $metaparams['nameform'],
             'block_id'               => (string) $metaparams['block_id'],
+            // The route the server judges the request on (Step::getRoute()): the tab the actor
+            // starts at, and those before it, filled by the previous actors and read only
+            'step_start_block'       => (int) ($metaparams['step_start_block'] ?? 0),
+            'locked_blocks'          => array_map('intval', array_values($metaparams['locked_blocks'] ?? [])),
             'msg'                    => $metaparams['alert'],
             // The msgid carries a literal backslash that the legacy JS string literal
             // swallowed: keep the text the requester used to read.
@@ -2687,7 +2666,42 @@ class Wizard extends CommonDBTM
 
         $self = new self();
         $metademands = new Metademand();
-        if ($metademands->getFromDB($metademands_id)) {
+        // The single way to the creation of the objects (Metademand::addObjects()): never from a form no longer
+        // available (#377), whichever request leads here - the "Preview" of its designers included
+        $is_available = $metademands->getFromDB($metademands_id) && $metademands->canBeFilled();
+        if (!$is_available) {
+            Session::addMessageAfterRedirect(__('This form is not available', 'metademands'), false, ERROR);
+        }
+        // Step by step, the request is created by its last actor only, with the values its actors stored
+        // for the blocks before his (Step::prepareCreation()): whichever request leads here, the step
+        // create_metademands being reached by a GET with what the session holds
+        $creation = $is_available ? Step::prepareCreation($metademands, is_array($values) ? $values : []) : null;
+        if ($creation !== null && !$creation['allowed']) {
+            Session::addMessageAfterRedirect($creation['message'], false, ERROR);
+            unset($_SESSION['plugin_metademands'][$metademands_id]);
+        }
+        if ($creation !== null && $creation['allowed']) {
+            $values = $creation['values'];
+            if ($creation['step_by_step']) {
+                // The objects read in session what the fields render outside field[]: the quantities of the
+                // baskets, those stored for a locked one (Step::prepareCreation()); the lines of the free
+                // tables, never stored with a step form, none for a locked one
+                if (array_key_exists('quantities', $values)) {
+                    $_SESSION['plugin_metademands'][$metademands_id]['quantities'] = $values['quantities'];
+                }
+                foreach ($creation['locked_fields'] as $locked_id) {
+                    unset(
+                        $_SESSION['plugin_metademands'][$metademands_id]['freetables'][$locked_id],
+                        $values['freetables'][$locked_id],
+                    );
+                }
+            }
+            // Set whatever the caller passed: the fields kept as their actors stored them, the step form
+            // verified (deleted once the objects are created) and its requesters
+            $options['step_locked_fields']              = $creation['locked_fields'];
+            $options['plugin_metademands_stepforms_id'] = $creation['stepform'] !== null ? (int) $creation['stepform']->getID() : 0;
+            $options['step_requesters']                 = $creation['requesters'];
+
             if ($metademands->fields['is_order'] == 1
                 && isset($values['basket'])) {
                 $basketclass = new Basketline();
@@ -2783,12 +2797,8 @@ class Wizard extends CommonDBTM
                     }
                 }
             } else {
-                //not in basket
+                //not in basket: the step form goes once the objects are created (Metademand::addObjects())
                 $result = Metademand::addObjects($metademands_id, $values, $options);
-                if (isset($values['plugin_metademands_stepforms_id'])) {
-                    $step = new Stepform();
-                    $step->deleteAfterCreate($values['plugin_metademands_stepforms_id'], false);
-                }
 
                 if (is_array($result)) {
                     Session::addMessageAfterRedirect($result['message']);

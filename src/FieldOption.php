@@ -31,6 +31,7 @@ namespace GlpiPlugin\Metademands;
 
 use Ajax;
 use CommonDBChild;
+use CommonDBTM;
 use CommonGLPI;
 use DBConnection;
 use DbUtils;
@@ -39,10 +40,12 @@ use Glpi\Application\View\TemplateRenderer;
 use GlpiPlugin\Metademands\Fields\Basket;
 use GlpiPlugin\Metademands\Fields\Dropdownmultiple;
 use Html;
+use ITILCategory;
 use ITILValidationTemplate;
 use Migration;
 use Plugin;
 use Session;
+use Ticket;
 use User;
 
 /**
@@ -74,6 +77,26 @@ class FieldOption extends CommonDBChild
         'basket',
     ];
     public static $allowed_options_items = ['other', 'ITILCategory_Metademands', 'urgency'];
+
+    /**
+     * The types whose fields show or hide blocks (blocksHiddenScript()): the other core types show no
+     * block, whatever their options.
+     */
+    private const BLOCK_TRIGGER_TYPES = [
+        'text',
+        'tel',
+        'email',
+        'url',
+        'textarea',
+        'dropdown',
+        'dropdown_object',
+        'dropdown_meta',
+        'dropdown_multiple',
+        'checkbox',
+        'radio',
+        'yesno',
+        'basket',
+    ];
 
     /**
      * Return the localized name of the current Type
@@ -2406,74 +2429,13 @@ class FieldOption extends CommonDBChild
      */
     public static function displayBlockTrigger(array $data, array $source, string $mode, array $options = []): void
     {
-        $check_values = $data['options'] ?? [];
-        if (count($check_values) == 0) {
-            return;
-        }
-
-        $any    = $options['any'] ?? [];
-        $negate = $options['negate'] ?? [];
-
-        // Options of the active fields of the metademand only: an inactive field controls
-        // no block, nor do the fields of the other metademands
-        $active_fields_ids = array_keys((new Field())->find([
-            'plugin_metademands_metademands_id' => (int) ($data['plugin_metademands_metademands_id'] ?? 0),
-            'is_active'                         => 1,
-        ]));
-
-        $rules = [];
-        $ranks = [];
-        // Child blocks no field option controls are opened with their parent value
-        $controlled = [];
-        foreach ($check_values as $idc => $check_value) {
-            $blocks = [];
-            foreach ($check_value['hidden_block'] ?? [] as $hidden_block) {
-                if ((int) $hidden_block > 0) {
-                    $blocks[] = (int) $hidden_block;
-                }
-            }
-            if (count($blocks) == 0) {
-                continue;
-            }
-
-            $childs = [];
-            $childs_blocks = !empty($check_value['childs_blocks'])
-                ? json_decode($check_value['childs_blocks'], true)
-                : [];
-            foreach (is_array($childs_blocks) ? $childs_blocks : [] as $group) {
-                foreach (is_array($group) ? $group : [] as $child) {
-                    $childs[] = (int) $child;
-                }
-            }
-            $childs = array_values(array_unique($childs));
-
-            $open = [];
-            foreach ($childs as $child) {
-                $controlled[$child] ??= $active_fields_ids !== []
-                    && countElementsInTable(self::getTable(), [
-                        'hidden_block'                 => $child,
-                        'plugin_metademands_fields_id' => $active_fields_ids,
-                    ]) > 0;
-                if (!$controlled[$child]) {
-                    $open[] = $child;
-                }
-            }
-
-            $blocks  = array_values(array_unique($blocks));
-            $ranks   = array_merge($ranks, $blocks, $open);
-            $rules[] = [
-                'value'   => (string) $idc,
-                'any'     => in_array($idc, $any),
-                'negate'  => in_array($idc, $negate),
-                'regex'   => ($check_value['check_type_value'] ?? 0) == 2,
-                'literal' => !empty($options['regex_literal']),
-                'blocks'  => $blocks,
-                'childs'  => $childs,
-                'open'    => $open,
-            ];
-        }
+        $rules = self::getBlockTriggerRules($data, $options);
         if (count($rules) == 0) {
             return;
+        }
+        $ranks = [];
+        foreach ($rules as $rule) {
+            $ranks = array_merge($ranks, $rule['blocks'], $rule['open']);
         }
 
         $metaid = $data['plugin_metademands_metademands_id'] ?? 0;
@@ -2515,6 +2477,622 @@ class FieldOption extends CommonDBChild
             'config' => $config,
         ]);
     }
+
+    /**
+     * The rules of the block trigger of a field, as the wizard applies them (displayBlockTrigger()) and
+     * as the server evaluates them (getBlockVisibility()): one per value of the field showing blocks.
+     *
+     * - blocks: the blocks (hidden_block) shown when the value matches, hidden otherwise;
+     * - childs: the child blocks of the value (childs_blocks), hidden with them;
+     * - open:   the child blocks no option of an active field of the meta-demand controls, shown
+     *           with them as well.
+     *
+     * @param array<string, mixed>  $data       the field, with its options
+     * @param array<string, mixed>  $options    any, negate, regex_literal: see displayBlockTrigger()
+     * @param array<int, true>|null $controlled the blocks an option of an active field targets
+     *                                          (getControlledBlocks()), read when null
+     *
+     * @return list<array{value: string, any: bool, negate: bool, regex: bool, literal: bool, blocks: list<int>, childs: list<int>, open: list<int>}>
+     */
+    private static function getBlockTriggerRules(array $data, array $options, ?array $controlled = null): array
+    {
+        $check_values = $data['options'] ?? [];
+        if (!is_array($check_values) || count($check_values) == 0) {
+            return [];
+        }
+
+        $any    = $options['any'] ?? [];
+        $negate = $options['negate'] ?? [];
+
+        $rules = [];
+        foreach ($check_values as $idc => $check_value) {
+            $blocks = [];
+            foreach ($check_value['hidden_block'] ?? [] as $hidden_block) {
+                if ((int) $hidden_block > 0) {
+                    $blocks[] = (int) $hidden_block;
+                }
+            }
+            if (count($blocks) == 0) {
+                continue;
+            }
+
+            $childs = [];
+            $childs_blocks = !empty($check_value['childs_blocks'])
+                ? json_decode($check_value['childs_blocks'], true)
+                : [];
+            foreach (is_array($childs_blocks) ? $childs_blocks : [] as $group) {
+                foreach (is_array($group) ? $group : [] as $child) {
+                    $childs[] = (int) $child;
+                }
+            }
+            $childs = array_values(array_unique($childs));
+
+            // Child blocks no field option controls are opened with their parent value
+            $open = [];
+            if ($childs !== []) {
+                $controlled ??= self::getControlledBlocks((int) ($data['plugin_metademands_metademands_id'] ?? 0));
+                foreach ($childs as $child) {
+                    if (!isset($controlled[$child])) {
+                        $open[] = $child;
+                    }
+                }
+            }
+
+            $rules[] = [
+                'value'   => (string) $idc,
+                'any'     => in_array($idc, $any),
+                'negate'  => in_array($idc, $negate),
+                'regex'   => ($check_value['check_type_value'] ?? 0) == 2,
+                'literal' => !empty($options['regex_literal']),
+                'blocks'  => array_values(array_unique($blocks)),
+                'childs'  => $childs,
+                'open'    => $open,
+            ];
+        }
+
+        return $rules;
+    }
+
+    /**
+     * The blocks an option of an active field of the meta-demand targets (hidden_block): an inactive
+     * field controls no block, nor do the fields of the other meta-demands.
+     *
+     * @param int $metademands_id
+     *
+     * @return array<int, true> by rank
+     */
+    private static function getControlledBlocks(int $metademands_id): array
+    {
+        $active_fields_ids = array_keys((new Field())->find([
+            'plugin_metademands_metademands_id' => $metademands_id,
+            'is_active'                         => 1,
+        ]));
+        if ($active_fields_ids === []) {
+            return [];
+        }
+
+        $controlled = [];
+        foreach ((new self())->find(['plugin_metademands_fields_id' => $active_fields_ids]) as $option) {
+            $controlled[(int) $option['hidden_block']] = true;
+        }
+
+        return $controlled;
+    }
+
+    /**
+     * The block trigger of a field (Fields\<Type>::getBlockTriggerConfig()), the one
+     * blocksHiddenScript() renders without the value kept in session: null for the types showing
+     * no block (dates, numbers, uploads, titles, LDAP lists, parent field, rich text...) and for
+     * the types of the other plugins, which the server cannot read.
+     *
+     * @param array<string, mixed> $data the field, with its parameters (display type, rich text, custom values...)
+     *
+     * @return array{source: array<string, string>, mode: string, options: array<string, mixed>}|null
+     */
+    public static function getBlockTriggerConfig(array $data): ?array
+    {
+        $type = (string) ($data['type'] ?? '');
+        if (!in_array($type, self::BLOCK_TRIGGER_TYPES, true)) {
+            return null;
+        }
+        $class = Field::getClassFromType($type);
+
+        return $class::getBlockTriggerConfig($data);
+    }
+
+    /**
+     * Whether the value of a field meets a rule of its block trigger, as the wizard compares it
+     * (taskRuleMatches() of public/scripts/wizard_form.js), the negation applied:
+     *
+     * - filled:   a value not blank;
+     * - select:   a value other than the empty choice (0, nothing), the one checked or any;
+     * - options:  one of the values selected does;
+     * - listed:   the value is one of the list (right side of a double column list);
+     * - checked:  one box checked is the value, or any;
+     * - switch:   the switch on (value 2);
+     * - quantity: a quantity above zero ($context['quantities']), unknown without those of the basket.
+     *
+     * A regex (select, options) is checked on the label the wizard shows, resolved on the server
+     * ('-----' removed): custom value, yes / no, name of the object. The /pattern/flags form is read
+     * only for the fields injecting it so (regex_literal).
+     *
+     * @param array<string, mixed> $field       the field, with its parameters
+     * @param array<string, mixed> $config      its block trigger, see getBlockTriggerConfig()
+     * @param int|string           $check_value the value the rule checks
+     * @param array<string, mixed> $rule        the rule: any, negate, regex, literal (getBlockTriggerRules())
+     * @param mixed                $value       value of the field: scalar, list, JSON of a list, null when empty
+     * @param array<string, mixed> $context     quantities: the quantities of the baskets, by field id
+     *
+     * @return bool|null null when the server cannot tell: a label it cannot resolve, a pattern PCRE
+     *                   does not read, quantities it was not given
+     */
+    public static function isBlockRuleMet(
+        array $field,
+        array $config,
+        int|string $check_value,
+        array $rule,
+        mixed $value,
+        array $context = []
+    ): ?bool {
+        $met = self::matchesBlockRule($field, (string) ($config['mode'] ?? ''), (string) $check_value, $rule, $value, $context);
+
+        return $met === null ? null : $met !== !empty($rule['negate']);
+    }
+
+    /**
+     * isBlockRuleMet() before the negation.
+     *
+     * @param array<string, mixed> $field
+     * @param array<string, mixed> $rule
+     * @param array<string, mixed> $context
+     *
+     * @return bool|null
+     */
+    private static function matchesBlockRule(array $field, string $mode, string $check_value, array $rule, mixed $value, array $context): ?bool
+    {
+        $values = self::getTriggerValues($value);
+        $chosen = array_values(array_filter($values, static fn(string $item) => !self::isEmptyChoice($item)));
+        $any    = !empty($rule['any']);
+
+        switch ($mode) {
+            case 'filled':
+                foreach ($values as $item) {
+                    if (trim($item) !== '') {
+                        return true;
+                    }
+                }
+                return false;
+
+            case 'select':
+                // A select has a single value, the empty choice ('-----') when none
+                $selected = $values[0] ?? '';
+                if (!empty($rule['regex'])) {
+                    return self::matchesRuleRegex($field, $check_value, !empty($rule['literal']), [$selected]);
+                }
+                return !self::isEmptyChoice($selected) && ($any || $selected === $check_value);
+
+            case 'options':
+                if (!empty($rule['regex'])) {
+                    return self::matchesRuleRegex($field, $check_value, !empty($rule['literal']), $chosen);
+                }
+                foreach ($chosen as $item) {
+                    if ($any || $item === $check_value) {
+                        return true;
+                    }
+                }
+                return false;
+
+            case 'listed':
+                return in_array($check_value, $values, true);
+
+            case 'checked':
+                foreach ($chosen as $item) {
+                    if ($any || $item === $check_value) {
+                        return true;
+                    }
+                }
+                return false;
+
+            case 'switch':
+                return ($values[0] ?? '') === '2';
+
+            case 'quantity':
+                // The quantities of this basket: those of another one tell nothing of it
+                $fields_id = (int) ($field['id'] ?? 0);
+                if (!is_array($context['quantities'] ?? null) || !array_key_exists($fields_id, $context['quantities'])) {
+                    return null;
+                }
+                foreach (self::getTriggerValues($context['quantities'][$fields_id]) as $quantity) {
+                    if (is_numeric($quantity) && (float) $quantity > 0) {
+                        return true;
+                    }
+                }
+                return false;
+        }
+
+        return false;
+    }
+
+    /**
+     * The values of a field as strings: a list, the JSON of a list (stored values of the checkboxes, of
+     * the multiple lists), a scalar; nothing for null.
+     *
+     * @return list<string>
+     */
+    private static function getTriggerValues(mixed $value): array
+    {
+        if (is_string($value) && $value !== '' && ($value[0] === '[' || $value[0] === '{')) {
+            $decoded = json_decode($value, true);
+            if (is_array($decoded)) {
+                $value = $decoded;
+            }
+        }
+        if (is_array($value)) {
+            $values = [];
+            foreach ($value as $item) {
+                if (is_scalar($item)) {
+                    $values[] = (string) $item;
+                }
+            }
+            return $values;
+        }
+
+        return is_scalar($value) ? [(string) $value] : [];
+    }
+
+    /**
+     * The empty choice of a list: no value, or 0 ('' == 0 in the wizard).
+     */
+    private static function isEmptyChoice(string $value): bool
+    {
+        $value = trim($value);
+
+        return $value === '' || (is_numeric($value) && (float) $value == 0);
+    }
+
+    /**
+     * Whether the label of one of the values matches the regex of a rule, null when a label or the
+     * pattern cannot be read on the server.
+     *
+     * @param array<string, mixed> $field
+     * @param list<string>         $values
+     *
+     * @return bool|null
+     */
+    private static function matchesRuleRegex(array $field, string $pattern, bool $literal, array $values): ?bool
+    {
+        $regex = self::getPcreRegex($pattern, $literal);
+        if ($regex === null) {
+            return null;
+        }
+
+        $unknown = false;
+        foreach ($values as $value) {
+            $label = self::getValueLabel($field, $value);
+            $match = $label === null ? null : self::matchesPcre($regex, $label);
+            if ($match === true) {
+                return true;
+            }
+            $unknown = $unknown || $match === null;
+        }
+
+        return $unknown ? null : false;
+    }
+
+    /**
+     * The PCRE regex of a JS one: new RegExp(pattern) or, for the fields injecting a literal,
+     * new RegExp(body, flags) of /body/flags. Null for a flag PCRE has no counterpart for.
+     */
+    private static function getPcreRegex(string $pattern, bool $literal): ?string
+    {
+        $flags = ['u' => true];
+        if ($literal && preg_match('/^\/(.*)\/([a-z]*)$/s', $pattern, $matches) === 1) {
+            $pattern = $matches[1];
+            foreach (str_split($matches[2]) as $flag) {
+                if (in_array($flag, ['i', 'm', 's', 'u'], true)) {
+                    $flags[$flag] = true;
+                } elseif (!in_array($flag, ['g', 'y', 'd'], true)) {
+                    return null;
+                }
+            }
+        }
+        // The slashes the pattern does not escape yet: the PCRE delimiter
+        $pattern = (string) preg_replace('~(?<!\\\\)((?:\\\\\\\\)*)/~', '$1\\/', $pattern);
+
+        return '/' . $pattern . '/' . implode('', array_keys($flags));
+    }
+
+    /**
+     * preg_match() without the warning of an invalid pattern: null for it.
+     */
+    private static function matchesPcre(string $regex, string $subject): ?bool
+    {
+        set_error_handler(static fn(): bool => true);
+        try {
+            $result = preg_match($regex, $subject);
+        } finally {
+            restore_error_handler();
+        }
+
+        return $result === false ? null : $result === 1;
+    }
+
+    /**
+     * The label the wizard shows for a value of a field, '-----' removed: the empty choice, yes / no,
+     * a level of urgency, impact or priority, a custom value, the name of an object. Null when the
+     * server cannot resolve it.
+     *
+     * @param array<string, mixed> $field the field, with its custom values
+     */
+    private static function getValueLabel(array $field, string $value): ?string
+    {
+        if (self::isEmptyChoice($value)) {
+            return '';
+        }
+
+        $type  = (string) ($field['type'] ?? '');
+        $item  = (string) ($field['item'] ?? '');
+        $label = null;
+        if ($type === 'yesno') {
+            $label = match ($value) {
+                '2'     => __('Yes'),
+                '1'     => __('No'),
+                default => null,
+            };
+        } elseif (in_array($item, ['urgency', 'impact', 'priority'], true)) {
+            $label = match ($item) {
+                'urgency' => Ticket::getUrgencyName((int) $value),
+                'impact'  => Ticket::getImpactName((int) $value),
+                default   => Ticket::getPriorityName((int) $value),
+            };
+        } else {
+            foreach (is_array($field['custom_values'] ?? null) ? $field['custom_values'] : [] as $key => $custom_value) {
+                if (is_array($custom_value) && isset($custom_value['name'])
+                    && (string) ($custom_value['id'] ?? $key) === $value) {
+                    $label = (string) $custom_value['name'];
+                    break;
+                }
+            }
+            if ($item === 'ITILCategory_Metademands') {
+                $item = ITILCategory::class;
+            }
+            if ($label === null && ctype_digit($value) && is_a($item, CommonDBTM::class, true)) {
+                $name = $item === User::class
+                    ? getUserName((int) $value)
+                    : Dropdown::getDropdownName($item::getTable(), (int) $value);
+                // An object that no longer exists has no label
+                $label = is_string($name) && $name !== '' ? $name : null;
+            }
+        }
+
+        return is_string($label) ? str_replace('-----', '', $label) : null;
+    }
+
+    /**
+     * The block triggers of the fields of a form: the part of getBlockVisibility() the values do not
+     * change, to compute once when the visibility is asked for several sets of values.
+     *
+     * The fields linked to a user field show no block. A field of another plugin may show blocks the
+     * server cannot evaluate: its rules are unknown.
+     *
+     * @param array<int|string, array<string, mixed>> $form the active fields, as
+     *        Metademand::constructMetademands() builds $line['form']
+     *
+     * @return list<array{field: array<string, mixed>, config: array<string, mixed>, rank: int, rules: list<array<string, mixed>>, unknown: bool}>
+     */
+    public static function getBlockTriggers(array $form): array
+    {
+        $ids            = [];
+        $metademands_id = 0;
+        foreach ($form as $field) {
+            if (is_array($field) && isset($field['id'])) {
+                $ids[]          = (int) $field['id'];
+                $metademands_id = $metademands_id ?: (int) ($field['plugin_metademands_metademands_id'] ?? 0);
+            }
+        }
+        FieldParameter::preloadForFields($ids);
+        FieldCustomvalue::preloadForFields($ids);
+
+        $controlled = null;
+        $triggers   = [];
+        foreach ($form as $field) {
+            if (!is_array($field) || !isset($field['id'], $field['rank'])
+                || !is_array($field['options'] ?? null) || $field['options'] === []) {
+                continue;
+            }
+            $object         = new Field();
+            $object->fields = $field;
+            $data           = array_merge($field, Field::getAllParamsFromField($object));
+            if ((int) ($data['link_to_user'] ?? 0) > 0) {
+                continue;
+            }
+
+            $config  = self::getBlockTriggerConfig($data);
+            $unknown = false;
+            if ($config === null) {
+                if (in_array($data['type'] ?? '', Field::$field_types, true)) {
+                    continue;
+                }
+                $unknown = true;
+            }
+
+            $controlled ??= self::getControlledBlocks($metademands_id);
+            $rules = self::getBlockTriggerRules($data, $config['options'] ?? [], $controlled);
+            if ($rules !== []) {
+                $triggers[] = [
+                    'field'   => $data,
+                    'config'  => $config ?? [],
+                    'rank'    => (int) $field['rank'],
+                    'rules'   => $rules,
+                    'unknown' => $unknown,
+                ];
+            }
+        }
+
+        return $triggers;
+    }
+
+    /**
+     * The blocks the wizard shows for these values, as the block triggers of the fields set them
+     * (displayBlockTrigger(), initBlockTrigger() of public/scripts/wizard_form.js):
+     *
+     * - a block no rule shows nor hides is shown;
+     * - otherwise it is shown when a rule of any field matches with it among its blocks or the child
+     *   blocks it opens (several fields: OR, as blockShownBy), unknown when no rule matches but one
+     *   may, hidden when a rule hides it (its blocks, its child blocks), shown when none does;
+     * - the field of a hidden block counts as empty, as the wizard empties it, up to a fixed point;
+     * - a sub-block is hidden with the tab rendering it (hosts); a rank no tab renders is hidden and
+     *   its fields show nothing.
+     *
+     * The caller gives the values to judge with: stored values of the blocks of the previous actors,
+     * posted values of the actor's own blocks, the category in the field of the category. A value
+     * missing is empty. What the server cannot tell is null (see isBlockRuleMet()); blocks showing
+     * and hiding each other without a fixed point are null as well.
+     *
+     * @param array<int|string, array<string, mixed>> $form    the active fields, as
+     *        Metademand::constructMetademands() builds $line['form']
+     * @param array<int|string, mixed>                $values  values by field id
+     * @param array<int, int>                         $hosts   rank => rank of the tab rendering it (Step::getTabBlocks())
+     * @param array<string, mixed>                    $context quantities: the quantities of the baskets by field id;
+     *                                                         triggers: getBlockTriggers() of the form
+     *
+     * @return array<int, bool|null> by rank
+     */
+    public static function getBlockVisibility(array $form, array $values, array $hosts, array $context = []): array
+    {
+        $triggers = is_array($context['triggers'] ?? null) ? $context['triggers'] : self::getBlockTriggers($form);
+
+        $ranks = [];
+        foreach ($form as $field) {
+            if (is_array($field) && isset($field['rank'])) {
+                $ranks[(int) $field['rank']] = true;
+            }
+        }
+        foreach (array_keys($hosts) as $rank) {
+            $ranks[(int) $rank] = true;
+        }
+        $ranks = array_keys($ranks);
+        sort($ranks);
+
+        $visibility = array_fill_keys($ranks, true);
+        $previous   = $visibility;
+        // Each round may hide one more level of nested blocks: as many rounds as blocks
+        for ($round = 0; $round <= count($ranks) + 1; $round++) {
+            $next = self::computeBlockVisibility($triggers, $values, $hosts, $ranks, $visibility, $context);
+            if ($next === $visibility) {
+                return $visibility;
+            }
+            $previous   = $visibility;
+            $visibility = $next;
+        }
+
+        // No fixed point: what still changes cannot be told
+        foreach ($visibility as $rank => $state) {
+            if ($previous[$rank] !== $state) {
+                $visibility[$rank] = null;
+            }
+        }
+
+        return $visibility;
+    }
+
+    /**
+     * One round of getBlockVisibility(), the fields judged with the visibility of their block of the
+     * previous round.
+     *
+     * @param list<array<string, mixed>> $triggers
+     * @param array<int|string, mixed>   $values
+     * @param array<int, int>            $hosts
+     * @param list<int>                  $ranks
+     * @param array<int, bool|null>      $visibility
+     * @param array<string, mixed>       $context
+     *
+     * @return array<int, bool|null>
+     */
+    private static function computeBlockVisibility(
+        array $triggers,
+        array $values,
+        array $hosts,
+        array $ranks,
+        array $visibility,
+        array $context
+    ): array {
+        $shows = [];
+        $hides = [];
+        foreach ($triggers as $trigger) {
+            $source = $trigger['rank'];
+            // Not rendered: no trigger in the wizard
+            if ($hosts !== [] && !isset($hosts[$source])) {
+                continue;
+            }
+            // An unknown state (null) is kept: ?? would read it as shown
+            $state     = array_key_exists($source, $visibility) ? $visibility[$source] : true;
+            $fields_id = (int) $trigger['field']['id'];
+            $value     = $state === false ? null : ($values[$fields_id] ?? null);
+            // The field of a hidden block is empty: the quantities of a basket with it
+            $empty_context = [
+                'quantities' => [$fields_id => []] + (is_array($context['quantities'] ?? null) ? $context['quantities'] : []),
+            ] + $context;
+            $rule_context = $state === false ? $empty_context : $context;
+            foreach ($trigger['rules'] as $rule) {
+                $met = null;
+                if (!$trigger['unknown']) {
+                    $met = self::isBlockRuleMet($trigger['field'], $trigger['config'], $rule['value'], $rule, $value, $rule_context);
+                    // A block which may be hidden: its field may be empty
+                    if ($state === null
+                        && $met !== self::isBlockRuleMet($trigger['field'], $trigger['config'], $rule['value'], $rule, null, $empty_context)) {
+                        $met = null;
+                    }
+                }
+                foreach (array_merge($rule['blocks'], $rule['open']) as $rank) {
+                    $shows[$rank][] = $met;
+                }
+                foreach (array_merge($rule['blocks'], $rule['childs']) as $rank) {
+                    $hides[$rank][] = $met;
+                }
+            }
+        }
+
+        $next = [];
+        foreach ($ranks as $rank) {
+            $shown_by  = $shows[$rank] ?? [];
+            $hidden_by = $hides[$rank] ?? [];
+            if (in_array(true, $shown_by, true)) {
+                $next[$rank] = true;
+            } elseif (in_array(false, $hidden_by, true)) {
+                // Hidden by a rule, unless one the server cannot tell shows it
+                $next[$rank] = in_array(null, $shown_by, true) ? null : false;
+            } elseif (in_array(null, $shown_by, true) || in_array(null, $hidden_by, true)) {
+                $next[$rank] = null;
+            } else {
+                $next[$rank] = true;
+            }
+        }
+
+        if ($hosts === []) {
+            return $next;
+        }
+        foreach ($ranks as $rank) {
+            if (!isset($hosts[$rank])) {
+                $next[$rank] = false;
+                continue;
+            }
+            $host = $hosts[$rank];
+            if ($host === $rank) {
+                continue;
+            }
+            // A sub-block is rendered within its tab
+            $host_state = array_key_exists($host, $next) ? $next[$host] : true;
+            if ($host_state === false) {
+                $next[$rank] = false;
+            } elseif ($host_state === null && $next[$rank] === true) {
+                $next[$rank] = null;
+            }
+        }
+
+        return $next;
+    }
+
     public static function fieldsHiddenScript($data, $itilcategories_id = 0)
     {
         global $PLUGIN_HOOKS;

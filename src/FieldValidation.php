@@ -640,11 +640,16 @@ class FieldValidation extends CommonDBTM
      * at least one of them must be a user the pickers offered. The fields to fill are named in
      * an error message otherwise.
      *
-     * @param array<mixed> $values posted values, by field id
+     * The validators are judged for who chose them, as Metademand::addObjects() keeps the values: the read-only
+     * presets of the submitter for his fields, none for the locked fields of a step by step request, whose
+     * previous actors chose them (Step::prepareCreation()).
+     *
+     * @param array<mixed> $values        posted values, by field id
+     * @param list<int>    $locked_fields the locked fields of a step by step request
      *
      * @return bool false when the submission is refused
      */
-    public static function checkSubmittedValidators(int $metademands_id, array $values): bool
+    public static function checkSubmittedValidators(int $metademands_id, array $values, array $locked_fields = []): bool
     {
         $fields = (new Field())->find(['plugin_metademands_metademands_id' => $metademands_id, 'is_active' => 1]);
         if ($fields === []) {
@@ -658,6 +663,7 @@ class FieldValidation extends CommonDBTM
         // An option on any value but one applies to each other value
         $options = FieldOption::findApplied(['plugin_metademands_fields_id' => array_keys($fields)]);
         $missing = [];
+        $locked  = array_flip(array_map('intval', $locked_fields));
         foreach ($options as $data) {
             $validation_fields_ids = array_values(array_filter(
                 FieldOption::getValidationFieldsIds($data),
@@ -679,7 +685,17 @@ class FieldValidation extends CommonDBTM
                     break;
                 }
             }
-            if ($has_children && Metademand::getAcceptedValidators($validation_fields_ids, $values) === []) {
+            if (!$has_children) {
+                continue;
+            }
+            // Per field: the read-only presets of the submitter for his own fields, a locked field as stored
+            $own_ids    = array_values(array_filter($validation_fields_ids, static fn(int $id) => !isset($locked[$id])));
+            $locked_ids = array_values(array_filter($validation_fields_ids, static fn(int $id) => isset($locked[$id])));
+            $accepted   = array_merge(
+                $own_ids !== [] ? Metademand::getAcceptedValidators($own_ids, $values, [], true) : [],
+                $locked_ids !== [] ? Metademand::getAcceptedValidators($locked_ids, $values, [], false) : [],
+            );
+            if ($accepted === []) {
                 foreach ($validation_fields_ids as $validation_fields_id) {
                     $name = Field::displayField($validation_fields_id, 'name');
                     $missing[$validation_fields_id] = $name !== '' ? $name : (string) ($fields[$validation_fields_id]['name'] ?? '');

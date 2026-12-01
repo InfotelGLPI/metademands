@@ -109,7 +109,16 @@ if (isset($_POST['users_id'])
     }
 }
 
-if (isset($_POST['fields_id'])
+// A read-only field preset with the supervisor shows the supervisor read above, as the submission
+// keeps it (Metademand::filterReadonlyPreset()), in a step form too: the fields of its actor are
+// preset for him (Step::prepareCreation()). Those of the blocks a previous actor filled are inert
+// (Wizard::displayBlockFields()): their user never changes, and its value is restored without any
+// 'change' that would reload them (restoreValue() of public/scripts/wizard_form.js).
+$readonly_preset = $readonly == 1
+    && $default_use_id_requester_supervisor == 1;
+
+if (!$readonly_preset
+    && isset($_POST['fields_id'])
     && isset($_SESSION['plugin_metademands'][$_POST['metademands_id']]['fields'][$_POST['fields_id']])) {
     // The value the wizard keeps for the field is any value posted for it before (a draft, a
     // step): displayed with its name and its card, it is the supervisor read above or a user
@@ -134,10 +143,14 @@ $_POST['field'] = Config::normalizePostedFieldName($_POST['field'] ?? '');
 
 // "Members of these groups" of the field rebuilt here: its list and its value stay restricted
 $member_groups = [];
+$my_groups_only = false;
 $member_fields_id = (int) ($id ?? ($_POST['fields_id'] ?? 0));
 $member_parameter = new FieldParameter();
 if ($member_fields_id > 0 && $member_parameter->getFromDBByCrit(['plugin_metademands_fields_id' => $member_fields_id])) {
     $member_groups = FieldParameter::getMemberGroupsIds($member_parameter->fields['custom'] ?? '');
+    // "Only users of my groups", as the first display of the field and the submission
+    $custom         = FieldParameter::_unserialize($member_parameter->fields['custom'] ?? '');
+    $my_groups_only = is_array($custom) && (int) ($custom['user_group'] ?? 0) === 1;
 }
 if ($member_groups !== [] && (int) $val > 0 && !FieldParameter::isMemberOfGroups((int) $val, $member_groups)) {
     $val = 0;
@@ -150,8 +163,11 @@ $opt = [
     'used' => [
         Session::getLoginUserID(),
     ],
-    'right'  => 'all',
+    'right'  => $my_groups_only ? 'groups' : 'all',
 ];
+if ($my_groups_only) {
+    $opt['entity'] = $_SESSION['glpiactiveentities'];
+}
 if ($member_groups !== []) {
     $opt['url'] = Dropdownobject::getGroupMembersUrl($member_fields_id);
 }

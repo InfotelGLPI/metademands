@@ -89,6 +89,11 @@ class Dropdownmultiple extends CommonDBTM
             $required = "required=required";
         }
 
+        // A block a previous actor of the step form filled (Wizard::displayBlockFields()): the values he
+        // stored, never the default ones, listed even when the reader is not offered them, as the server
+        // keeps them and the triggers of the browser read them
+        $step_locked = !empty($data['md_step_locked']);
+
         if ($data['item'] == User::getType()) {
             $self = new Field();
 
@@ -102,19 +107,17 @@ class Dropdownmultiple extends CommonDBTM
                 $options = FieldParameter::_unserialize($data['custom_values']);
 
                 if (isset($options['user_group']) && $options['user_group'] == 1) {
-                    $condition = getEntitiesRestrictCriteria(\Group::getTable(), '', '', true);
-                    $group_user_data = Group_User::getUserGroups(Session::getLoginUserID(), $condition);
-                    $users = [];
-                    foreach ($group_user_data as $groups) {
-                        $requester_users = Group_User::getGroupUsers($groups['id']);
-                        foreach ($requester_users as $k => $v) {
-                            $users[] = $v['id'];
+                    // The submitter and the members of his groups, as the submission keeps them
+                    // (Metademand::filterActorValues()): nobody else, even without any group
+                    $users = [(int) Session::getLoginUserID()];
+                    foreach ($_SESSION['glpigroups'] ?? [] as $groups_id) {
+                        foreach (Group_User::getGroupUsers((int) $groups_id) as $member) {
+                            $users[] = (int) $member['id'];
                         }
                     }
-                    if (count($users) > 0) {
-                        $criteria['WHERE'][getTableForItemType($data['item']) . '.id'] = $users;
-                    }
+                    $criteria['WHERE'][getTableForItemType($data['item']) . '.id'] = array_values(array_unique($users));
                 }
+
             }
 
             // "Members of these groups"
@@ -136,12 +139,13 @@ class Dropdownmultiple extends CommonDBTM
                 $list[$datau['users_id']] = getUserName($datau['users_id'], 0, true);
             }
 
+            // Locked: the users he stored, never the reader nor his supervisor by default
             if (!empty($value) && !is_array($value)) {
                 $value = json_decode($value);
             }
             if (!is_array($value)) {
-                $default_user = $data['default_use_id_requester'] == 0 ? 0 : Session::getLoginUserID();
-                if ($default_user == 0) {
+                $default_user = $data['default_use_id_requester'] == 0 || $step_locked ? 0 : Session::getLoginUserID();
+                if ($default_user == 0 && !$step_locked) {
                     $user = new User();
                     $user->getFromDB(Session::getLoginUserID());
                     $default_user = ($data['default_use_id_requester_supervisor'] == 0) ? 0 : ($user->fields['users_id_supervisor'] ?? 0);
@@ -152,7 +156,13 @@ class Dropdownmultiple extends CommonDBTM
                     $value = [];
                 }
             }
-            if ($member_groups !== []) {
+            if ($step_locked) {
+                foreach ($value as $users_id) {
+                    if ((int) $users_id > 0 && !isset($list[(int) $users_id])) {
+                        $list[(int) $users_id] = getUserName((int) $users_id, 0, true);
+                    }
+                }
+            } elseif ($member_groups !== []) {
                 // A user outside the groups (the requester by default...) is not offered
                 $value = array_values(array_filter($value, static fn($users_id) => isset($list[$users_id])));
             }
@@ -167,7 +177,7 @@ class Dropdownmultiple extends CommonDBTM
                     'display' => false,
                     'required' => ($data['is_mandatory'] ? "required" : ""),
                 ];
-                if (count($value) == 0) {
+                if (count($value) == 0 && !$step_locked) {
                     $default_user = $data['default_use_id_requester'] == 0 ? 0 : Session::getLoginUserID();
 
                     if ($default_user == 0) {
@@ -196,7 +206,7 @@ class Dropdownmultiple extends CommonDBTM
                 }
                 if (!is_array($value)) {
                     $value = [];
-                    foreach ($custom_values as $custom_value) {
+                    foreach ($step_locked ? [] : $custom_values as $custom_value) {
                         if ($custom_value['is_default'] == 1) {
                             $value[$custom_value['id']] = $custom_value['name'];
                         }
@@ -299,11 +309,19 @@ class Dropdownmultiple extends CommonDBTM
                 }
 
                 $default_values = $data['default_values'] ?? [];
-                if (count($value) == 0 && count($default_values) > 0 && ($data['item'] == "Appliance" || $data['item'] == "Group")) {
+                if (!$step_locked && count($value) == 0 && count($default_values) > 0 && ($data['item'] == "Appliance" || $data['item'] == "Group")) {
                     $value = [];
                     foreach ($default_values as $k => $as_default) {
                         if ($as_default == 1) {
                             $value[$k] = $k;
+                        }
+                    }
+                }
+                // Locked: the items stored out of the entities of the reader, by their name
+                if ($step_locked) {
+                    foreach ($value as $items_id) {
+                        if (is_scalar($items_id) && (int) $items_id > 0 && !isset($list[(int) $items_id])) {
+                            $list[(int) $items_id] = \Dropdown::getDropdownName(getTableForItemType($data['item']), (int) $items_id);
                         }
                     }
                 }
@@ -782,23 +800,48 @@ class Dropdownmultiple extends CommonDBTM
         FieldOption::displayHiddenTrigger($data, ['name' => 'field[' . $data['id'] . ']', 'match' => 'prefix'], 'options', $options);
     }
 
+    /**
+     * The block trigger of the field (FieldOption::displayBlockTrigger()) without the value kept in
+     * session: what the wizard listens to and how it compares, which the server reads as well
+     * (FieldOption::getBlockVisibility()). The classic list compares its selected options
+     * (value 0: any value), the double column one the values moved to its right side.
+     *
+     * @param array<string, mixed> $data the field, with its options
+     *
+     * @return array{source: array<string, string>, mode: string, options: array<string, mixed>}|null
+     */
+    public static function getBlockTriggerConfig(array $data): ?array
+    {
+        if (($data['display_type'] ?? 0) != self::CLASSIC_DISPLAY) {
+            // The values are rendered on the right side of the multiselect
+            return [
+                'source'  => ['id' => 'multiselect' . $data['id'] . '_to'],
+                'mode'    => 'listed',
+                'options' => [],
+            ];
+        }
+
+        return [
+            'source'  => ['name' => 'field[' . $data['id'] . ']', 'match' => 'prefix'],
+            'mode'    => 'options',
+            'options' => [
+                'any'           => [0],
+                // The regex of the checked values was injected as a JS literal
+                'regex_literal' => true,
+            ],
+        ];
+    }
+
     public static function blocksHiddenScript($data)
     {
-        $values = isset($data['value']) && is_array($data['value']) ? array_values($data['value']) : [];
-        if ($data['display_type'] != self::CLASSIC_DISPLAY) {
-            // The values are rendered on the right side of the multiselect
-            FieldOption::displayBlockTrigger($data, ['id' => 'multiselect' . $data['id'] . '_to'], 'listed', []);
-            return;
-        }
-        $options = [
-            'any'           => [0],
-            // The regex of the checked values was injected as a JS literal
-            'regex_literal' => true,
-        ];
-        if (count($values) > 0) {
+        $config  = self::getBlockTriggerConfig($data);
+        $options = $config['options'];
+        $values  = isset($data['value']) && is_array($data['value']) ? array_values($data['value']) : [];
+        // The double column list restores nothing: its values are rendered on the right side
+        if ($config['mode'] === 'options' && count($values) > 0) {
             $options['restore'] = ['val' => array_map('strval', $values)];
         }
-        FieldOption::displayBlockTrigger($data, ['name' => 'field[' . $data['id'] . ']', 'match' => 'prefix'], 'options', $options);
+        FieldOption::displayBlockTrigger($data, $config['source'], $config['mode'], $options);
     }
 
     /**

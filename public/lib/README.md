@@ -11,7 +11,6 @@ matched against what is actually shipped.
 | `fuse.js`, `fuse.min.js` | Fuse.js | 7.0.0 | https://www.fusejs.io/ | Apache-2.0 |
 | `multiselect2/dist/` | Multiselect (crlcu) | 2.5.6 | https://github.com/crlcu/multiselect | MIT |
 | `cascading-dropdowns/` | jquery-chained-selects | 2.1.1 | https://github.com/smarek/jquery-chained-selects | MIT |
-| `treetable/` | TreeTable (iron-viper) — **local fork**, see below | unversioned upstream, snapshot of 2016-11-08 | https://github.com/iron-viper/jqueryTreeTable | MIT |
 | `diacritics.js`, `diacritics.min.js` | diacritics removal helper | n/a — plugin code, not a third party library | — | GPL-3.0 (plugin) |
 | `md_fuzzysearch.js` | metademands fuzzy search | n/a — plugin code, not a third party library | — | GPL-3.0 (plugin) |
 
@@ -27,17 +26,16 @@ command of the core. Keep that exclusion in place when the script is refreshed f
 and check `git diff public/lib` after any header run: on Windows the core command has been observed
 to miss the exclusion and rewrite these files anyway.
 
-`treetable/` and `cascading-dropdowns/` carry no upstream banner at all — the files were vendored
-without one. Their version in the table above comes from the upstream release they were taken from,
-not from the file itself.
+`cascading-dropdowns/` carries no upstream banner at all — the files were vendored without one. Its
+version in the table above comes from the upstream release it was taken from, not from the file
+itself.
 
-## `treetable/` is a fork, not a pristine copy
+## Only what the plugin loads
 
-`treetable.js` and `treetable.min.js` are an adaptation of iron-viper's TreeTable: the upstream
-plugin toggles Bootstrap glyphicons, this copy toggles Tabler icons (`ti ti-chevron-down` /
-`ti ti-chevron-right`) so the tree matches the GLPI 11 icon set. Do not overwrite it with an
-upstream download without re-applying that change. Upstream carries no version number, and its
-last release predates the fork, so an advisory can only be matched by reading the code.
+Everything under `public/` is served by GLPI from its own origin, without any session. Only the
+files the plugin references are kept: no demo, example or test page of a library (the demo pages of
+`cascading-dropdowns/` loaded jQuery from a CDN, without integrity check), and no library the plugin
+no longer loads (`treetable/`: the task list draws its tree in CSS).
 
 ## Refreshing a library
 

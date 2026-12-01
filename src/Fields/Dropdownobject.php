@@ -364,10 +364,26 @@ class Dropdownobject extends CommonDBTM
                 // endpoint: core renders that JS out of the "toupdate" option below.
                 $toupdate = array_merge($toupdate, self::getLinkedUserUpdates($data));
 
-                if (empty($value)) {
+                // A read-only field the server presets shows what the submission keeps
+                // (Metademand::filterReadonlyPreset()), not a value saved for somebody else (a public
+                // model, a draft before the supervisor changed). Not the lines of a basket, checked with
+                // their own values, nor the blocks a previous actor of a step form filled
+                // (Wizard::displayBlockFields()), which keep what he stored.
+                $md_session      = $_SESSION['plugin_metademands'][$data['plugin_metademands_metademands_id']] ?? [];
+                $step_locked     = !empty($data['md_step_locked']);
+                $readonly_preset = !$on_order
+                    && Metademand::isReadonlyPreset($data)
+                    && !$step_locked;
+                if ($readonly_preset) {
+                    $value = Metademand::filterReadonlyPreset($data, $value, $md_session['fields'] ?? []);
+                }
+
+                // Read-only and preset: empty when there is nothing to preset (a linked user without supervisor).
+                // Locked: empty as stored, never the reader nor his supervisor
+                if (empty($value) && !$readonly_preset && !$step_locked) {
                     $value = ($data['default_use_id_requester'] == 0) ? 0 : Session::getLoginUserID();
                 }
-                if (empty($value)) {
+                if (empty($value) && !$readonly_preset && !$step_locked) {
                     $user = new User();
                     $user->getFromDB(Session::getLoginUserID());
                     $value = ($data['default_use_id_requester_supervisor'] == 0) ? 0 : ($user->fields['users_id_supervisor'] ?? 0);
@@ -418,8 +434,10 @@ class Dropdownobject extends CommonDBTM
                         'type' => "dropdown_object",
                         'item' => User::getType()]);
 
+                    // Read-only and preset: the value computed above, the user of the linked field included.
+                    // Locked: the value stored
                     $fieldparameter            = new FieldParameter();
-                    if (isset($fieldUser->fields['id']) && $fieldparameter->getFromDBByCrit([
+                    if (!$readonly_preset && !$step_locked && isset($fieldUser->fields['id']) && $fieldparameter->getFromDBByCrit([
                         'plugin_metademands_fields_id' => $fieldUser->fields['id'],
                     ])) {
                         if (empty($opt['value']) || $opt['value'] == 0) {
@@ -443,6 +461,10 @@ class Dropdownobject extends CommonDBTM
                 // allows -- and drop the value outright when it fails: the dropdown label and
                 // the tooltip below both read $opt['value'], and clearing it also keeps the
                 // illegitimate id from surviving down to the ticket creation.
+                // A locked value is kept as stored all the same: the server keeps it and the triggers
+                // of the browser read it (Wizard::displayBlockFields()). Its name is shown, not the card
+                // of a user the reader may not view.
+                $viewable = true;
                 if ((int) $opt['value'] > 0) {
                     $me            = new User();
                     $my_supervisor = 0;
@@ -450,20 +472,25 @@ class Dropdownobject extends CommonDBTM
                         $my_supervisor = (int) ($me->fields['users_id_supervisor'] ?? 0);
                     }
 
-                    if (
+                    $viewable = !(
                         (int) $opt['value'] !== $my_supervisor
                         && !Config::canCurrentUserViewRequester((int) $opt['value'])
-                    ) {
+                        // The supervisor of the user of the linked field the server presets
+                        && !($readonly_preset
+                            && (int) $opt['value'] === Metademand::getReadonlyPresetValue($data, $md_session['fields'] ?? []))
+                    );
+                    if (!$viewable && !$step_locked) {
                         $opt['value'] = 0;
                     }
                 }
 
                 // "Members of these groups": the list comes from the plugin, the core offering
-                // no such restriction, and a value preselected outside it is dropped
+                // no such restriction, and a value preselected outside it is dropped (but a locked one)
                 $member_groups = FieldParameter::getMemberGroupsIds($data['custom'] ?? '');
                 if ($member_groups !== []) {
                     $opt['url'] = self::getGroupMembersUrl((int) $data['id']);
                     if ((int) $opt['value'] > 0
+                        && !$step_locked
                         && !FieldParameter::isMemberOfGroups((int) $opt['value'], $member_groups)) {
                         $opt['value'] = 0;
                     }
@@ -489,8 +516,8 @@ class Dropdownobject extends CommonDBTM
                 // target utooltipUpdate.php loads into on every change.
                 $info_user = null;
                 // $opt['value'] has been cleared above when the caller may not see that
-                // user, so the tooltip is only ever built for a target they may view.
-                if ($data['display_type'] == 1 && (int) $opt['value'] > 0) {
+                // user, but a locked one: the tooltip is only ever built for a target they may view.
+                if ($data['display_type'] == 1 && (int) $opt['value'] > 0 && $viewable) {
                     $user_tooltip = new User();
                     if ($user_tooltip->getFromDB((int) $opt['value'])) {
                         $info_user = $user_tooltip;
@@ -516,7 +543,23 @@ class Dropdownobject extends CommonDBTM
                 $cond  = [];
                 $_POST['field'] = $namefield . "[" . $data['id'] . "]";
 
-                if ($data['link_to_user'] > 0) {
+                if ($data['link_to_user'] > 0 && !empty($data['md_step_locked'])) {
+                    // A block a previous actor of the step form filled (Wizard::displayBlockFields()): the
+                    // group he stored, never computed again for the reader (ajax/ugroupUpdate.php: the
+                    // group of the user, of the entities of the reader)
+                    $field = TemplateRenderer::getInstance()->render(
+                        '@metademands/fields/dropdownobject_linked_wrapper.html.twig',
+                        [
+                            'wrapper_id'  => "group_user" . $data['link_to_user'] . $data['id'],
+                            'widget_html' => Group::dropdown([
+                                'name'    => $namefield . "[" . $data['id'] . "]",
+                                'value'   => is_scalar($value) ? (int) $value : 0,
+                                'width'   => '200px',
+                                'display' => false,
+                            ]),
+                        ],
+                    );
+                } elseif ($data['link_to_user'] > 0) {
                     $fieldparameter            = new FieldParameter();
                     if ($fieldparameter->getFromDBByCrit(['plugin_metademands_fields_id' => $data['link_to_user']])) {
                         $_POST['value']        = (isset($fieldparameter->fields['default_use_id_requester'])
@@ -1007,14 +1050,34 @@ class Dropdownobject extends CommonDBTM
         FieldOption::displayHiddenTrigger($data, ['name' => 'field[' . $data['id'] . ']', 'match' => 'exact'], 'select', $options);
     }
 
+    /**
+     * The block trigger of the field (FieldOption::displayBlockTrigger()) without the value kept in
+     * session: what the wizard listens to and how it compares, which the server reads as well
+     * (FieldOption::getBlockVisibility()). Value -1 only means any value for the blocks: an
+     * option on 0 is never met.
+     *
+     * @param array<string, mixed> $data the field, with its options
+     *
+     * @return array{source: array<string, string>, mode: string, options: array<string, mixed>}|null
+     */
+    public static function getBlockTriggerConfig(array $data): ?array
+    {
+        return [
+            'source'  => ['name' => 'field[' . $data['id'] . ']', 'match' => 'exact'],
+            'mode'    => 'select',
+            'options' => ['any' => [-1]],
+        ];
+    }
+
     public static function blocksHiddenScript($data)
     {
-        $options = ['any' => [-1]];
+        $config  = self::getBlockTriggerConfig($data);
+        $options = $config['options'];
         // A single value: an array (value of a multiple field kept in session) gave "Array"
         if (isset($data['value']) && is_scalar($data['value']) && $data['value'] > 0) {
             $options['restore'] = ['val' => (string) $data['value']];
         }
-        FieldOption::displayBlockTrigger($data, ['name' => 'field[' . $data['id'] . ']', 'match' => 'exact'], 'select', $options);
+        FieldOption::displayBlockTrigger($data, $config['source'], $config['mode'], $options);
     }
 
     public static function checkConditions($data, $metaparams)
@@ -1039,6 +1102,7 @@ class Dropdownobject extends CommonDBTM
 
     public static function displayFieldItems(&$result, $formatAsTable, $title_style, $label, $field, $return_value, $lang, $is_order = false)
     {
+        global $CFG_GLPI;
 
         $colspan = $is_order ? 6 : 1;
         $result[$field['rank']]['display'] = true;
@@ -1071,6 +1135,25 @@ class Dropdownobject extends CommonDBTM
                     );
 
                     break;
+                case 'Ticket':
+                    // Ticket chosen in the form (linked ticket...): its title followed by its id, linked to the ticket
+                    $ticket = new \Ticket();
+                    if ($ticket->getFromDB((int) $field['value'])) {
+                        $result[$field['rank']]['content'] .= Field::renderContentCells(
+                            (bool) $formatAsTable,
+                            (string) $title_style,
+                            [[
+                                'label'   => (string) $label,
+                                'value'   => sprintf('%s (%d)', $ticket->fields['name'], $ticket->getID()),
+                                // The content is stored in the ticket and sent by notifications: full URL
+                                'url'     => $CFG_GLPI['url_base'] . \Ticket::getFormURLWithID($ticket->getID(), false),
+                                'colspan' => $colspan,
+                            ]],
+                        );
+                        break;
+                    }
+                    // A ticket purged since: rendered like the other items
+                    // no break
                 default:
                     $result[$field['rank']]['content'] .= Field::renderContentCells(
                         (bool) $formatAsTable,

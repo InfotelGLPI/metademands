@@ -95,6 +95,9 @@ class Dropdownmeta extends CommonDBTM
         }
 
         $field = "";
+        // A block a previous actor of the step form filled (Wizard::displayBlockFields()): the value he
+        // stored, never a default value nor the category of the request, as the server keeps it
+        $step_locked = !empty($data['md_step_locked']);
         switch ($data['item']) {
             case 'other':
                 if (!empty($data['custom_values'])) {
@@ -143,7 +146,7 @@ class Dropdownmeta extends CommonDBTM
                                 }
 
                                 $is_checked = false;
-                                if (empty($value) && isset($label['is_default']) && $on_order == false) {
+                                if (!$step_locked && empty($value) && isset($label['is_default']) && $on_order == false) {
                                     $is_checked = $label['is_default'] == 1;
                                 }
                                 if (isset($value) && $value == $key) {
@@ -165,7 +168,7 @@ class Dropdownmeta extends CommonDBTM
                         }
                     }
 
-                    $value = !empty($value) ? $value : $default_value;
+                    $value = !empty($value) ? $value : ($step_locked ? '' : $default_value);
 
                     if ($data["display_type"] == self::BLOCK_DISPLAY) {
                         $field .= TemplateRenderer::getInstance()->render(
@@ -205,7 +208,7 @@ class Dropdownmeta extends CommonDBTM
                 }
                 $values = json_decode($metademand->fields['itilcategories_id']);
                 //from Service Catalog
-                if ($itilcategories_id > 0) {
+                if ($itilcategories_id > 0 && !$step_locked) {
                     $value = $itilcategories_id;
                 }
                 //                  if (!empty($values) && count($values) == 1) {
@@ -1392,15 +1395,35 @@ class Dropdownmeta extends CommonDBTM
         FieldOption::displayHiddenTrigger($data, ['name' => $name, 'match' => 'exact'], 'select', $options);
     }
 
+    /**
+     * The block trigger of the field (FieldOption::displayBlockTrigger()) without the value kept in
+     * session: what the wizard listens to and how it compares, which the server reads as well
+     * (FieldOption::getBlockVisibility()). Values 0 and -1: any value. The category is posted
+     * outside field[].
+     *
+     * @param array<string, mixed> $data the field, with its options
+     *
+     * @return array{source: array<string, string>, mode: string, options: array<string, mixed>}|null
+     */
+    public static function getBlockTriggerConfig(array $data): ?array
+    {
+        $name = ($data['item'] ?? '') == 'ITILCategory_Metademands'
+            ? 'field_plugin_servicecatalog_itilcategories_id'
+            : 'field[' . $data['id'] . ']';
+
+        return [
+            'source'  => ['name' => $name, 'match' => 'exact'],
+            'mode'    => 'select',
+            'options' => ['any' => [0, -1]],
+        ];
+    }
+
     public static function blocksHiddenScript($data, $itilcategories_id = 0)
     {
         if ($itilcategories_id > 0 && $data['item'] == 'ITILCategory_Metademands') {
             $data['value'] = $itilcategories_id;
         }
-        $name = 'field[' . $data['id'] . ']';
-        if ($data['item'] == 'ITILCategory_Metademands') {
-            $name = 'field_plugin_servicecatalog_itilcategories_id';
-        }
+        $config = self::getBlockTriggerConfig($data);
         // The value kept in session, otherwise the default one
         $value = isset($data['value']) && $data['value'] > 0 ? $data['value'] : null;
         if ($value === null && $data['display_type'] != self::BLOCK_DISPLAY) {
@@ -1413,11 +1436,11 @@ class Dropdownmeta extends CommonDBTM
                 $value = end($data['default_values']);
             }
         }
-        $options = ['any' => [0, -1]];
+        $options = $config['options'];
         if (is_scalar($value)) {
             $options['restore'] = ['val' => (string) $value];
         }
-        FieldOption::displayBlockTrigger($data, ['name' => $name, 'match' => 'exact'], 'select', $options);
+        FieldOption::displayBlockTrigger($data, $config['source'], $config['mode'], $options);
     }
 
     public static function checkConditions($data, $metaparams)

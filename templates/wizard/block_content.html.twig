@@ -38,6 +38,10 @@
  #    title_html       : title field of the block, rendered by Field::displayFieldByType()
  #    fields_html      : fields of the block, rendered by Wizard::displayBlockFields()
  #    subblocks        : list of {id, html}, the sub-blocks opened inside this block
+ #    locked           : a block a previous actor of the step form filled: its answers stay in
+ #                       the DOM and in the posted form (the triggers and the conditions read
+ #                       them) but cannot be changed (inert, never disabled, which would drop
+ #                       them from the post), with a note outside its body
  #
  #  title_html, fields_html and the sub-blocks are field widgets captured from
  #  Field::displayFieldByType() / getFieldInput(), the temporary exception of §3.2.
@@ -56,10 +60,15 @@
     {%- set row_style = background ~ 'padding: 0.5rem 0.5rem;padding-top: initial;' -%}
 {%- endif -%}
 
-<div bloc-id="bloc{{ block }}" class="card tab-sc-child-{{ block }}" style="{{ frame }}{{ background }}"{{ is_form_information ? ' data-md-form-information' }}>
+<div bloc-id="bloc{{ block }}" class="card tab-sc-child-{{ block }}{{ (locked ?? false) ? ' md-step-locked' }}" style="{{ frame }}{{ background }}"{{ is_form_information ? ' data-md-form-information' }}>
     {# raw: title field widget, rendered by Field::displayFieldByType() (getFieldInput(), §3.2) #}
     {{ title_html|raw }}
-    <div class="card-body" bloc-hideid="bloc{{ block }}">
+    {% if locked ?? false %}
+        <div class="alert alert-secondary md-step-locked-note mx-3 mt-2 mb-0" role="note">
+            <i class="ti ti-lock me-1" aria-hidden="true"></i>{{ __('Filled in at a previous step, this block is read-only.', 'metademands') }}
+        </div>
+    {% endif %}
+    <div class="card-body" bloc-hideid="bloc{{ block }}"{{ (locked ?? false) ? ' inert' }}>
         <div class="{{ row_class }}" style="{{ row_style }}"{% if is_preview %} data-title="{{ block }}"{% endif %}>
             {% if show_model_alert %}
                 <div class="alert alert-warning">

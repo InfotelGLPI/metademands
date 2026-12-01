@@ -932,7 +932,8 @@ class Field extends CommonDBChild implements ProvideTranslationsInterface
                 if ($value['type'] == 'title-block' && $value['rank'] == $blockid) {
                     $i++;
                     if ($i > 0) {
-                        $blocks[$blockid] = $value['name'] . " #$blockid";
+                        // The number of the block is shown before its name (templates/field_list.html.twig)
+                        $blocks[$blockid] = $value['name'];
                     }
                 }
                 if ($i == 0) {
@@ -2316,6 +2317,15 @@ class Field extends CommonDBChild implements ProvideTranslationsInterface
             $session_values = $_SESSION['plugin_metademands'][$metademands->getID()]['fields'];
             foreach ($session_values as $id => $value) {
                 if (strval($data['id']) === strval($id)) {
+                    if (!empty($data['md_step_locked'])) {
+                        // A block a previous actor of the step form filled
+                        // (Wizard::displayBlockFields()): the value he stored, which the wizard put in
+                        // session, as the server keeps it. Filtered for the reader instead, it could
+                        // show empty and the triggers of the browser would judge the blocks after it
+                        // otherwise than the server does.
+                        $data['value'] = $value;
+                        continue;
+                    }
                     // Any value posted before for the field (a draft, a step), displayed by its
                     // name: one its dropdown offers only
                     $data['value'] = Metademand::filterOfferedValue(
@@ -2739,7 +2749,14 @@ class Field extends CommonDBChild implements ProvideTranslationsInterface
                                     $meta_parent_id = $field_parentmeta->fields['plugin_metademands_metademands_id'];
 
                                     if (isset($_SESSION['plugin_metademands'][$meta_parent_id]['fields'][$parent_field_id])) {
-                                        $value      = $_SESSION['plugin_metademands'][$meta_parent_id]['fields'][$parent_field_id];
+                                        // Saved raw by the endpoints of the parent form (ajax/addform.php...):
+                                        // only what its list offers to the session is named, as at the creation
+                                        // of its ticket (Metademand::addObjects())
+                                        $value      = Metademand::filterOfferedValue(
+                                            $parameters,
+                                            $_SESSION['plugin_metademands'][$meta_parent_id]['fields'][$parent_field_id],
+                                            $_SESSION['plugin_metademands'][$meta_parent_id]['fields'],
+                                        );
                                         $input_name = $namefield . "[" . $data['id'] . "]";
 
                                         switch ($field_parentmeta->fields['type']) {
@@ -2752,17 +2769,25 @@ class Field extends CommonDBChild implements ProvideTranslationsInterface
                                             case 'dropdown_ldap':
                                             case 'dropdown_object':
                                             case 'dropdown_meta':
+                                                // Not offered, or not answered: neither its name nor its identifier
+                                                if ($value === null || $value === '' || $value === []
+                                                    || (($value === 0 || $value === '0') && $parameters['item'] !== \Entity::class)) {
+                                                    break;
+                                                }
+                                                // The definition of the parent field and its value, not what the
+                                                // previous lines left in $params (the item of a User field was not
+                                                // given)
+                                                $field_value = ['value' => $value] + $parameters;
+                                                $lang        = $_SESSION['glpilanguage'] ?? '';
                                                 if (!empty($parameters['custom_values'])
                                                     && $parameters['item'] == 'other') {
-                                                    $parent_values[] = $parameters['custom_values'][$parent_field_id];
+                                                    // The label of the chosen custom value
+                                                    $parent_values[] = Dropdownmeta::getFieldValue($field_value, $lang);
                                                 } else {
-                                                    if ($parameters['item'] != 'User') {
-                                                        $params['item'] = $parameters['item'];
-                                                    }
                                                     $parent_inputs[] = ['name' => $input_name, 'value' => $value];
-                                                    $params['value'] = $value;
                                                     $class_parent    = self::getClassFromType($field_parentmeta->fields['type']);
-                                                    $parent_values[] = $class_parent::getFieldValue($params);
+                                                    // Dropdownmeta::getFieldValue() also takes the language
+                                                    $parent_values[] = $class_parent::getFieldValue($field_value, $lang);
                                                 }
                                                 break;
                                             case 'checkbox':

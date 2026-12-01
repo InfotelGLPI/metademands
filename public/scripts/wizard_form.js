@@ -203,6 +203,20 @@
     }
 
     /**
+     * Whether an element belongs to a block a previous actor of the step form filled
+     * (data-md-locked, templates/wizard/form_blocks.html.twig): shown in place, read only. Nothing
+     * may rewrite its values, which the server keeps as stored; its triggers stay active, the
+     * blocks after it depend on them.
+     *
+     * @param {Element} element
+     *
+     * @return {boolean}
+     */
+    function isLocked(element) {
+        return element.closest('[data-md-locked]') !== null;
+    }
+
+    /**
      * Prefill an Email / Tel / Text / Url field from the user currently selected
      * in the linked "User" field, once, when the field is rendered. Later changes
      * of that user are handled by dropdownobject_linked_text_fields.js.
@@ -214,6 +228,11 @@
             return;
         }
         input.dataset.mdUserInit = '1';
+
+        // A block a previous actor of the step form filled keeps what he stored
+        if (isLocked(input)) {
+            return;
+        }
 
         const source = document.querySelector('[name="' + CSS.escape(input.dataset.mdUserSource) + '"]');
         if (source === null) {
@@ -284,7 +303,8 @@
         const params = JSON.parse(table.dataset.mdFreetableParams);
         window['metademandfreelinesparams' + table.dataset.mdFreetable] = params;
 
-        if (table.dataset.mdFreetableAutoadd) {
+        // No empty line opened in a block a previous actor filled
+        if (table.dataset.mdFreetableAutoadd && !isLocked(table)) {
             addLine(params);
         }
     }
@@ -438,7 +458,8 @@
             data: config.data,
             loggingEnabled: false,
             selectedKey: config.selected,
-            autoSelectSingleOptions: true,
+            // A single sub-location would replace the location stored in a locked block
+            autoSelectSingleOptions: !isLocked(select),
             onSelectedCallback: function (id) {
                 const target = document.getElementById(config.target);
                 if (target) {
@@ -509,6 +530,10 @@
      * @param {HTMLElement} card
      */
     function initLocationCard(card) {
+        // The card of a locked block is the one rendered with its stored location
+        if (isLocked(card)) {
+            return;
+        }
         const config = JSON.parse(card.dataset.mdLocationCard);
         const input = document.querySelector('[name="' + CSS.escape(config.field_name) + '"]');
         // The hidden input of the cascading selector is empty until the selector is built
@@ -740,7 +765,9 @@
             // Content settings
             entity_encoding: 'raw',
             invalid_elements: config.invalid_elements,
-            readonly: config.readonly,
+            // A block a previous actor of the step form filled: its editor, outside the inert body
+            // once rendered by TinyMCE, cannot change what he stored
+            readonly: config.readonly || isLocked(textarea),
             relative_urls: false,
             remove_script_host: false,
 
@@ -1129,9 +1156,9 @@
         window.metademandparams = params;
         window.metademandconditionsparams = conditions;
 
-        // plugin_metademands_wizard_findFirstTab() returns nothing: firstnumTab ends up
-        // undefined, exactly as with the legacy inline assignment the functions of
-        // metademands.js were written against.
+        // The tab the actor starts at: the block of the step form he holds (block_id, set by the
+        // server from the step form, never from the request), the first tab of a new request. The
+        // tabs before it, filled by the previous actors, stay reachable with "Previous", read only.
         window.firstnumTab = window.plugin_metademands_wizard_findFirstTab(params.block_id, params);
         window.plugin_metademands_wizard_showTab(window.firstnumTab, params, conditions);
 
@@ -1433,6 +1460,12 @@
         if (restore.val !== undefined) {
             if (inputs.is(':radio')) {
                 inputs.filter((i, input) => input.value == restore.val).prop('checked', true);
+                update();
+            } else if (inputs.length > 0 && isLocked(inputs.get(0))) {
+                // A block a previous actor of the step form filled (data-md-locked): the server rendered
+                // the value he stored. No 'change', which would compute the fields linked to it (group,
+                // location, supervisor, e-mail...) again for the reader over what he stored
+                inputs.val(restore.val);
                 update();
             } else {
                 inputs.val(restore.val).trigger('change');
@@ -1964,8 +1997,9 @@
         {selector: 'input[type="range"][data-md-range-value]', init: initRange},
         {selector: 'select[data-md-chained-locations]', init: initChainedLocations},
         {selector: '[data-md-location-card]', init: initLocationCard},
-        // A location dropdown reloaded by a linked user field (ajax/ulocationUpdate.php)
-        {selector: 'select[name]', init: syncLocationCards},
+        // A location dropdown reloaded by a linked user field (ajax/ulocationUpdate.php), not in a
+        // locked block whose card is the one of its stored location
+        {selector: 'select[name]', init: (select) => isLocked(select) || syncLocationCards(select)},
         {selector: '[data-md-timepicker]', init: initTimepicker},
         {selector: 'textarea[data-md-richtext]', init: initRichText},
         {selector: 'select[data-md-multiselect]', init: initMultiselect},

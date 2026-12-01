@@ -188,6 +188,70 @@ class Configstep extends CommonDBTM
         $DB->dropTable(self::getTable(), true);
     }
 
+    /**
+     * The step by step settings of a meta-demand: its first row. A meta-demand is meant to
+     * have one, yet duplicates happen (Wizard::constructForm() resets them when it renders):
+     * getFromDBByCrit() throws on them, the settings are read here without failing.
+     *
+     * @param int $metademands_id
+     *
+     * @return array<string, mixed>|null null when the meta-demand has no settings row
+     */
+    public static function getRow(int $metademands_id): ?array
+    {
+        if ($metademands_id <= 0) {
+            return null;
+        }
+        $rows = (new self())->find(['plugin_metademands_metademands_id' => $metademands_id], ['id ASC'], 1);
+        $row = reset($rows);
+
+        return is_array($row) ? $row : null;
+    }
+
+    /**
+     * Whether the meta-demand is filled step by step, the one definition shared by the
+     * wizard and the server checks of the steps. Otherwise it is a plain form, sent at once.
+     *
+     * - never in the preview, nor when the step by step mode of the meta-demand is off;
+     * - a request already started (the step form the current user holds, see
+     *   Stepform::getHeldStepform()) stays step by step whatever the interface: changing
+     *   one's profile does not unlock the blocks the previous actors filled;
+     * - otherwise its settings decide by the current interface: both, the simplified one
+     *   (helpdesk) or the standard one (central). Without any settings row, a plain form,
+     *   as the wizard has always rendered it.
+     *
+     * @param Metademand    $metademand
+     * @param bool          $preview the "Preview" of the designers
+     * @param Stepform|null $held    step form held by the current user, if any
+     *
+     * @return bool
+     */
+    public static function isStepByStepActive(Metademand $metademand, bool $preview = false, ?Stepform $held = null): bool
+    {
+        if ($preview || (int) ($metademand->fields['step_by_step_mode'] ?? 0) !== 1) {
+            return false;
+        }
+
+        $metademands_id = (int) $metademand->getID();
+        if ($held !== null
+            && (int) $held->getID() > 0
+            && (int) ($held->fields['plugin_metademands_metademands_id'] ?? 0) === $metademands_id) {
+            return true;
+        }
+
+        $row = self::getRow($metademands_id);
+        if ($row === null) {
+            return false;
+        }
+
+        return match ((int) $row['step_by_step_interface']) {
+            self::BOTH_INTERFACE          => true,
+            self::ONLY_HELPDESK_INTERFACE => Session::getCurrentInterface() === 'helpdesk',
+            self::ONLY_CENTRAL_INTERFACE  => Session::getCurrentInterface() === 'central',
+            default                       => false,
+        };
+    }
+
     public static function getEnumInterface()
     {
         return [
