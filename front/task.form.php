@@ -28,6 +28,7 @@
  */
 
 use Glpi\Exception\Http\AccessDeniedHttpException;
+use Glpi\Exception\Http\NotFoundHttpException;
 use GlpiPlugin\Metademands\Metademand;
 use GlpiPlugin\Metademands\Task;
 use GlpiPlugin\Metademands\TicketTask;
@@ -116,8 +117,51 @@ if (isset($_POST["add"])) {
     $tasks_id = Metademand::getPostedId($_POST['id'] ?? null);
     $task->check($tasks_id, UPDATE);
 
+    // The form of an existing child offers no type choice: its stored type
+    $type = (int) $task->fields['type'];
+
+    if ($type === Task::METADEMAND_TYPE) {
+        // The link of the child metademand, found from the task rather than from a posted id.
+        // The task keeps its id, so the field options that launch it are kept.
+        if (!$metademandtask->getFromDBByCrit(['plugin_metademands_tasks_id' => $tasks_id])) {
+            throw new NotFoundHttpException();
+        }
+        $linked_id = (int) ($_POST['link_metademands_id'] ?? 0);
+        if ($linked_id <= 0) {
+            Session::addMessageAfterRedirect(
+                htmlescape(sprintf(__('Mandatory fields are not filled. Please correct: %s'), Metademand::getTypeName(1))),
+                false,
+                ERROR,
+            );
+            Html::back();
+        }
+
+        $input = [
+            'id'                      => $metademandtask->getID(),
+            // Normalized and revalidated by MetademandTask::prepareInputForUpdate().
+            'destination_entities_id' => $_POST['destination_entities_id'] ?? null,
+        ];
+        if ($linked_id !== (int) $metademandtask->fields['plugin_metademands_metademands_id']) {
+            // Same control as on creation; the current link stays valid even if it no longer
+            // matches the criteria (inactive metademand)
+            $linked         = new Metademand();
+            $criteria       = MetademandTask::getLinkableMetademandCriteria(
+                (int) $task->fields['plugin_metademands_metademands_id'],
+            );
+            $criteria['id'] = $linked_id;
+            if (!$linked->getFromDBByCrit($criteria)
+                || !$linked->can($linked->getID(), READ)) {
+                throw new AccessDeniedHttpException();
+            }
+            $input['plugin_metademands_metademands_id'] = $linked->getID();
+        }
+        $metademandtask->update($input);
+
+        Html::back();
+    }
+
     $input = $_POST;
-    $input['type'] = $_POST['taskType'] ?? 0;
+    $input['type'] = $type;
     $input['content'] = $_POST['content'];
     // The task stays in its metademand
     $input['plugin_metademands_metademands_id'] = $task->fields['plugin_metademands_metademands_id'];
@@ -143,6 +187,8 @@ if (isset($_POST["add"])) {
             $input['_no_message_link'] = 0;
             // No parent task on this form: the task keeps its own
             $input['plugin_metademands_tasks_id'] = $task->fields['plugin_metademands_tasks_id'];
+            // The content belongs to the mail task, as in the ticket branch below
+            unset($input['content']);
             $task->update($input);
         }
     } else {

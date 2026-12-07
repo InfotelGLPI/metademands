@@ -3503,13 +3503,13 @@ class Metademand extends CommonDBTM implements ServiceCatalogLeafInterface, Prov
                     // configured on its metademand task; honor it when this metademand is
                     // launched as a child (its ticket must be created in that entity, not
                     // in the active one). NULL means "no override, keep the active entity".
+                    // The task is the one of the metademand of the ancestor ticket: the same
+                    // child can be linked by several metademands.
                     $ancestor = $_SESSION['plugin_metademands'][$metademand->getID()]['ancestor_tickets_id'] ?? 0;
                     if (self::isReadableAncestorTicket($ancestor)) {
-                        $metatask = new MetademandTask();
-                        if ($metatask->getFromDBByCrit(['plugin_metademands_metademands_id' => $metademand->getID()])
-                            && isset($metatask->fields['destination_entities_id'])
-                            && $metatask->fields['destination_entities_id'] !== null) {
-                            $entities_id = $metatask->fields['destination_entities_id'];
+                        $destination = MetademandTask::getDestinationEntity($metademand->getID(), (int) $ancestor);
+                        if ($destination !== null) {
+                            $entities_id = $destination;
                         }
                     }
                     if (!Session::haveAccessToEntity($metademand->fields['entities_id'], $metademand->fields['is_recursive'])) {

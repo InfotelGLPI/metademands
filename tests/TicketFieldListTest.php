@@ -98,7 +98,8 @@ class TicketFieldListTest extends DbTestCase
         // separator in the id is read as a selector escape, and nothing is selected
         $this->assertSame(1, preg_match("/<form name='(mass[^']*)' id='\\1'/", $html, $matches));
         $this->assertStringNotContainsString('\\', $matches[1]);
-        $this->assertStringContainsString("checkAsCheckboxes(this, '" . $matches[1] . "'", $html);
+        // "Check all" box of the core (Html::getCheckAllAsCheckbox()), without inline handler
+        $this->assertStringContainsString("data-glpi-check-all='" . $matches[1] . "'", $html);
     }
 
     public function testReadOnlyListHasNoFormNorMassiveActions(): void

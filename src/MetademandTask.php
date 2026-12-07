@@ -260,11 +260,13 @@ class MetademandTask extends CommonDBChild
     }
 
     /**
-     * @param $ID
+     * @param int $ID                  metademand the child belongs to
+     * @param int $selected_entity     destination entity, -1 for the active one of the requester
+     * @param int $selected_metademand linked metademand of an existing child, 0 for a new one
      *
      * @throws \GlpitestSQLError
      */
-    public static function showMetademandTaskForm($ID, $selected_entity = -1)
+    public static function showMetademandTaskForm($ID, $selected_entity = -1, int $selected_metademand = 0)
     {
         $criteria  = self::getLinkableMetademandCriteria($ID);
         $used      = $criteria['NOT']['id'];
@@ -303,6 +305,7 @@ class MetademandTask extends CommonDBChild
             'entity_label'         => __('Destination entity', 'metademands'),
             'entities'             => $entities,
             'selected_entity'      => $selected_entity,
+            'selected_metademand'  => $selected_metademand,
             'ancestors'            => $ancestors,
         ]);
     }
@@ -361,6 +364,65 @@ class MetademandTask extends CommonDBChild
             }
         }
         return $childs;
+    }
+
+    /**
+     * Destination entity of the ticket of a child metademand launched after the ticket of its
+     * parent (Metademand::addObjects()).
+     *
+     * The same metademand can be the child of several metademands, each link having its own
+     * destination entity: the link used is the one of the metademand of the parent ticket. When
+     * that metademand is not known, a single link is used as is; with several, none is.
+     *
+     * @param int $child_metademands_id
+     * @param int $ancestor_tickets_id ticket of the parent metademand
+     *
+     * @return int|null null: no destination entity, the active entity is kept
+     */
+    public static function getDestinationEntity(int $child_metademands_id, int $ancestor_tickets_id): ?int
+    {
+        global $DB;
+
+        $table      = self::getTable();
+        $task_table = Task::getTable();
+        $links      = iterator_to_array($DB->request([
+            'SELECT'     => [
+                $table . '.destination_entities_id',
+                $task_table . '.plugin_metademands_metademands_id AS parent_metademands_id',
+            ],
+            'FROM'       => $table,
+            'INNER JOIN' => [
+                $task_table => [
+                    'ON' => [
+                        $table      => 'plugin_metademands_tasks_id',
+                        $task_table => 'id',
+                    ],
+                ],
+            ],
+            'WHERE'      => [$table . '.plugin_metademands_metademands_id' => $child_metademands_id],
+            'ORDER'      => [$table . '.id'],
+        ]), false);
+
+        $parents = array_map(
+            'intval',
+            array_column(
+                (new Ticket_Metademand())->find(['tickets_id' => $ancestor_tickets_id]),
+                'plugin_metademands_metademands_id',
+            ),
+        );
+        $own_links = array_values(array_filter(
+            $links,
+            static fn(array $link): bool => in_array((int) $link['parent_metademands_id'], $parents, true),
+        ));
+        if (count($own_links) > 0) {
+            $link = $own_links[0];
+        } elseif (count($links) === 1) {
+            $link = $links[0];
+        } else {
+            return null;
+        }
+
+        return $link['destination_entities_id'] !== null ? (int) $link['destination_entities_id'] : null;
     }
 
     public static function setUsedTask($tasks_id, $used)

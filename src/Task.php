@@ -442,6 +442,19 @@ class Task extends CommonDBChild
                     'groups_id_recipient' => $mailtask->fields['groups_id_recipient'] ?? 0,
                 ];
                 MailTask::showMailTaskForm($item->getID(), $type, $values);
+            } elseif ($type == self::METADEMAND_TYPE) {
+                // The link of the child metademand: the task has no setting of its own
+                $metademandtask = new MetademandTask();
+                if ($metademandtask->getFromDBByCrit(['plugin_metademands_tasks_id' => $ID])) {
+                    MetademandTask::showMetademandTaskForm(
+                        $item->getID(),
+                        $metademandtask->fields['destination_entities_id'] ?? -1,
+                        (int) $metademandtask->fields['plugin_metademands_metademands_id'],
+                    );
+                } else {
+                    MetademandTask::showMetademandTaskForm($item->getID());
+                }
+                return;
             } else {
                 $values = [
                     'tickettask_id' => $tickettask->getID(),
@@ -536,7 +549,7 @@ class Task extends CommonDBChild
         $viewchild_id = "viewchild" . $item->getID() . $rand;
         $viewsubitem_url = $CFG_GLPI["root_doc"] . "/ajax/viewsubitem.php";
 
-        // The add button and the rows of the basic tasks load the task form into
+        // The add button and the rows of the children load the task form into
         // $viewchild_id: data-md-subitem-* attributes, read by public/scripts/wizard_form.js.
         $subitem_params = [
             'type' => self::class,
@@ -603,9 +616,9 @@ class Task extends CommonDBChild
                 $row_style = "background-color:#ebebeb";
             }
 
-            // Clickable (edit) only for basic rows; metademand rows link to their form
+            // Every row opens its settings; the name of a metademand row also links to its form
             $edit_params = [];
-            if ($canedit && $is_basic) {
+            if ($canedit) {
                 $edit_params = ['id' => $id] + $subitem_params;
             }
 

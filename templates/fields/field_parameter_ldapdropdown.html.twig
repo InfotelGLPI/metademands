@@ -47,9 +47,9 @@
     <div class="card-body">
         <div class="row g-2 align-items-center mb-2">
             <label class="col-sm-3 col-form-label">{{ __('LDAP directory') }}</label>
-            <div class="col-sm-3">{{ fields.dropdownField('AuthLDAP', 'authldaps_id', authldaps_id, '', bare|merge({
+            {# The change of directory is handled in public/scripts/metademands.js #}
+            <div class="col-sm-3" data-metademands-ldap-webdir="{{ webdir }}">{{ fields.dropdownField('AuthLDAP', 'authldaps_id', authldaps_id, '', bare|merge({
                 'condition': {'is_active': 1},
-                'on_change': "plugin_metademands_changeLDAP('" ~ webdir|e('js') ~ "', this)",
             })) }}</div>
             <label class="col-sm-3 col-form-label">{{ __('Filter', 'metademands') }}</label>
             <div class="col-sm-3">{{ fields.textField('ldap_filter', ldap_filter, '', bare|merge({'additional_attributes': {'size': 50}})) }}</div>
