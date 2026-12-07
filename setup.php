@@ -324,9 +324,9 @@ function plugin_version_metademands()
         'author' => "<a href='https://blogglpi.infotel.com'>Infotel</a>, Xavier CAILLAUD",
         'license' => 'GPLv3+',
         'homepage' => 'https://github.com/InfotelGLPI/metademands',
-        // No inline event handler, javascript: URL nor script without nonce: the plugin
-        // works under the Content Security Policy of GLPI (public/scripts/csp_handlers.js)
-        'csp_compliant' => true,
+        // Not yet: the scripts of the templates have no nonce before GLPI 12.0.4 is required
+        // (csp_nonce()); GLPI disables its Content Security Policy while the plugin is active
+        'csp_compliant' => false,
         'requirements' => [
             'glpi' => [
                 'min' => '11.0.99',

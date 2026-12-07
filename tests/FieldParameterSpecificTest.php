@@ -154,7 +154,9 @@ class FieldParameterSpecificTest extends DbTestCase
         ]));
 
         $this->assertHasName('authldaps_id', $html);
-        $this->assertStringContainsString('plugin_metademands_changeLDAP', $html);
+        // Handled by public/scripts/metademands.js: no inline handler under the CSP
+        $this->assertStringContainsString('data-metademands-ldap-webdir="' . PLUGIN_METADEMANDS_WEBDIR . '"', $html);
+        $this->assertStringNotContainsString('plugin_metademands_changeLDAP', $html);
         $this->assertStringContainsString('value="(uid=*)"', $html);
         $this->assertHasName('ldap_attribute', $html);
     }

@@ -1680,3 +1680,10 @@ function plugin_metademands_changeLDAP(root_doc, ldap) {
         document.querySelector('form [name="ldap_filter"]').value = response;
     });
 }
+
+// Directory of a LDAP dropdown field (templates/fields/field_parameter_ldapdropdown.html.twig),
+// formerly an on_change option: delegated, as the parameters are loaded by AJAX, and with
+// jQuery, as select2 only fires jQuery change events
+$(document).on('change', '[data-metademands-ldap-webdir] select[name="authldaps_id"]', function () {
+    plugin_metademands_changeLDAP(this.closest('[data-metademands-ldap-webdir]').dataset.metademandsLdapWebdir, this);
+});

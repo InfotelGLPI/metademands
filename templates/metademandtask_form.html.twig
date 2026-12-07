@@ -30,6 +30,7 @@
     <div class="col-8">
         {% do call('Dropdown::show', [metademand_itemtype, {
             'name': 'link_metademands_id',
+            'value': selected_metademand,
             'used': dropdown_used,
             'condition': dropdown_condition
         }]) %}
