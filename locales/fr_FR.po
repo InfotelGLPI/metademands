@@ -4487,7 +4487,7 @@ msgstr "depuis"
 #: src/TaskTree.php:358
 #, php-format
 msgid "if %s"
-msgstr "Si %s"
+msgstr "Si%s"
 
 #: ⁨standard input⁩:130 ⁨standard input⁩:50
 msgid "is"
