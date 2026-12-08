@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: GLPI - Metademands plugin 2.7.2\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 08:14+0000\n"
+"POT-Creation-Date: 2026-12-08 10:06+0000\n"
 "PO-Revision-Date: 2020-10-12 18:05+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -18,7 +18,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Poedit 2.4.1\n"
 
-#: src/Metademand.php:4715
+#: src/Metademand.php:4716
 #, php-format
 msgid "%1$s %2$s successfully created"
 msgstr ""
@@ -101,7 +101,7 @@ msgid_plural "%d links to fields missing from the file are dropped"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Metademand.php:8732
+#: src/Metademand.php:8733
 #, php-format
 msgid "%d parent ticket solved"
 msgid_plural "%d parent tickets solved"
@@ -239,7 +239,8 @@ msgstr ""
 msgid "Active"
 msgstr ""
 
-#: src/Task.php:647 src/MetademandTask.php:287
+#: tests/TaskTreeTest.php:284 src/Task.php:647 src/TaskTree.php:197
+#: src/MetademandTask.php:287
 msgid "Active entity"
 msgstr ""
 
@@ -282,7 +283,7 @@ msgstr "Add a group"
 msgid "Add a new field"
 msgstr ""
 
-#: src/FieldOption.php:871
+#: src/FieldOption.php:849
 msgid "Add a new option"
 msgstr ""
 
@@ -383,12 +384,16 @@ msgstr ""
 msgid "Allow adding groups by regex"
 msgstr ""
 
-#: src/Metademand.php:2335 ⁨standard input⁩:178
+#: src/Metademand.php:2336 ⁨standard input⁩:178
 msgid "Allow form modification after validation"
 msgstr ""
 
-#: src/Metademand.php:2327 ⁨standard input⁩:176
+#: src/Metademand.php:2328 ⁨standard input⁩:176
 msgid "Allow form modification before validation"
+msgstr ""
+
+#: src/TaskTree.php:175
+msgid "Already drawn above: this metademand launches itself again"
 msgstr ""
 
 #: ⁨standard input⁩:30
@@ -442,7 +447,7 @@ msgstr ""
 msgid "As child of"
 msgstr ""
 
-#: src/FieldOption.php:727 src/FieldOption.php:1563
+#: src/FieldOption.php:704 src/FieldOption.php:1576
 msgid "Assign the ticket to these technicians groups"
 msgstr ""
 
@@ -465,7 +470,7 @@ msgstr ""
 msgid "Attribute ticket to "
 msgstr ""
 
-#: src/Metademand.php:2318 ⁨standard input⁩:244
+#: src/Metademand.php:2319 ⁨standard input⁩:244
 msgid "Background color"
 msgstr ""
 
@@ -483,7 +488,7 @@ msgid ""
 "last assigned group"
 msgstr ""
 
-#: src/FieldOption.php:808 src/FieldOption.php:1883
+#: src/FieldOption.php:785 src/FieldOption.php:1896
 msgid "Bind to the value of this checkbox"
 msgstr ""
 
@@ -491,7 +496,7 @@ msgstr ""
 msgid "Blank Template"
 msgstr ""
 
-#: tests/ExportImportSummaryTest.php:231 src/FieldOption.php:1666
+#: tests/ExportImportSummaryTest.php:231 src/FieldOption.php:1679
 #: src/Field.php:940 src/Field.php:1142 src/Field.php:3395 src/Export.php:2419
 #: src/Wizard.php:1943 src/Step.php:1025 src/Step.php:1079 ⁨standard input⁩:263
 #: ⁨standard input⁩:167 ⁨standard input⁩:174 ⁨standard input⁩:213 ⁨standard input⁩:375
@@ -538,8 +543,8 @@ msgstr ""
 msgid "Block %d has no field"
 msgstr ""
 
-#: src/Task.php:707 src/Task.php:1409 src/FieldOption.php:2059
-#: src/FieldOption.php:2109 src/Step.php:993 src/Step.php:1220
+#: src/Task.php:707 src/Task.php:1409 src/FieldOption.php:2072
+#: src/FieldOption.php:2122 src/Step.php:993 src/Step.php:1220
 #: src/Step.php:1234 ⁨standard input⁩:42 ⁨standard input⁩:196
 #, php-format
 msgid "Block %s"
@@ -651,13 +656,17 @@ msgstr ""
 msgid "Checked phone number"
 msgstr ""
 
-#: src/Ticket_Metademand.php:889 src/Metademand.php:4426
-#: src/Metademand.php:6166
+#: src/Ticket_Metademand.php:889 src/Metademand.php:4427
+#: src/Metademand.php:6167
 msgid "Child Ticket"
 msgstr "Child Ticket"
 
 #: tests/ExportImportSummaryTest.php:235 src/Task.php:70 src/Export.php:2209
 msgid "Child creation"
+msgstr ""
+
+#: ⁨standard input⁩:40
+msgid "Child metademand"
 msgstr ""
 
 #: src/Export.php:2213
@@ -686,7 +695,11 @@ msgstr ""
 msgid "Child tickets subject to a validation"
 msgstr ""
 
-#: src/FieldOption.php:762 src/FieldOption.php:1706
+#: src/TaskTree.php:232
+msgid "Children"
+msgstr ""
+
+#: src/FieldOption.php:739 src/FieldOption.php:1719
 msgid "Childs blocks"
 msgstr ""
 
@@ -735,6 +748,10 @@ msgstr ""
 msgctxt "button"
 msgid "Clear the basket"
 msgstr "Clear the basket"
+
+#: ⁨standard input⁩:86
+msgid "Click a child to see its details."
+msgstr ""
 
 #: ⁨standard input⁩:73
 msgid "Click here for more informations"
@@ -836,7 +853,7 @@ msgstr ""
 msgid "Configuration of the meta-demand plugin"
 msgstr "Configuration of the meta-demand plugin"
 
-#: src/Metademand.php:7310
+#: src/Metademand.php:7311
 msgid "Configure demands"
 msgstr "Configure demands"
 
@@ -926,11 +943,11 @@ msgstr ""
 msgid "Create a metademand"
 msgstr ""
 
-#: ⁨standard input⁩:92
+#: src/TaskTree.php:404 ⁨standard input⁩:92 ⁨standard input⁩:62
 msgid "Create after the task"
 msgstr "Create after the task"
 
-#: src/Metademand.php:2273 ⁨standard input⁩:198
+#: src/Metademand.php:2274 ⁨standard input⁩:198
 msgid "Create one ticket for all lines of the basket"
 msgstr "Create one ticket for all lines of the basket"
 
@@ -1108,7 +1125,7 @@ msgctxt "button"
 msgid "Delete visibility"
 msgstr ""
 
-#: src/Metademand.php:4702
+#: src/Metademand.php:4703
 #, php-format
 msgid "Demand \"%s\" added with success"
 msgstr "Demand \"%s\" added with success"
@@ -1117,7 +1134,7 @@ msgstr "Demand \"%s\" added with success"
 msgid "Demand Progression"
 msgstr ""
 
-#: tests/StepRoutingTest.php:2419 src/Metademand.php:4697
+#: tests/StepRoutingTest.php:2419 src/Metademand.php:4698
 msgid "Demand add failed"
 msgstr "Demand add failed"
 
@@ -1145,7 +1162,7 @@ msgstr ""
 msgid "Designation"
 msgstr ""
 
-#: src/MetademandTask.php:305
+#: tests/TaskTreeTest.php:284 src/TaskTree.php:194 src/MetademandTask.php:305
 msgid "Destination entity"
 msgstr ""
 
@@ -1194,15 +1211,15 @@ msgstr ""
 msgid "Display order saved"
 msgstr ""
 
-#: src/FieldOption.php:744 src/FieldOption.php:1660
+#: src/FieldOption.php:721 src/FieldOption.php:1673
 msgid "Display this hidden block"
 msgstr ""
 
-#: src/FieldOption.php:745 src/FieldOption.php:1670
+#: src/FieldOption.php:722 src/FieldOption.php:1683
 msgid "Display this hidden block in the same block"
 msgstr ""
 
-#: src/FieldOption.php:472 src/FieldOption.php:736 src/FieldOption.php:1597
+#: src/FieldOption.php:472 src/FieldOption.php:713 src/FieldOption.php:1610
 msgid "Display this hidden field"
 msgstr ""
 
@@ -1247,7 +1264,7 @@ msgid ""
 "are all closed\""
 msgstr ""
 
-#: src/Metademand.php:8180
+#: src/Metademand.php:8181
 msgid "Done on"
 msgstr ""
 
@@ -1396,7 +1413,7 @@ msgstr ""
 msgid "Example"
 msgstr "Example"
 
-#: src/Metademand.php:6542
+#: src/Metademand.php:6543
 msgid "Existing childs tickets"
 msgstr ""
 
@@ -1404,11 +1421,11 @@ msgstr ""
 msgid "Export"
 msgstr ""
 
-#: src/Export.php:230 src/Metademand.php:7205
+#: src/Export.php:230 src/Metademand.php:7206
 msgid "Export JSON"
 msgstr ""
 
-#: src/Export.php:204 src/Export.php:225 src/Metademand.php:7203
+#: src/Export.php:204 src/Export.php:225 src/Metademand.php:7204
 msgid "Export XML"
 msgstr ""
 
@@ -1506,7 +1523,7 @@ msgstr ""
 msgid "Filter"
 msgstr ""
 
-#: src/Metademand.php:8206 ⁨standard input⁩:45
+#: src/Metademand.php:8207 ⁨standard input⁩:45
 msgid "Find a form"
 msgstr ""
 
@@ -1514,8 +1531,20 @@ msgstr ""
 msgid "Firstname"
 msgstr ""
 
+#: ⁨standard input⁩:74
+msgid "Fit to the window"
+msgstr ""
+
 #: ⁨standard input⁩:209
 msgid "Fold / unfold"
+msgstr ""
+
+#: tests/TaskTreeTest.php:252 src/TaskTree.php:410 ⁨standard input⁩:60
+msgid "For any answer"
+msgstr ""
+
+#: ⁨standard input⁩:61
+msgid "For some answers"
 msgstr ""
 
 #: ⁨standard input⁩:106
@@ -1688,7 +1717,7 @@ msgstr ""
 msgid "Hide button in menu"
 msgstr ""
 
-#: src/Metademand.php:2257 ⁨standard input⁩:213
+#: src/Metademand.php:2258 ⁨standard input⁩:213
 msgid "Hide the \"No\" and empty values of fields in the tickets"
 msgstr ""
 
@@ -1732,7 +1761,7 @@ msgstr ""
 msgid "Icon for requests"
 msgstr ""
 
-#: src/FieldOption.php:1708
+#: src/FieldOption.php:1721
 msgid ""
 "If child blocks exist, these blocks are hidden when you deselect the option "
 "configured"
@@ -1743,53 +1772,53 @@ msgstr ""
 msgid "If field empty"
 msgstr "If field empty"
 
-#: src/FieldOption.php:1884
+#: src/FieldOption.php:1897
 msgid ""
 "If the selected value is equal to the value to check, the checkbox value is "
 "set"
 msgstr ""
 
-#: src/FieldOption.php:1565
+#: src/FieldOption.php:1578
 msgid ""
 "If the selected value matches the value to be checked, a technical group "
 "will be automatically assigned"
 msgstr ""
 
-#: src/FieldOption.php:1661
+#: src/FieldOption.php:1674
 msgid ""
 "If the value selected equals the value to check, the block becomes visible"
 msgstr ""
 
-#: src/FieldOption.php:1804
+#: src/FieldOption.php:1817
 msgid ""
 "If the value selected equals the value to check, the child tickets of the "
 "tasks of this value are only created once every user chosen in these fields "
 "approves them"
 msgstr ""
 
-#: src/FieldOption.php:1538
+#: src/FieldOption.php:1551
 msgid ""
 "If the value selected equals the value to check, the field becomes mandatory"
 msgstr ""
 "If the value selected equals the value to check, the field becomes mandatory"
 
-#: src/FieldOption.php:1598
+#: src/FieldOption.php:1611
 msgid ""
 "If the value selected equals the value to check, the field becomes visible"
 msgstr ""
 "If the value selected equals the value to check, the field becomes visible"
 
-#: src/FieldOption.php:1908
+#: src/FieldOption.php:1921
 msgid ""
 "If the value selected equals the value to check, the field takes this value "
 "by default"
 msgstr ""
 
-#: src/FieldOption.php:1502
+#: src/FieldOption.php:1515
 msgid "If the value selected equals the value to check, the task is created"
 msgstr "If the value selected equals the value to check, the task is created"
 
-#: src/FieldOption.php:1764
+#: src/FieldOption.php:1777
 msgid ""
 "If the value selected equals the value to check, the validation is sent to "
 "the user"
@@ -1811,7 +1840,7 @@ msgstr ""
 msgid "Impossible to read the CSV file"
 msgstr ""
 
-#: src/Metademand.php:8181
+#: src/Metademand.php:8182
 msgid "In progress"
 msgstr ""
 
@@ -1907,12 +1936,17 @@ msgstr ""
 msgid "Lastname"
 msgstr ""
 
-#: src/FieldOption.php:713 src/FieldOption.php:1501 ⁨standard input⁩:379
+#: src/FieldOption.php:690 src/FieldOption.php:1514 ⁨standard input⁩:379
 msgid "Launch a task with the field"
 msgstr ""
 
-#: src/FieldOption.php:769 src/FieldOption.php:777 src/FieldOption.php:1763
+#: tests/TaskTreeTest.php:244 src/FieldOption.php:746 src/FieldOption.php:754
+#: src/FieldOption.php:1776 src/TaskTree.php:208
 msgid "Launch a validation"
+msgstr ""
+
+#: tests/TaskTreeTest.php:252 tests/TaskTreeTest.php:267 src/TaskTree.php:407
+msgid "Launched"
 msgstr ""
 
 #: src/Field.php:1393
@@ -2013,6 +2047,14 @@ msgstr ""
 msgid "Long answer, rich text possible"
 msgstr ""
 
+#: src/TaskTree.php:175 ⁨standard input⁩:44
+msgid "Loop"
+msgstr ""
+
+#: ⁨standard input⁩:43
+msgid "Mail"
+msgstr ""
+
 #: ⁨standard input⁩:100 ⁨standard input⁩:109
 msgid "Maintenance mode"
 msgstr ""
@@ -2029,7 +2071,7 @@ msgstr ""
 msgid "Make mandatory or optional"
 msgstr ""
 
-#: src/FieldOption.php:463 src/FieldOption.php:733 src/FieldOption.php:1537
+#: src/FieldOption.php:463 src/FieldOption.php:710 src/FieldOption.php:1550
 msgid "Make this field mandatory"
 msgstr ""
 
@@ -2063,7 +2105,7 @@ msgstr ""
 msgid "Message sent to a user or a group"
 msgstr ""
 
-#: setup.php:322 src/Menu.php:47 src/Metademand.php:135 src/Profile.php:153
+#: setup.php:324 src/Menu.php:47 src/Metademand.php:135 src/Profile.php:153
 #: src/Config.php:75 ⁨standard input⁩:73 ⁨standard input⁩:109 ⁨standard input⁩:146
 msgid "Meta-Demand"
 msgid_plural "Meta-Demands"
@@ -2074,7 +2116,7 @@ msgstr[1] "Meta-Demands"
 msgid "Meta-demands linked"
 msgstr "Meta-demands linked"
 
-#: src/Metademand.php:8777
+#: src/Metademand.php:8778 ⁨standard input⁩:39
 msgid "Metademand"
 msgstr ""
 
@@ -2108,15 +2150,15 @@ msgstr ""
 msgid "Metademands list"
 msgstr ""
 
-#: src/Metademand.php:8764 front/tools.form.php:71
+#: src/Metademand.php:8765 front/tools.form.php:71
 msgid "Metademands statuses updated"
 msgstr ""
 
-#: hook.php:1074 src/Metademand.php:7554
+#: hook.php:1074 src/Metademand.php:7555
 msgid "Metademands to be closed"
 msgstr ""
 
-#: hook.php:1091 src/Metademand.php:7636
+#: hook.php:1091 src/Metademand.php:7637
 msgid "Metademands to be validated"
 msgstr ""
 
@@ -2182,7 +2224,7 @@ msgstr ""
 msgid "Name"
 msgstr ""
 
-#: ⁨standard input⁩:211
+#: tests/TaskTreeTest.php:243 src/TaskTree.php:206 ⁨standard input⁩:211
 msgid "Need validation to create subticket"
 msgstr ""
 
@@ -2331,6 +2373,10 @@ msgstr ""
 msgid "Not available with « %s »"
 msgstr ""
 
+#: src/TaskTree.php:233
+msgid "Not drawn here: open the tree of this metademand"
+msgstr ""
+
 #: src/Condition.php:309 src/Condition.php:317 src/Condition.php:328
 #: src/Condition.php:340 src/Condition.php:383 ajax/show_check_value.php:47
 msgid "Not empty"
@@ -2353,7 +2399,7 @@ msgstr "Not null value"
 msgid "Not subject to validation"
 msgstr ""
 
-#: src/Metademand.php:8191
+#: src/Metademand.php:8192
 msgid "Not yet completed"
 msgstr ""
 
@@ -2391,12 +2437,12 @@ msgstr ""
 msgid "Object"
 msgstr "Object"
 
-#: src/Metademand.php:2291 ⁨standard input⁩:92 ⁨standard input⁩:107
-#: ⁨standard input⁩:58
+#: src/TaskTree.php:183 src/Metademand.php:2292 ⁨standard input⁩:92
+#: ⁨standard input⁩:107 ⁨standard input⁩:58
 msgid "Object to create"
 msgstr ""
 
-#: src/Metademand.php:1878 src/Metademand.php:2011
+#: src/Metademand.php:1879 src/Metademand.php:2012
 msgid "Object to create is mandatory"
 msgstr ""
 
@@ -2426,6 +2472,10 @@ msgstr ""
 
 #: ⁨standard input⁩:136
 msgid "Once the missing objects are created, check the file again"
+msgstr ""
+
+#: src/TaskTree.php:404
+msgid "Once the ticket it hangs on is created"
 msgstr ""
 
 #: src/Field.php:1360
@@ -2520,7 +2570,7 @@ msgid_plural "Parameters"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Metademand.php:6543
+#: src/Metademand.php:6544
 msgid "Parent ticket"
 msgstr ""
 
@@ -2528,15 +2578,15 @@ msgstr ""
 msgid "Parent ticket tag"
 msgstr "Parent ticket tag"
 
-#: src/Ticket_Metademand.php:897 src/Metademand.php:4436
-#: src/Metademand.php:6175
+#: src/Ticket_Metademand.php:897 src/Metademand.php:4437
+#: src/Metademand.php:6176
 #, fuzzy
 msgid "Parent tickets"
 msgid_plural "Parent tickets"
 msgstr[0] "Parent tickets"
 msgstr[1] "Parent tickets"
 
-#: src/Metademand.php:2265 ⁨standard input⁩:188
+#: src/Metademand.php:2266 ⁨standard input⁩:188
 msgid "Permit multiple form"
 msgstr ""
 
@@ -2674,7 +2724,7 @@ msgid_plural "Recipients"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Task.php:683
+#: tests/TaskTreeTest.php:279 src/Task.php:683 src/TaskTree.php:288
 msgid "Recipients"
 msgstr ""
 
@@ -2697,7 +2747,7 @@ msgstr ""
 msgid "Reference is mandatory"
 msgstr ""
 
-#: src/FieldOption.php:1396 src/FieldOption.php:1411 src/Condition.php:315
+#: src/FieldOption.php:1409 src/FieldOption.php:1424 src/Condition.php:315
 #: src/Condition.php:338 src/Condition.php:377
 msgid "Regex"
 msgstr "Regex"
@@ -2798,11 +2848,11 @@ msgstr ""
 msgid "Rule"
 msgstr ""
 
-#: hook.php:1057 src/Metademand.php:7393
+#: hook.php:1057 src/Metademand.php:7394
 msgid "Running metademands"
 msgstr ""
 
-#: hook.php:1108 src/Metademand.php:7461
+#: hook.php:1108 src/Metademand.php:7462
 msgid "Running metademands with tickets of my groups"
 msgstr ""
 
@@ -2959,7 +3009,7 @@ msgstr ""
 msgid "Service catalog configuration"
 msgstr ""
 
-#: src/FieldOption.php:816 src/FieldOption.php:1907
+#: src/FieldOption.php:793 src/FieldOption.php:1920
 msgid "Set a default value"
 msgstr ""
 
@@ -3038,7 +3088,7 @@ msgstr[1] ""
 msgid "Solve the parent ticket once all its child tickets are closed"
 msgstr ""
 
-#: src/Metademand.php:8699
+#: src/Metademand.php:8700
 msgid "Solve the parent tickets whose child tickets are all closed"
 msgstr ""
 
@@ -3059,7 +3109,7 @@ msgstr ""
 msgid "Splitted display"
 msgstr ""
 
-#: src/Metademand.php:7240
+#: src/Metademand.php:7241
 msgid "Start the download"
 msgstr ""
 
@@ -3105,7 +3155,7 @@ msgid_plural "Step-by-Step blocks"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Metademand.php:2378 ⁨standard input⁩:182
+#: src/Metademand.php:2379 ⁨standard input⁩:182
 msgid "Step-by-step mode"
 msgstr ""
 
@@ -3158,6 +3208,10 @@ msgstr ""
 msgid "Target ticket(s)"
 msgstr ""
 
+#: ⁨standard input⁩:42
+msgid "Task"
+msgstr ""
+
 #: src/Task.php:902
 msgid "Task added to the ticket of the request"
 msgstr ""
@@ -3179,7 +3233,7 @@ msgstr ""
 msgid "Tasks created"
 msgstr ""
 
-#: src/Metademand.php:2629
+#: src/Metademand.php:2630
 msgid ""
 "Tasks tree cannot be changed as unresolved related tickets exist or activate "
 "maintenance mode"
@@ -3245,8 +3299,8 @@ msgid ""
 "import"
 msgstr ""
 
-#: src/Task.php:1251 src/TicketTask.php:536 src/Metademand.php:1857
-#: src/Metademand.php:1973
+#: src/Task.php:1251 src/TicketTask.php:536 src/Metademand.php:1858
+#: src/Metademand.php:1974
 msgid "The category is related to a demand. Thank you to select another"
 msgstr "The category is related to a demand. Thank you to select another"
 
@@ -3397,13 +3451,13 @@ msgstr ""
 msgid "The regular expression is invalid"
 msgstr ""
 
-#: src/Metademand.php:3695
+#: src/Metademand.php:3696
 msgid ""
 "The requester chosen cannot be selected: the demand is made for the default "
 "requester."
 msgstr ""
 
-#: src/FieldOption.php:1553
+#: src/FieldOption.php:1566
 msgid "The rules of the escalade plugin will not be taken into account."
 msgstr ""
 
@@ -3411,6 +3465,10 @@ msgstr ""
 msgid ""
 "The ticket cannot be resolved or closed until all child tickets are not "
 "resolved"
+msgstr ""
+
+#: ⁨standard input⁩:80
+msgid "The tree could not be drawn. Reload the page and try again."
 msgstr ""
 
 #: ⁨standard input⁩:48
@@ -3424,13 +3482,13 @@ msgid ""
 "file comes from another GLPI"
 msgstr ""
 
-#: src/Metademand.php:5718
+#: src/Metademand.php:5719
 msgid ""
 "The validation of some child tickets could not be requested: they have not "
 "been created."
 msgstr ""
 
-#: src/Metademand.php:2002
+#: src/Metademand.php:2003
 msgid ""
 "There are sub-metademands or this is a sub-metademand. This metademand "
 "cannot be in basket mode"
@@ -3438,7 +3496,7 @@ msgstr ""
 "There are sub-metademands or this is a sub-metademand. This metademand "
 "cannot be in basket mode"
 
-#: src/Metademand.php:4022
+#: src/Metademand.php:4023
 msgid "There is a problem on object creation"
 msgstr ""
 
@@ -3496,13 +3554,13 @@ msgid ""
 "created child"
 msgstr ""
 
-#: src/Metademand.php:7242
+#: src/Metademand.php:7243
 msgid ""
 "This action may take some time depending on the number of selected "
 "metademands"
 msgstr ""
 
-#: src/Metademand.php:7252
+#: src/Metademand.php:7253
 msgid "This action requires PHP extension zip"
 msgstr ""
 
@@ -3510,7 +3568,7 @@ msgstr ""
 msgid "This block already has a title"
 msgstr ""
 
-#: src/FieldOption.php:1640
+#: src/FieldOption.php:1653
 msgid ""
 "This block is already used by another field. You can have some problems if "
 "the save value to check is used"
@@ -3558,7 +3616,7 @@ msgstr ""
 msgid "This group is already assigned to this block"
 msgstr ""
 
-#: tests/StepRoutingTest.php:2324 src/Metademand.php:3578
+#: tests/StepRoutingTest.php:2324 src/Metademand.php:3579
 #: front/wizard.form.php:171
 msgid "This metademand cannot be used with this entity"
 msgstr ""
@@ -3571,11 +3629,11 @@ msgstr ""
 msgid "This template cannot be used for this metademand"
 msgstr ""
 
-#: ⁨standard input⁩:42 ⁨standard input⁩:99 ⁨standard input⁩:166
+#: ⁨standard input⁩:41 ⁨standard input⁩:42 ⁨standard input⁩:99 ⁨standard input⁩:166
 msgid "Ticket"
 msgstr ""
 
-#: src/Metademand.php:4708
+#: src/Metademand.php:4709
 #, php-format
 msgid "Ticket \"%s\" successfully updated"
 msgstr ""
@@ -3607,7 +3665,7 @@ msgstr ""
 msgid "Title"
 msgstr ""
 
-#: src/Metademand.php:2309 ⁨standard input⁩:249
+#: src/Metademand.php:2310 ⁨standard input⁩:249
 msgid "Title color"
 msgstr ""
 
@@ -3676,6 +3734,10 @@ msgstr ""
 #: ⁨standard input⁩:94
 #, php-format
 msgid "Translations: %s"
+msgstr ""
+
+#: src/TaskTree.php:61
+msgid "Tree"
 msgstr ""
 
 #: src/Field.php:1359
@@ -3763,7 +3825,7 @@ msgstr "Update this line"
 msgid "Use a confirm popup check for empty values"
 msgstr ""
 
-#: src/Metademand.php:2343 ⁨standard input⁩:205
+#: src/Metademand.php:2344 ⁨standard input⁩:205
 msgid "Use as basket"
 msgstr "Use as basket"
 
@@ -3846,7 +3908,8 @@ msgstr ""
 msgid "Validated by %s on %s"
 msgstr ""
 
-#: src/FieldOption.php:796 src/FieldOption.php:1802
+#: tests/TaskTreeTest.php:271 src/FieldOption.php:773 src/FieldOption.php:1815
+#: src/TaskTree.php:309
 msgid "Validation of the child tickets by the user of a field"
 msgstr ""
 
@@ -3861,7 +3924,7 @@ msgid ""
 "Validation request deleted, the held child tickets will not be created: %s"
 msgstr ""
 
-#: src/FieldOption.php:1399 src/FieldOption.php:1411 ⁨standard input⁩:35
+#: src/FieldOption.php:1412 src/FieldOption.php:1424 ⁨standard input⁩:35
 #: ⁨standard input⁩:64 ⁨standard input⁩:49
 msgid "Value"
 msgstr ""
@@ -3883,7 +3946,7 @@ msgstr ""
 msgid "Value to check"
 msgstr "Value to check"
 
-#: src/Metademand.php:8694 ⁨standard input⁩:56
+#: src/Metademand.php:8695 ⁨standard input⁩:56
 msgctxt "button"
 msgid "Verify metademands global status"
 msgstr ""
@@ -3898,6 +3961,10 @@ msgstr ""
 
 #: ⁨standard input⁩:90
 msgid "Visible by all"
+msgstr ""
+
+#: ⁨standard input⁩:59 ⁨standard input⁩:93
+msgid "Waits for a validation"
 msgstr ""
 
 #: src/Fields/Information.php:126
@@ -3932,7 +3999,7 @@ msgstr ""
 msgid "With reference"
 msgstr ""
 
-#: src/FieldOption.php:1551
+#: src/FieldOption.php:1564
 msgid "With this option, some assignment rules will not be respected."
 msgstr ""
 
@@ -4120,6 +4187,14 @@ msgstr ""
 msgid "Your values, or urgency, impact, priority…"
 msgstr ""
 
+#: ⁨standard input⁩:66
+msgid "Zoom in"
+msgstr ""
+
+#: ⁨standard input⁩:70
+msgid "Zoom out"
+msgstr ""
+
 #: src/Servicecatalog.php:70
 msgid "advanced request"
 msgstr "advanced request"
@@ -4132,15 +4207,15 @@ msgstr ""
 msgid "button"
 msgstr ""
 
-#: src/Metademand.php:2650
+#: src/Metademand.php:2651
 msgid "field add on demand"
 msgstr "field add on demand"
 
-#: src/Metademand.php:2654
+#: src/Metademand.php:2655
 msgid "field delete on demand"
 msgstr "field delete on demand"
 
-#: src/Metademand.php:2652
+#: src/Metademand.php:2653
 msgid "field update on demand"
 msgstr "field update on demand"
 
@@ -4152,6 +4227,11 @@ msgstr[1] ""
 
 #: ⁨standard input⁩:157
 msgid "from"
+msgstr ""
+
+#: src/TaskTree.php:358
+#, php-format
+msgid "if %s"
 msgstr ""
 
 #: ⁨standard input⁩:130 ⁨standard input⁩:50
