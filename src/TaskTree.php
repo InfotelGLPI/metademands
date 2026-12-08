@@ -58,7 +58,7 @@ class TaskTree extends CommonGLPI
 
     public static function getTypeName($nb = 0)
     {
-        return __('Tree', 'metademands');
+        return __('Creation tree', 'metademands');
     }
 
     public static function getIcon()
