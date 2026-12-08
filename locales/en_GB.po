@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: GLPI - Metademands plugin 2.7.2\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 10:06+0000\n"
+"POT-Creation-Date: 2026-12-08 10:28+0000\n"
 "PO-Revision-Date: 2020-10-12 18:05+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -989,6 +989,10 @@ msgstr ""
 
 #: ⁨standard input⁩:47 ⁨standard input⁩:36 ⁨standard input⁩:48
 msgid "Creation date"
+msgstr ""
+
+#: src/TaskTree.php:61
+msgid "Creation tree"
 msgstr ""
 
 #: src/FieldCustomvalue.php:179
@@ -3734,10 +3738,6 @@ msgstr ""
 #: ⁨standard input⁩:94
 #, php-format
 msgid "Translations: %s"
-msgstr ""
-
-#: src/TaskTree.php:61
-msgid "Tree"
 msgstr ""
 
 #: src/Field.php:1359

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 10:06+0000\n"
+"POT-Creation-Date: 2026-12-08 10:28+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -988,6 +988,10 @@ msgstr ""
 
 #: ⁨standard input⁩:47 ⁨standard input⁩:36 ⁨standard input⁩:48
 msgid "Creation date"
+msgstr ""
+
+#: src/TaskTree.php:61
+msgid "Creation tree"
 msgstr ""
 
 #: src/FieldCustomvalue.php:179
@@ -3727,10 +3731,6 @@ msgstr ""
 #: ⁨standard input⁩:94
 #, php-format
 msgid "Translations: %s"
-msgstr ""
-
-#: src/TaskTree.php:61
-msgid "Tree"
 msgstr ""
 
 #: src/Field.php:1359

@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: GLPI - Metademands plugin\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 10:06+0000\n"
+"POT-Creation-Date: 2026-12-08 10:28+0000\n"
 "PO-Revision-Date: 2019-02-25 10:32+0000\n"
 "Last-Translator: Soporte Infraestructura Standby, 2023\n"
 "Language-Team: Spanish (Ecuador) (https://app.transifex.com/infotelGLPI/"
@@ -1019,6 +1019,10 @@ msgstr ""
 
 #: ⁨standard input⁩:47 ⁨standard input⁩:36 ⁨standard input⁩:48
 msgid "Creation date"
+msgstr ""
+
+#: src/TaskTree.php:61
+msgid "Creation tree"
 msgstr ""
 
 #: src/FieldCustomvalue.php:179
@@ -3808,10 +3812,6 @@ msgstr ""
 #: ⁨standard input⁩:94
 #, php-format
 msgid "Translations: %s"
-msgstr ""
-
-#: src/TaskTree.php:61
-msgid "Tree"
 msgstr ""
 
 #: src/Field.php:1359
