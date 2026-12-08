@@ -639,6 +639,7 @@ class Metademand extends CommonDBTM implements ServiceCatalogLeafInterface, Prov
         $this->addStandardTab(TicketField::class, $ong, $options);
         $this->addStandardTab(MetademandTranslation::class, $ong, $options);
         $this->addStandardTab(Task::class, $ong, $options);
+        $this->addStandardTab(TaskTree::class, $ong, $options);
         $this->addStandardTab(Group::class, $ong, $options);
         // The service catalog tab of the core, whose illustration can be removed
         $this->addStandardTab(ServiceCatalogConfig::class, $ong, $options);

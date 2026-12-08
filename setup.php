@@ -144,6 +144,8 @@ function plugin_init_metademands()
             $PLUGIN_HOOKS[Hooks::ADD_JAVASCRIPT_MODULE]['metademands'][] = "scripts/child_object_form.js";
             // Display order of the references, in the options of a basket field
             $PLUGIN_HOOKS[Hooks::ADD_JAVASCRIPT_MODULE]['metademands'][] = "scripts/basket_order.js";
+            // "Tree" tab of a metademand: the graph of what its ticket launches
+            $PLUGIN_HOOKS[Hooks::ADD_JAVASCRIPT_MODULE]['metademands'][] = "scripts/task_tree.js";
         }
 
         Plugin::registerClass(Metademand::class, ['addtabon' => 'Ticket']);

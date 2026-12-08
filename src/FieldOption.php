@@ -647,30 +647,7 @@ class FieldOption extends CommonDBChild
             $options = $self->find(['plugin_metademands_fields_id' => $item->getID()], ['check_value', 'id']);
 
             // The values of the field, as the options name them
-            $allowed_customvalues_types = FieldCustomvalue::$allowed_customvalues_types;
-            $allowed_customvalues_items = FieldCustomvalue::$allowed_customvalues_items;
-            if (isset($item->fields['type'])
-                && (in_array($item->fields['type'], $allowed_customvalues_types)
-                    || in_array($item->fields['item'], $allowed_customvalues_items))
-                && $item->fields['item'] != "urgency"
-                && $item->fields['item'] != "priority"
-                && $item->fields['item'] != "impact") {
-                $custom_values = (new FieldCustomvalue())->find(
-                    ["plugin_metademands_fields_id" => $item->getID()],
-                    "rank",
-                );
-            } else {
-                $metademand_params = new FieldParameter();
-                $metademand_params->getFromDBByCrit(
-                    ["plugin_metademands_fields_id" => $item->getID()],
-                );
-                $custom_values = $metademand_params->fields['custom'] ?? [];
-            }
-            $value_params = [
-                'item'          => $item->fields['item'],
-                'type'          => $item->fields['type'],
-                'custom_values' => $custom_values,
-            ];
+            $value_params = self::getValueToCheckParams($item);
             $block_titles = self::getBlockTitles((int) $item->fields['plugin_metademands_metademands_id']);
 
             $fields = new Field();
@@ -846,6 +823,7 @@ class FieldOption extends CommonDBChild
                     }
                 }
                 // In the order of the values of the field
+                $custom_values = $value_params['custom_values'];
                 $order = is_array($custom_values) ? array_map('strval', array_keys($custom_values)) : [];
                 if ($order !== []) {
                     uksort($missing_values, static fn($a, $b) => array_search((string) $a, $order, true) <=> array_search((string) $b, $order, true));
@@ -1318,6 +1296,41 @@ class FieldOption extends CommonDBChild
         }
 
         return $fields;
+    }
+
+    /**
+     * The field as getValueToCheck() reads it to name its values: its type, its object, and
+     * its custom values or the values of its parameters.
+     *
+     * @param Field $item
+     *
+     * @return array{item: mixed, type: mixed, custom_values: mixed}
+     */
+    public static function getValueToCheckParams(Field $item): array
+    {
+        if (isset($item->fields['type'])
+            && (in_array($item->fields['type'], FieldCustomvalue::$allowed_customvalues_types)
+                || in_array($item->fields['item'], FieldCustomvalue::$allowed_customvalues_items))
+            && $item->fields['item'] != "urgency"
+            && $item->fields['item'] != "priority"
+            && $item->fields['item'] != "impact") {
+            $custom_values = (new FieldCustomvalue())->find(
+                ["plugin_metademands_fields_id" => $item->getID()],
+                "rank",
+            );
+        } else {
+            $metademand_params = new FieldParameter();
+            $metademand_params->getFromDBByCrit(
+                ["plugin_metademands_fields_id" => $item->getID()],
+            );
+            $custom_values = $metademand_params->fields['custom'] ?? [];
+        }
+
+        return [
+            'item'          => $item->fields['item'],
+            'type'          => $item->fields['type'],
+            'custom_values' => $custom_values,
+        ];
     }
 
     /**

@@ -1,0 +1,117 @@
+{#
+ # -------------------------------------------------------------------------
+ # metademands plugin for GLPI
+ # Copyright (C) 2018-2026 by the metademands Development Team.
+ #
+ # https://github.com/InfotelGLPI/metademands
+ # -------------------------------------------------------------------------
+ #
+ # LICENSE
+ #
+ # This file is part of metademands.
+ #
+ # metademands is free software; you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation; either version 3 of the License, or
+ # (at your option) any later version.
+ #
+ # metademands is distributed in the hope that it will be useful,
+ # but WITHOUT ANY WARRANTY; without even the implied warranty of
+ # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ # GNU General Public License for more details.
+ #
+ # You should have received a copy of the GNU General Public License
+ # along with metademands. If not, see <http://www.gnu.org/licenses/>.
+ # --------------------------------------------------------------------------
+ #}
+
+{#-
+ # "Tree" tab of a metademand (TaskTree::showForMetademand()), read only: drawn by
+ # public/scripts/task_tree.js with Cytoscape.js, the library of the impact analysis of GLPI.
+ #
+ # Expected context:
+ #  - elements: what the graph draws, {nodes: [{id, kind, label, validation}],
+ #              edges: [{id, source, target, kind}]}
+ #  - nodes:    the nodes with their panel: id, kind, title, type_label, icon, url (form of
+ #              the child, empty when not editable), validation, details [{label, values}]
+ #}
+{% set kinds = {
+    'metademand': {'label': __('Metademand', 'metademands'), 'color': 'blue', 'icon': 'ti-forms'},
+    'child': {'label': __('Child metademand', 'metademands'), 'color': 'indigo', 'icon': 'ti-sitemap'},
+    'ticket': {'label': __('Ticket'), 'color': 'azure', 'icon': 'ti-ticket'},
+    'task': {'label': __('Task'), 'color': 'green', 'icon': 'ti-checkbox'},
+    'mail': {'label': __('Mail'), 'color': 'purple', 'icon': 'ti-mail'},
+    'loop': {'label': __('Loop', 'metademands'), 'color': 'secondary', 'icon': 'ti-refresh'},
+} %}
+{% set present = nodes|map(node => node.kind) %}
+{% set config = {
+    'library': js_path('lib/cytoscape.js'),
+    'elements': elements,
+    'colors': kinds|map(kind => kind.color),
+} %}
+
+<div class="md-task-tree" data-md-task-tree="{{ config|json_encode }}">
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+        <div class="d-flex flex-wrap align-items-center gap-2 small">
+            {% for key, kind in kinds|filter((kind, key) => key in present) %}
+                <span class="badge bg-{{ kind.color }}-lt"><i class="ti {{ kind.icon }} me-1"></i>{{ kind.label }}</span>
+            {% endfor %}
+            <span class="badge md-task-tree-validation-badge"><i class="ti ti-user-check me-1"></i>{{ __('Waits for a validation', 'metademands') }}</span>
+            <span class="text-secondary"><span class="md-task-tree-line"></span>{{ __('For any answer', 'metademands') }}</span>
+            <span class="text-secondary"><span class="md-task-tree-line md-task-tree-line-condition"></span>{{ __('For some answers', 'metademands') }}</span>
+            <span class="text-secondary"><span class="md-task-tree-line md-task-tree-line-after"></span>{{ __('Create after the task', 'metademands') }}</span>
+        </div>
+        <div class="btn-group ms-auto">
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-md-task-tree-zoom="in"
+                    title="{{ __('Zoom in', 'metademands') }}" aria-label="{{ __('Zoom in', 'metademands') }}">
+                <i class="ti ti-zoom-in"></i>
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-md-task-tree-zoom="out"
+                    title="{{ __('Zoom out', 'metademands') }}" aria-label="{{ __('Zoom out', 'metademands') }}">
+                <i class="ti ti-zoom-out"></i>
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-md-task-tree-zoom="fit"
+                    title="{{ __('Fit to the window', 'metademands') }}" aria-label="{{ __('Fit to the window', 'metademands') }}">
+                <i class="ti ti-arrows-maximize"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="alert alert-danger" data-md-task-tree-error hidden>{{ __('The tree could not be drawn. Reload the page and try again.', 'metademands') }}</div>
+
+    <div class="md-task-tree-body">
+        <div class="md-task-tree-canvas" data-md-task-tree-canvas></div>
+        <aside class="md-task-tree-panel card">
+            <div class="card-body text-secondary small" data-md-task-tree-empty>
+                <i class="ti ti-pointer me-1"></i>{{ __('Click a child to see its details.', 'metademands') }}
+            </div>
+            {% for node in nodes %}
+                <div class="card-body" data-md-task-tree-panel="{{ node.id }}" hidden>
+                    <div class="d-flex flex-wrap align-items-center gap-1 mb-2">
+                        <span class="badge bg-{{ kinds[node.kind].color }}-lt"><i class="ti {{ node.icon }} me-1"></i>{{ node.type_label }}</span>
+                        {% if node.validation %}
+                            <span class="badge md-task-tree-validation-badge"><i class="ti ti-user-check me-1"></i>{{ __('Waits for a validation', 'metademands') }}</span>
+                        {% endif %}
+                    </div>
+                    <h4 class="mb-3">
+                        {% if node.url is not empty %}
+                            <a href="{{ node.url }}">{{ node.title }}</a>
+                        {% else %}
+                            {{ node.title }}
+                        {% endif %}
+                    </h4>
+                    <dl class="mb-0">
+                        {% for detail in node.details %}
+                            <dt class="small text-secondary fw-normal">{{ detail.label }}</dt>
+                            <dd>
+                                {% for value in detail.values %}
+                                    <div>{{ value }}</div>
+                                {% endfor %}
+                            </dd>
+                        {% endfor %}
+                    </dl>
+                </div>
+            {% endfor %}
+        </aside>
+    </div>
+</div>
