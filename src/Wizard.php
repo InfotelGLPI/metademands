@@ -1358,6 +1358,34 @@ class Wizard extends CommonDBTM
                                 );
                             }
                         }
+                        // A field prefilled with one of the parent meta-demand: neither a value of
+                        // the URL nor one already in session (draft, previous step) wins over it
+                        foreach ($fields as $fid => $field) {
+                            if ((int) ($field['parent_fields_id'] ?? 0) <= 0
+                                || isset($parameters['defaultvalues'][$fid])
+                                || array_key_exists($fid, $_SESSION['plugin_metademands'][$metademands_id]['fields'] ?? [])) {
+                                continue;
+                            }
+                            $prefill = Field::getParentPrefillValue($field);
+                            if ($prefill === null) {
+                                continue;
+                            }
+                            $prefill['value'] = Metademand::filterOfferedValue(
+                                $field,
+                                $prefill['value'],
+                                [],
+                            );
+                            if ($prefill['value'] === null || $prefill['value'] === '' || $prefill['value'] === []) {
+                                continue;
+                            }
+                            $fields[$fid]['value'] = $prefill['value'];
+                            // The widgets read the session too
+                            $_SESSION['plugin_metademands'][$metademands_id]['fields'][$fid] = $prefill['value'];
+                            if (isset($prefill['value-2'])) {
+                                $fields[$fid]['value-2'] = $prefill['value-2'];
+                                $_SESSION['plugin_metademands'][$metademands_id]['fields'][$fid . '-2'] = $prefill['value-2'];
+                            }
+                        }
                         if ($block > 0) {
                             $fieldsbyblock = [];
                             foreach ($fields as $fid => $field) {

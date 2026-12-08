@@ -34,6 +34,7 @@
  #  - is_mandatory, hide_title, row_display, is_basket, icon: current values
  #  - ticket_fields, used_by_ticket: fields of the object to create, current one
  #  - plugin_fields, plugin_fields_value: fields of the "fields" plugin, current one
+ #  - parent_prefill_choices, parent_fields_id: fields of the parent meta-demands, current one
  #  - metademands_id: meta-demand of the field, posted with the "fields" plugin link
 -#}
 {% import 'components/form/fields_macros.html.twig' as fields %}
@@ -90,6 +91,12 @@
                         <input type="hidden" name="plugin_metademands_metademands_id" value="{{ metademands_id }}">
                     </div>
                 {% endif %}
+            </div>
+        {% endif %}
+        {% if parent_prefill_choices|length > 0 %}
+            <div class="row g-2 align-items-center mb-2">
+                <label class="col-sm-3 col-form-label">{{ __('Prefill with the field of the parent meta-demand', 'metademands') }}</label>
+                <div class="col-sm-9">{{ fields.dropdownArrayField('parent_fields_id', parent_fields_id, parent_prefill_choices, '', bare|merge({'display_emptychoice': true})) }}</div>
             </div>
         {% endif %}
     </div>

@@ -2986,6 +2986,7 @@ class Metademand extends CommonDBTM implements ServiceCatalogLeafInterface, Prov
                     if ($fieldparameter->getFromDBByCrit(['plugin_metademands_fields_id' => $field_data["id"]])) {
                         $fields_data[$id]['informations_to_display'] = $fieldparameter->fields['informations_to_display'];
                         $fields_data[$id]['show_location_card'] = (int) ($fieldparameter->fields['show_location_card'] ?? 0);
+                        $fields_data[$id]['parent_fields_id'] = (int) ($fieldparameter->fields['parent_fields_id'] ?? 0);
                         if ($fieldparameter->fields['link_to_user']) {
                             continue;
                         }
@@ -6903,6 +6904,8 @@ class Metademand extends CommonDBTM implements ServiceCatalogLeafInterface, Prov
                         $input['ldap_attribute'] = $oldParam['ldap_attribute'];
                         $input['ldap_filter'] = $oldParam['ldap_filter'];
                         $input['show_location_card'] = $oldParam['show_location_card'] ?? 0;
+                        // Points to a field of another meta-demand (the parent): kept as is
+                        $input['parent_fields_id'] = $oldParam['parent_fields_id'] ?? 0;
                         $input['plugin_metademands_fields_id'] = $newField['id'];
                         $fieldparameters->add($input);
                     }

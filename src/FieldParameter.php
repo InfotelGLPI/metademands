@@ -58,6 +58,15 @@ class FieldParameter extends CommonDBChild
     /** Field types that cannot be mandatory: nothing is typed into them */
     public const NOT_MANDATORY_TYPES = ['title', 'title-block', 'informations', 'forminformation', 'link'];
 
+    /** Types whose object (item) must be the same for a field to prefill another */
+    public const PREFILL_ITEM_TYPES = ['dropdown', 'dropdown_object', 'dropdown_multiple', 'dropdown_meta'];
+
+    /** Types whose value is not prefilled by a field of the parent meta-demand */
+    public const NOT_PREFILLABLE_TYPES = [
+        'parent_field', 'upload', 'title', 'title-block', 'informations', 'forminformation',
+        'link', 'basket', 'signature',
+    ];
+
     public static $allowed_parameters_types = [
         'title',
         'title-block',
@@ -184,6 +193,7 @@ class FieldParameter extends CommonDBChild
                         `root_items_id`                       int {$default_key_sign}         DEFAULT 0,
                         `location_depth`                      int                             DEFAULT 0,
                         `show_location_card`                  tinyint      NOT NULL           DEFAULT 0,
+                        `parent_fields_id`                    int {$default_key_sign}         DEFAULT 0,
                         PRIMARY KEY (`id`),
                         KEY `plugin_metademands_fields_id` (`plugin_metademands_fields_id`)
                ) ENGINE=InnoDB DEFAULT CHARSET={$default_charset} COLLATE={$default_collation} ROW_FORMAT=DYNAMIC;";
@@ -219,6 +229,10 @@ class FieldParameter extends CommonDBChild
         }
         if (!$DB->fieldExists($table, "show_location_card")) {
             $migration->addField($table, "show_location_card", "tinyint NOT NULL DEFAULT 0");
+            $migration->migrationOneTable($table);
+        }
+        if (!$DB->fieldExists($table, "parent_fields_id")) {
+            $migration->addField($table, "parent_fields_id", "int {$default_key_sign} DEFAULT 0");
             $migration->migrationOneTable($table);
         }
     }
@@ -599,6 +613,16 @@ class FieldParameter extends CommonDBChild
             }
         }
 
+        // Prefill by a field of the parent meta-demand: same type and same object only
+        $parent_prefill_choices = [];
+        if (!in_array($type, self::NOT_PREFILLABLE_TYPES, true)
+            && ($params['plugin_metademands_metademands_id'] ?? 0) > 0) {
+            $parent_prefill_choices = FieldOption::getParentFieldChoices(
+                (int) $params['plugin_metademands_metademands_id'],
+                $type,
+                (string) ($params['item'] ?? ''),
+            );
+        }
         return TemplateRenderer::getInstance()->render('@metademands/field_parameter_global.html.twig', [
             'show_mandatory'      => $show_mandatory,
             'is_mandatory'        => $params['is_mandatory'] ?? 0,
@@ -617,6 +641,8 @@ class FieldParameter extends CommonDBChild
             'plugin_fields'       => $plugin_fields,
             'plugin_fields_value' => $plugin_fields_value,
             'metademands_id'      => $params['plugin_metademands_metademands_id'] ?? 0,
+            'parent_prefill_choices' => $parent_prefill_choices,
+            'parent_fields_id'    => (int) ($params['parent_fields_id'] ?? 0),
         ]);
     }
 
@@ -714,6 +740,8 @@ class FieldParameter extends CommonDBChild
             $input['color'] = "#000000";
         }
 
+        $input = $this->checkParentFieldInput($input, (int) ($input['plugin_metademands_fields_id'] ?? 0));
+
         // An information takes the whole row with its title hidden, unless told otherwise (the
         // copies of a field, the duplication and the import give their own parameters)
         $field = new Field();
@@ -746,9 +774,51 @@ class FieldParameter extends CommonDBChild
             unset($input['color']);
         }
 
+        $input = $this->checkParentFieldInput(
+            $input,
+            (int) ($input['plugin_metademands_fields_id'] ?? $this->fields['plugin_metademands_fields_id'] ?? 0),
+        );
+
         // The parent runs checkAttachedItemChangesAllowed(): moving the row to another
         // parent requires CREATE on the new one and PURGE on the old one.
         return parent::prepareInputForUpdate($input);
+    }
+
+    /**
+     * The field of the parent meta-demand a field is prefilled with must belong to an ancestor of
+     * its meta-demand, with the same type and the same object: 0 otherwise.
+     *
+     * @param array<string, mixed> $input
+     * @param int                  $fields_id field the parameters belong to
+     *
+     * @return array<string, mixed>
+     */
+    private function checkParentFieldInput(array $input, int $fields_id): array
+    {
+        if (!isset($input['parent_fields_id'])) {
+            return $input;
+        }
+        $parent_id = (int) $input['parent_fields_id'];
+        $input['parent_fields_id'] = 0;
+        if ($parent_id <= 0) {
+            return $input;
+        }
+
+        $field = new Field();
+        if (!$field->getFromDB($fields_id)
+            || in_array($field->fields['type'], self::NOT_PREFILLABLE_TYPES, true)) {
+            return $input;
+        }
+        $choices = FieldOption::getParentFieldChoices(
+            (int) $field->fields['plugin_metademands_metademands_id'],
+            $field->fields['type'],
+            (string) $field->fields['item'],
+        );
+        if (isset($choices[$parent_id])) {
+            $input['parent_fields_id'] = $parent_id;
+        }
+
+        return $input;
     }
 
     /**

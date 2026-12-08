@@ -1048,6 +1048,19 @@ class Field extends CommonDBChild implements ProvideTranslationsInterface
                         $object_field_label = $searchOption[$fp_cur['used_by_ticket']]['name'];
                     }
 
+                    // Field of the parent meta-demand the field is prefilled with
+                    $prefill_label = '';
+                    if ((int) ($fp_cur['parent_fields_id'] ?? 0) > 0) {
+                        $prefill_field = new self();
+                        if ($prefill_field->getFromDB((int) $fp_cur['parent_fields_id'])) {
+                            $prefill_label = \Dropdown::getDropdownName(
+                                'glpi_plugin_metademands_metademands',
+                                $prefill_field->fields['plugin_metademands_metademands_id'],
+                            ) . ' - ' . (empty(trim($prefill_field->fields['name']))
+                                ? __('ID') . ' ' . $prefill_field->getID()
+                                : $prefill_field->fields['name']);
+                        }
+                    }
                     // Tasks launched by the field
                     $task_names = [];
                     foreach ($fo_cur as $opt) {
@@ -1125,6 +1138,7 @@ class Field extends CommonDBChild implements ProvideTranslationsInterface
                         'value_to_check_label' => $value_to_check_label === \Dropdown::EMPTY_VALUE ? '' : $value_to_check_label,
                         'shown_blocks' => $shown_blocks,
                         'object_field_label' => $object_field_label === \Dropdown::EMPTY_VALUE ? '' : $object_field_label,
+                        'parent_prefill_label' => $prefill_label,
                         'task_names' => $task_names,
                         'debug_order' => $debug ? $value['order'] : null,
                     ];
@@ -2153,6 +2167,85 @@ class Field extends CommonDBChild implements ProvideTranslationsInterface
         return $cache[$id];
     }
 
+    /**
+     * Initial value of a field of a child meta-demand: the one of the field of the parent
+     * meta-demand it is prefilled with (parameter "parent_fields_id"), read in session only.
+     *
+     * @param array<string, mixed> $data definition of the child field, with its parameters
+     *
+     * @return array<string, mixed>|null ['value' => ..., 'value-2' => ...] or null (nothing to prefill)
+     */
+    public static function getParentPrefillValue(array $data): ?array
+    {
+        $parent_id = (int) ($data['parent_fields_id'] ?? 0);
+        if ($parent_id <= 0 || in_array($data['type'] ?? '', FieldParameter::NOT_PREFILLABLE_TYPES, true)) {
+            return null;
+        }
+
+        $parent = new self();
+        if (!$parent->getFromDB($parent_id)
+            || $parent->fields['type'] !== $data['type']
+            || (in_array($data['type'], FieldParameter::PREFILL_ITEM_TYPES, true)
+                && (string) $parent->fields['item'] !== (string) ($data['item'] ?? ''))) {
+            return null;
+        }
+
+        $meta_parent_id = (int) $parent->fields['plugin_metademands_metademands_id'];
+        $session_values = $_SESSION['plugin_metademands'][$meta_parent_id]['fields'] ?? null;
+        if (!is_array($session_values) || !array_key_exists($parent_id, $session_values)) {
+            return null;
+        }
+
+        // What the parent form offered, as parent_field does
+        $value = Metademand::filterOfferedValue(
+            self::getAllParamsFromField($parent),
+            $session_values[$parent_id],
+            $session_values,
+        );
+        if ($value === null || $value === '' || $value === []) {
+            return null;
+        }
+
+        // Custom values: ids of the parent field to ids of the child field, by label
+        if (in_array($data['type'], ['radio', 'checkbox'], true) || ($data['item'] ?? '') === 'other') {
+            $customvalue = new FieldCustomvalue();
+            $names = [];
+            foreach ($customvalue->find(['plugin_metademands_fields_id' => $parent_id]) as $row) {
+                $names[(int) $row['id']] = (string) $row['name'];
+            }
+            $child_ids = [];
+            foreach ($customvalue->find(['plugin_metademands_fields_id' => (int) $data['id']]) as $row) {
+                $child_ids[(string) $row['name']] ??= (int) $row['id'];
+            }
+            $map = static function ($id) use ($names, $child_ids) {
+                $name = $names[(int) $id] ?? null;
+
+                return $name !== null ? ($child_ids[$name] ?? null) : null;
+            };
+            if (is_array($value)) {
+                $mapped = [];
+                foreach ($value as $key => $id) {
+                    $new_id = $map($id);
+                    if ($new_id !== null) {
+                        $mapped[$key] = $new_id;
+                    }
+                }
+                $value = array_values($mapped);
+            } else {
+                $value = $map($value);
+            }
+            if ($value === null || $value === []) {
+                return null;
+            }
+        }
+
+        $result = ['value' => $value];
+        if (isset($session_values[$parent_id . '-2'])) {
+            $result['value-2'] = $session_values[$parent_id . '-2'];
+        }
+
+        return $result;
+    }
     public static function getAllParamsFromField($field)
     {
         static $metademand_cache = [];
@@ -2271,6 +2364,7 @@ class Field extends CommonDBChild implements ProvideTranslationsInterface
                 'root_items_id' => (int) ($metademand_params->fields["root_items_id"] ?? 0),
                 'location_depth' => (int) ($metademand_params->fields["location_depth"] ?? 0),
                 'show_location_card' => (int) ($metademand_params->fields["show_location_card"] ?? 0),
+                'parent_fields_id' => (int) ($metademand_params->fields["parent_fields_id"] ?? 0),
                 'custom_values' => $custom_values,
                 'default_values' => $default_values,
             ];
