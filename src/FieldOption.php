@@ -1271,7 +1271,7 @@ class FieldOption extends CommonDBChild
      *
      * @return array<int, string> field id => label
      */
-    public static function getParentFieldChoices($metademands_id): array
+    public static function getParentFieldChoices($metademands_id, ?string $type = null, ?string $item = null): array
     {
         $fields = [];
         $metademand_parent = new Metademand();
@@ -1286,6 +1286,16 @@ class FieldOption extends CommonDBChild
                     'plugin_metademands_metademands_id' => $parent_id,
                     ['NOT' => ['type' => ['parent_field', 'upload']]],
                 ];
+                // Same type and same object only (prefill of a field by one of the parent)
+                if ($type !== null) {
+                    $condition['type'] = $type;
+                }
+                // The object only means something for the lists; NULL and '' are the same "none"
+                if ($item !== null && $type !== null && in_array($type, FieldParameter::PREFILL_ITEM_TYPES, true)) {
+                    $condition[] = $item === ''
+                        ? ['OR' => [['item' => ''], ['item' => null]]]
+                        : ['item' => $item];
+                }
                 $datas_fields = $fieldclass->find($condition, ['rank', 'order']);
                 foreach ($datas_fields as $data_field) {
                     $fields[$data_field['id']] = $name_metademand . " - " . $data_field['name'] . " - " . Field::getFieldTypesName(

@@ -369,6 +369,11 @@
                                                     <i class="ti ti-ticket me-1"></i>{{ row.object_field_label }}
                                                 </span>
                                             {% endif %}
+                                            {% if row.parent_prefill_label is not empty %}
+                                                <span class="badge bg-teal-lt" title="{{ __('Prefilled with the field of the parent meta-demand', 'metademands') }} : {{ row.parent_prefill_label }}">
+                                                    <i class="ti ti-arrow-back-up me-1"></i>{{ row.parent_prefill_label|length > 40 ? row.parent_prefill_label|slice(0, 40) ~ '…' : row.parent_prefill_label }}
+                                                </span>
+                                            {% endif %}
                                             {% if row.value_to_check_label is not empty %}
                                                 <span class="badge bg-purple-lt" title="{{ __('Value to check', 'metademands') }} : {{ row.value_to_check_label }}">
                                                     <i class="ti ti-arrow-fork me-1"></i>{{ row.value_to_check_label|length > 40 ? row.value_to_check_label|slice(0, 40) ~ '…' : row.value_to_check_label }}
