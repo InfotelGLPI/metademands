@@ -2657,3 +2657,54 @@ details.md-child-section:not([open]) > summary {
     align-items: flex-start;
     gap: .5rem;
 }
+
+/* "Tree" tab of a metademand (templates/task_tree.html.twig, public/scripts/task_tree.js): the
+   graph, its legend and the panel of the child clicked */
+.md-task-tree-body {
+    display: flex;
+    gap: 1rem;
+    align-items: stretch;
+}
+.md-task-tree-canvas {
+    flex: 1 1 auto;
+    min-width: 0;
+    /* The height of the tree is given by the script once laid out */
+    height: 360px;
+    border: 1px solid var(--tblr-border-color);
+    border-radius: var(--tblr-border-radius);
+    background-color: var(--tblr-bg-surface);
+}
+.md-task-tree-panel {
+    flex: 0 0 320px;
+    align-self: flex-start;
+    /* As high as the graph at most, given by the script */
+    max-height: 360px;
+    overflow-y: auto;
+}
+@media (max-width: 992px) {
+    .md-task-tree-body {
+        flex-direction: column;
+    }
+    .md-task-tree-panel {
+        flex-basis: auto;
+        max-height: none;
+    }
+}
+.md-task-tree-validation-badge {
+    background: transparent;
+    color: var(--tblr-orange);
+    border: 3px double var(--tblr-orange);
+}
+.md-task-tree-line {
+    display: inline-block;
+    width: 24px;
+    margin-right: .35rem;
+    vertical-align: middle;
+    border-top: 2px solid rgba(var(--tblr-secondary-rgb), .7);
+}
+.md-task-tree-line-condition {
+    border-top-color: var(--tblr-purple);
+}
+.md-task-tree-line-after {
+    border-top-style: dashed;
+}
