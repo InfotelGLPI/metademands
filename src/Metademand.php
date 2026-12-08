@@ -3038,6 +3038,15 @@ class Metademand extends CommonDBTM implements ServiceCatalogLeafInterface, Prov
                                 $fields_data[$id]["options"][$check_value]['checkbox_value'] = isset($opt['checkbox_value']) && $opt['checkbox_value'] > 0 ? $opt['checkbox_value'] : ($fields_data[$id]["options"][$check_value]['checkbox_value'] ?? 0);
                                 $fields_data[$id]["options"][$check_value]['checkbox_id'] = isset($opt['checkbox_id']) && $opt['checkbox_id'] > 0 ? $opt['checkbox_id'] : ($fields_data[$id]["options"][$check_value]['checkbox_id'] ?? 0);
                                 $fields_data[$id]["options"][$check_value]['parent_field_id'] = isset($opt['parent_field_id']) && $opt['parent_field_id'] > 0 ? $opt['parent_field_id'] : ($fields_data[$id]["options"][$check_value]['parent_field_id'] ?? 0);
+                                // Values given by default to other fields (FieldOption::displayDefaultValueTrigger()),
+                                // not to an inactive one
+                                $fields_data[$id]["options"][$check_value]['default_values'] ??= [];
+                                if (($opt['default_field_id'] ?? 0) > 0 && isset($listed_ids[$opt['default_field_id']])) {
+                                    $fields_data[$id]["options"][$check_value]['default_values'][] = [
+                                        'fields_id' => (int) $opt['default_field_id'],
+                                        'value'     => (string) ($opt['default_value'] ?? ''),
+                                    ];
+                                }
                             }
                             //                            $fields_data[$id]["options"][$opt["check_value"]][] = $opt;
                         }
@@ -6830,6 +6839,9 @@ class Metademand extends CommonDBTM implements ServiceCatalogLeafInterface, Prov
                 // New option id => old custom value its checkbox field checks, mapped once the
                 // custom values of every field are copied
                 $checkbox_options = [];
+                // New option id => field given a value by default (old and new id) and the old
+                // value, a custom value of that field mapped as above
+                $default_options = [];
                 // duplicate metademand task
                 $tasks_data = $tasks->find([
                     'plugin_metademands_metademands_id' => $metademands_id,
@@ -6947,6 +6959,10 @@ class Metademand extends CommonDBTM implements ServiceCatalogLeafInterface, Prov
                         // The checkbox field of the copy; its custom value is mapped below
                         $inputo['checkbox_value'] = $oldOption['checkbox_value'];
                         $inputo['checkbox_id'] = $associated_oldfields[$oldOption['checkbox_id']] ?? 0;
+                        // The field of the copy given a value by default; a custom value of
+                        // its own is mapped below, once every field has its custom values
+                        $inputo['default_field_id'] = $associated_oldfields[$oldOption['default_field_id'] ?? 0] ?? 0;
+                        $inputo['default_value'] = $oldOption['default_value'] ?? null;
                         $inputo['plugin_metademands_fields_id'] = $newField['id'];
 
                         $check_value = $oldOption["check_value"] ?? 0;
@@ -6961,6 +6977,13 @@ class Metademand extends CommonDBTM implements ServiceCatalogLeafInterface, Prov
                             $checkbox_options[$new_options_id] = [
                                 'fields_id'   => (int) $oldOption['checkbox_id'],
                                 'check_value' => (int) $oldOption['checkbox_value'],
+                            ];
+                        }
+                        if ($new_options_id && $inputo['default_field_id'] > 0) {
+                            $default_options[$new_options_id] = [
+                                'fields_id'        => (int) $oldOption['default_field_id'],
+                                'default_field_id' => (int) $inputo['default_field_id'],
+                                'value'            => (string) ($oldOption['default_value'] ?? ''),
                             ];
                         }
                     }
@@ -7004,6 +7027,17 @@ class Metademand extends CommonDBTM implements ServiceCatalogLeafInterface, Prov
                         $fieldoptions->update([
                             'id'             => $new_options_id,
                             'checkbox_value' => $mapTableCheckValue[$check_value],
+                        ]);
+                    }
+                }
+                foreach ($default_options as $new_options_id => $default_option) {
+                    $value = (int) $default_option['value'];
+                    if (isset($mapTableCheckValue[$value])
+                        && ($customvalue_fields[$value] ?? null) === $default_option['fields_id']) {
+                        $fieldoptions->update([
+                            'id'               => $new_options_id,
+                            'default_field_id' => $default_option['default_field_id'],
+                            'default_value'    => $mapTableCheckValue[$value],
                         ]);
                     }
                 }

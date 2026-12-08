@@ -245,6 +245,9 @@ function reload(widget, value) {
         users_id_validate: enabledValue(form, 'select[name="users_id_validate"]'),
         itilvalidationtemplates_id: enabledValue(form, 'select[name="itilvalidationtemplates_id"]'),
         checkbox_id: enabledValue(form, 'select[name="checkbox_id"]'),
+        // Field given a value by default, and its value: a select or a text
+        default_field_id: enabledValue(form, 'select[name="default_field_id"]'),
+        default_value: enabledValue(form, '[name="default_value"]'),
         check_type_value: with_check_type
             ? form.querySelector('select[name="check_type_value"]')?.value ?? 0
             : 0,

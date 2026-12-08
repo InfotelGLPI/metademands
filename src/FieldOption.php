@@ -264,6 +264,22 @@ class FieldOption extends CommonDBChild
             );
             $migration->addKey($table, "itilvalidationtemplates_id");
         }
+        // The value an option gives by default to another field of the form
+        // (displayDefaultValueTrigger())
+        if (!$DB->fieldExists($table, "default_field_id")) {
+            $migration->addField(
+                $table,
+                "default_field_id",
+                sprintf("int %s NOT NULL DEFAULT '0'", $default_key_sign),
+                ['after' => 'assign_tech_group'],
+            );
+            $migration->addField(
+                $table,
+                "default_value",
+                "TEXT COLLATE utf8mb4_unicode_ci DEFAULT NULL",
+                ['after' => 'default_field_id'],
+            );
+        }
         $migration->migrationOneTable($table);
     }
 
@@ -792,6 +808,17 @@ class FieldOption extends CommonDBChild
                     $actions[] = $action('ti-checkbox', 'teal', __('Bind to the value of this checkbox', 'metademands'), $checkbox_text);
                 }
 
+                $default_field = new Field();
+                if (($data['default_field_id'] ?? 0) > 0 && $default_field->getFromDB((int) $data['default_field_id'])) {
+                    $actions[] = $action(
+                        'ti-forms',
+                        'cyan',
+                        __('Set a default value', 'metademands'),
+                        $field_name($default_field->getID()) . ' : '
+                            . self::getDefaultValueLabel($default_field->fields, (string) ($data['default_value'] ?? '')),
+                    );
+                }
+
                 $entries[] = [
                     'id'             => $data['id'],
                     'is_regex'       => $data['check_type_value'] == 2,
@@ -925,6 +952,8 @@ class FieldOption extends CommonDBChild
             'checkbox_value' => $this->fields['checkbox_value'] ?? 0,
             'check_type_value' => $this->fields['check_type_value'] ?? 0,
             'check_value_regex' => $this->fields['check_value_regex'] ?? '',
+            'default_field_id' => (int) ($this->fields['default_field_id'] ?? 0),
+            'default_value' => (string) ($this->fields['default_value'] ?? ''),
         ];
 
 
@@ -1014,6 +1043,12 @@ class FieldOption extends CommonDBChild
                 if (isset($_POST['assign_tech_group']) && empty($params['assign_tech_group'])) {
                     $assign_tech_group = json_decode($_POST['assign_tech_group'], true);
                     $params['assign_tech_group'] = is_array($assign_tech_group) ? $assign_tech_group : [];
+                }
+                if (isset($_POST['default_field_id']) && empty($params['default_field_id'])) {
+                    $params['default_field_id'] = (int) $_POST['default_field_id'];
+                    $params['default_value']    = is_scalar($_POST['default_value'] ?? null)
+                        ? (string) $_POST['default_value']
+                        : '';
                 }
             }
             if ($params['check_type_value'] == 2) {
@@ -1860,6 +1895,43 @@ class FieldOption extends CommonDBChild
                         'color'  => 'teal',
                         'active' => self::isActionActive($params, 'checkbox', !empty($params['checkbox_id'])),
                         'resets' => ['checkbox_id' => 0, 'checkbox_value' => 0],
+                    ],
+                );
+            }
+
+            // A value given by default to another field of the form, compared as the blocks
+            // shown (displayDefaultValueTrigger()); the value widget follows the field chosen
+            if (in_array($params['type'], self::BLOCK_TRIGGER_TYPES, true)) {
+                $default_rand = mt_rand();
+                $blocks[] = self::getLinkBlock(
+                    __('Set a default value', 'metademands'),
+                    __('If the value selected equals the value to check, the field takes this value by default', 'metademands'),
+                    [
+                        self::linkWidget('Dropdown::showFromArray', [
+                            'default_field_id',
+                            self::getDefaultValueTargets((int) $metademands_id, (int) $field_id),
+                            ['value' => $params['default_field_id'] ?? 0, 'rand' => $default_rand],
+                        ], __('Field')),
+                        self::linkWidget('Ajax::updateItemOnSelectEvent', [
+                            'dropdown_default_field_id' . $default_rand,
+                            'md_default_value' . $default_rand,
+                            $CFG_GLPI['root_doc'] . PLUGIN_METADEMANDS_WEBDIR . '/ajax/defaultvalue.php',
+                            ['default_field_id' => '__VALUE__'],
+                        ]),
+                    ],
+                    [
+                        'widget_span' => [
+                            'id'     => 'md_default_value' . $default_rand,
+                            'widget' => self::linkWidget([self::class, 'showDefaultValueWidget'], [
+                                (int) ($params['default_field_id'] ?? 0),
+                                (string) ($params['default_value'] ?? ''),
+                            ]),
+                        ],
+                        'key'    => 'default',
+                        'icon'   => 'ti-forms',
+                        'color'  => 'cyan',
+                        'active' => self::isActionActive($params, 'default', !empty($params['default_field_id'])),
+                        'resets' => ['default_field_id' => 0, 'default_value' => ''],
                     ],
                 );
             }
@@ -3213,6 +3285,233 @@ class FieldOption extends CommonDBChild
         }
     }
 
+    /**
+     * How the wizard sets the value an option gives by default to a field (default_field_id):
+     *
+     * - item:   an object of a GLPI dropdown, by id;
+     * - custom: a custom value of a list or of radio buttons, by id;
+     * - text:   a plain text input.
+     *
+     * Null for the other fields: several values, dates, numbers, rich texts, uploads, the
+     * category, the lists of other objects...
+     *
+     * @param array<string, mixed> $field row of the field
+     *
+     * @return 'item'|'custom'|'text'|null
+     */
+    public static function getDefaultValueKind(array $field): ?string
+    {
+        $item = (string) ($field['item'] ?? '');
+
+        switch ((string) ($field['type'] ?? '')) {
+            case 'dropdown':
+            case 'dropdown_object':
+                return $item !== '' && is_a($item, CommonDBTM::class, true) ? 'item' : null;
+            case 'dropdown_meta':
+                return $item === 'other' ? 'custom' : null;
+            case 'radio':
+                return 'custom';
+            case 'text':
+            case 'tel':
+            case 'email':
+            case 'url':
+                return 'text';
+            case 'textarea':
+                // A rich text is an editor, not an input the wizard sets
+                $parameters = (new FieldParameter())->find(['plugin_metademands_fields_id' => (int) ($field['id'] ?? 0)], [], 1);
+                $parameter  = reset($parameters);
+                return $parameter !== false && (int) $parameter['use_richtext'] === 0 ? 'text' : null;
+        }
+
+        return null;
+    }
+
+    /**
+     * Fields an option of a field may give a value by default: the other active fields of its
+     * metademand whose value the wizard sets (getDefaultValueKind()).
+     *
+     * @param int $metademands_id
+     * @param int $fields_id      field of the option
+     *
+     * @return array<int, string> field id => "block - name", the empty choice first
+     */
+    public static function getDefaultValueTargets(int $metademands_id, int $fields_id): array
+    {
+        $choices = [0 => Dropdown::EMPTY_VALUE];
+        foreach ((new Field())->find([
+            'plugin_metademands_metademands_id' => $metademands_id,
+            'is_active'                         => 1,
+            'NOT'                               => ['id' => $fields_id],
+        ], ['rank', 'order']) as $id => $field) {
+            if (self::getDefaultValueKind($field) !== null) {
+                $name         = trim((string) $field['name']);
+                $choices[$id] = $field['rank'] . ' - ' . ($name !== '' ? $name : $id);
+            }
+        }
+
+        return $choices;
+    }
+
+    /**
+     * Custom values of a field, in their order.
+     *
+     * @param array<string, mixed> $field row of the field
+     *
+     * @return array<int, string> custom value id => name
+     */
+    public static function getDefaultValueChoices(array $field): array
+    {
+        $choices = [];
+        foreach ((new FieldCustomvalue())->find(['plugin_metademands_fields_id' => (int) ($field['id'] ?? 0)], 'rank') as $id => $custom) {
+            $choices[(int) $id] = (string) $custom['name'];
+        }
+
+        return $choices;
+    }
+
+    /**
+     * Print the widget of the value an option gives by default to a field: the dropdown of its
+     * objects or of its custom values, or a text input. Nothing for another field.
+     * Reloaded by ajax/defaultvalue.php when the field changes.
+     *
+     * @param int         $fields_id the field given the value
+     * @param string|null $value     the value saved
+     *
+     * @return void
+     */
+    public static function showDefaultValueWidget(int $fields_id, ?string $value): void
+    {
+        $field = new Field();
+        if ($fields_id <= 0 || !$field->getFromDB($fields_id)) {
+            return;
+        }
+
+        $value = (string) $value;
+        switch (self::getDefaultValueKind($field->fields)) {
+            case 'item':
+                $itemtype = $field->fields['item'];
+                $options  = [
+                    'name'   => 'default_value',
+                    'value'  => (int) $value,
+                    'entity' => $_SESSION['glpiactiveentities'] ?? [],
+                    'width'  => '100%',
+                ];
+                // Any user, as the value to check of a user field
+                if ($itemtype === User::class) {
+                    $options['right'] = 'all';
+                }
+                $itemtype::dropdown($options);
+                break;
+            case 'custom':
+                Dropdown::showFromArray('default_value', self::getDefaultValueChoices($field->fields), [
+                    'value'               => $value,
+                    'display_emptychoice' => true,
+                    'width'               => '100%',
+                ]);
+                break;
+            case 'text':
+                TemplateRenderer::getInstance()->display('@metademands/fields/field_option_default_value.html.twig', [
+                    'value' => $value,
+                ]);
+                break;
+        }
+    }
+
+    /**
+     * Text of the value an option gives by default to a field: name of the object, custom
+     * value or the text itself.
+     *
+     * @param array<string, mixed> $field row of the field given the value
+     * @param string               $value
+     *
+     * @return string
+     */
+    public static function getDefaultValueLabel(array $field, string $value): string
+    {
+        switch (self::getDefaultValueKind($field)) {
+            case 'item':
+                if ((int) $value <= 0) {
+                    return '';
+                }
+                // A user by his name and first name, as his dropdown shows him, not his login
+                return $field['item'] === User::class
+                    ? getUserName((int) $value)
+                    : Dropdown::getDropdownName($field['item']::getTable(), (int) $value);
+            case 'custom':
+                return self::getDefaultValueChoices($field)[(int) $value] ?? '';
+            case 'text':
+                return $value;
+        }
+
+        return '';
+    }
+
+    /**
+     * Give their value by default to the fields the options of a field target (default_values of
+     * each value, see Metademand::constructMetademands()) when its value matches: a marker read by
+     * public/scripts/wizard_form.js (initDefaultValueTrigger), which compares the value as the
+     * blocks shown do (getBlockTriggerConfig()). Nothing for the types showing no block.
+     *
+     * @param array<string, mixed> $data the field, with its options
+     *
+     * @return void
+     */
+    public static function displayDefaultValueTrigger(array $data): void
+    {
+        $check_values = $data['options'] ?? [];
+        if (!is_array($check_values) || $check_values === []) {
+            return;
+        }
+        $config = self::getBlockTriggerConfig($data);
+        if ($config === null) {
+            return;
+        }
+
+        $any    = $config['options']['any'] ?? [];
+        $negate = $config['options']['negate'] ?? [];
+        $rules  = [];
+        $target = new Field();
+        foreach ($check_values as $idc => $check_value) {
+            $targets = [];
+            foreach ($check_value['default_values'] ?? [] as $default) {
+                $value = (string) ($default['value'] ?? '');
+                if ($value === ''
+                    || !$target->getFromDB((int) ($default['fields_id'] ?? 0))
+                    || self::getDefaultValueKind($target->fields) === null) {
+                    continue;
+                }
+                $targets[] = [
+                    'id'    => $target->getID(),
+                    'value' => $value,
+                    // The option a list loaded on demand (users...) does not hold yet
+                    'label' => self::getDefaultValueLabel($target->fields, $value),
+                ];
+            }
+            if ($targets === []) {
+                continue;
+            }
+            $rules[] = [
+                'value'   => (string) $idc,
+                'any'     => in_array($idc, $any),
+                'negate'  => in_array($idc, $negate),
+                'regex'   => ($check_value['check_type_value'] ?? 0) == 2,
+                'literal' => !empty($config['options']['regex_literal']),
+                'targets' => $targets,
+            ];
+        }
+        if ($rules === []) {
+            return;
+        }
+
+        TemplateRenderer::getInstance()->display('@metademands/wizard/default_value_trigger.html.twig', [
+            'config' => [
+                'source' => $config['source'],
+                'mode'   => $config['mode'],
+                'rules'  => $rules,
+            ],
+        ]);
+    }
+
     public static function checkConditions($data)
     {
         $metaid = $data['plugin_metademands_metademands_id'];
@@ -3355,6 +3654,7 @@ class FieldOption extends CommonDBChild
         }
         $input = $this->filterValidationField($input);
         $input = $this->filterNegation($input);
+        $input = $this->filterDefaultValue($input);
 
         // CommonDBChild resolves the parent and the entity here, and may refuse the input.
         return parent::prepareInputForAdd($input);
@@ -3367,6 +3667,7 @@ class FieldOption extends CommonDBChild
         }
         $input = $this->filterValidationField($input);
         $input = $this->filterNegation($input);
+        $input = $this->filterDefaultValue($input);
 
         return parent::prepareInputForUpdate($input);
     }
@@ -3420,6 +3721,49 @@ class FieldOption extends CommonDBChild
             }
         }
         $input['validation_fields_ids'] = json_encode(array_values(array_unique($kept)));
+
+        return $input;
+    }
+
+    /**
+     * The field given a value by default must be another field of the same metademand, of a type
+     * whose value the wizard sets (getDefaultValueKind()); its value an object or a custom value
+     * of that field, or a text. Anything else is dropped.
+     */
+    private function filterDefaultValue(array $input): array
+    {
+        if (!array_key_exists('default_field_id', $input)) {
+            return $input;
+        }
+
+        $fields_id        = (int) ($input['plugin_metademands_fields_id'] ?? $this->fields['plugin_metademands_fields_id'] ?? 0);
+        $default_field_id = (int) $input['default_field_id'];
+        $source           = new Field();
+        $target           = new Field();
+        $kind             = null;
+        if ($default_field_id > 0
+            && $default_field_id !== $fields_id
+            && $source->getFromDB($fields_id)
+            && $target->getFromDB($default_field_id)
+            && (int) $target->fields['plugin_metademands_metademands_id'] === (int) $source->fields['plugin_metademands_metademands_id']) {
+            $kind = self::getDefaultValueKind($target->fields);
+        }
+        if ($kind === null) {
+            $input['default_field_id'] = 0;
+            $input['default_value']    = null;
+
+            return $input;
+        }
+
+        $value = $input['default_value'] ?? $this->fields['default_value'] ?? '';
+        $value = is_scalar($value) ? trim((string) $value) : '';
+        if ($kind === 'custom') {
+            $value = isset(self::getDefaultValueChoices($target->fields)[(int) $value]) ? (string) (int) $value : '';
+        } elseif ($kind === 'item') {
+            $value = (int) $value > 0 ? (string) (int) $value : '';
+        }
+        $input['default_field_id'] = $default_field_id;
+        $input['default_value']    = $value;
 
         return $input;
     }

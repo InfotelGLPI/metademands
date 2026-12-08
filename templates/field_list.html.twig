@@ -33,6 +33,7 @@
  #
  # panels      - blocks: id, name, rows, fix_orders, warning_count, is_conditional,
  #               condition_sources (id, label of the fields that show the block),
+ #               rows[].shown_by (id, label of the active fields that show the field),
  #               is_form_information (the block of the form information, fixed)
  # max_block   - highest block number (Field::MAX_FIELDS), for "Change the block number"
  # to_complete - fields with a warning: id, label, warnings
@@ -311,6 +312,19 @@
                                                 #{{ row.id }} · {{ row.type_label }}
                                                 {%- if row.debug_order is not null %} · {{ __('Order', 'metademands') }} {{ row.debug_order }}{% endif %}
                                             </div>
+                                            {% if row.shown_by is not empty %}
+                                                <div class="md-meta" data-md-field-shown-by="{{ row.id }}">
+                                                    <span class="badge bg-purple-lt" title="{{ __('Hidden until a field shows it', 'metademands') }}">
+                                                        <i class="ti ti-eye-off me-1"></i>{{ __('Hidden field', 'metademands') }}
+                                                    </span>
+                                                    {{ __('shown by', 'metademands') }}
+                                                    {% for source in row.shown_by %}
+                                                        <a href="#md-field-{{ source.id }}" data-md-field-goto="{{ source.id }}"
+                                                           title="{{ __('Go to the field', 'metademands') }}">{{ source.label }}</a>
+                                                        <span class="text-muted">#{{ source.id }}</span>{{ not loop.last ? ',' }}
+                                                    {% endfor %}
+                                                </div>
+                                            {% endif %}
                                         </div>
                                         <div class="md-badges d-flex flex-wrap justify-content-end gap-1">
                                             {% for warning in row.warnings %}

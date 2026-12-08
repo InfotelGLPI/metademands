@@ -2146,7 +2146,7 @@ class Export extends CommonDBTM
                 $detached[$label] = ($detached[$label] ?? 0) + 1;
                 continue;
             }
-            foreach (['fields_link', 'hidden_link', 'checkbox_id'] as $key) {
+            foreach (['fields_link', 'hidden_link', 'checkbox_id', 'default_field_id'] as $key) {
                 if (!self::isKeptReference($option[$key] ?? 0, $fields_ids)) {
                     $lost_field_links++;
                 }
@@ -3456,6 +3456,22 @@ class Export extends CommonDBTM
                         $toUpdate["checkbox_value"] = $mapTableCheckValue[$checkbox_id][$checkbox_value];
                     }
                 }
+            }
+            // The field given a value by default, and its value: a custom value of that field
+            // mapped as the value to check, an object or a text as is
+            $default_field_id = (int) ($old["default_field_id"] ?? 0);
+            if ($default_field_id > 0 && isset($mapTableField[$default_field_id])) {
+                $default_value = (string) ($old["default_value"] ?? '');
+                if ($version >= "3.3.11") {
+                    if (isset($mapTableCheckValue[(int) $default_value])
+                        && ($customvalueFields[(int) $default_value] ?? null) === $default_field_id) {
+                        $default_value = (string) $mapTableCheckValue[(int) $default_value];
+                    }
+                } elseif (isset($mapTableCheckValue[$default_field_id][(int) $default_value])) {
+                    $default_value = (string) $mapTableCheckValue[$default_field_id][(int) $default_value];
+                }
+                $toUpdate["default_field_id"] = $mapTableField[$default_field_id];
+                $toUpdate["default_value"]    = $default_value;
             }
             if ($hidden_block_same_block != 0) {
                 $toUpdate["hidden_block_same_block"] = $hidden_block_same_block;

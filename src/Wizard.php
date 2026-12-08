@@ -2445,6 +2445,9 @@ class Wizard extends CommonDBTM
 
         FieldOption::checkboxScript($data);
 
+        // Values given by default to other fields
+        FieldOption::displayDefaultValueTrigger($data);
+
         FieldOption::checkConditions($data);
     }
 

@@ -156,6 +156,42 @@ class FreetablePdfTest extends DbTestCase
     }
 
     /**
+     * The order layout is in landscape (drawPdf()): the fields and the free table take its whole
+     * width, and long designations do not squeeze the amounts, which stay on one line with the
+     * grand totals under them
+     */
+    public function testTheOrderLayoutTakesTheWholeLandscapePageAndKeepsTheAmountsWhole(): void
+    {
+        $this->login();
+        [$elt, $fields] = $this->createOrderFreetable();
+        $long = str_repeat('fksjfljghljglmjglsdjglmjsmlgjs ', 4);
+        $fields[$elt['id']][] = ['reference' => '456', 'designation' => $long, 'description' => $long, 'quantity' => '45', 'unit_price' => '1250.50'];
+        $result = Freetable::displayFieldPDF($elt, $fields, 'References', true);
+
+        $pdf = new MetademandPdf('Title', 'Subtitle', 1);
+        $pdf->is_order_layout = true;
+        $pdf->AddPage('L');
+        $pdf->setContentWidths();
+        $this->assertEqualsWithDelta(277.0, (float) $pdf->title_width, 0.01);
+        $this->assertEqualsWithDelta(277.0, $pdf->label_width + $pdf->value_width, 0.01);
+
+        $widths = (new ReflectionMethod(MetademandPdf::class, 'getFreeTableWidths'))->invoke(
+            $pdf,
+            $result['header'],
+            $result['rows'],
+            (float) $pdf->title_width,
+            5,
+            array_values($result['totals']),
+        );
+        $this->assertEqualsWithDelta(277.0, array_sum($widths), 0.01);
+        foreach (array_merge([$result['header'][5]], array_column($result['rows'], 5), array_values($result['totals'])) as $amount) {
+            $this->assertSame(1, $pdf->getNumLines($amount, $widths[5]), $amount);
+        }
+        // The other amounts are not cut either
+        $this->assertSame(1, $pdf->getNumLines('1250.50', $widths[4]));
+    }
+
+    /**
      * Once the ticket is created, the PDF draws the order lines kept by orderfollowup, whose
      * amounts come formatted (Freeinput::displayFieldPDF()): the grand totals are summed from the
      * stored lines, a formatted amount with a thousands separator not being a number

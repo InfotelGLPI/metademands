@@ -103,6 +103,41 @@ class FieldOrderTest extends DbTestCase
         ])['value']);
     }
 
+    public function testOnlyActiveFieldsAreOffered(): void
+    {
+        global $DB;
+
+        $DB->update(Field::getTable(), ['is_active' => 0], ['id' => $this->fields['LAST']->getID()]);
+        $order = $this->orderOf(['rank' => 2]);
+        $this->assertSame(
+            [0, $this->fields['FIRST']->getID(), $this->fields['SECOND']->getID()],
+            array_keys($order['select']),
+        );
+        // A new field goes after the last active field
+        $this->assertSame($this->fields['SECOND']->getID(), $order['value']);
+    }
+
+    public function testAFieldAfterAnInactiveFieldKeepsItsPlace(): void
+    {
+        global $DB;
+
+        $DB->update(Field::getTable(), ['is_active' => 0], ['id' => $this->fields['SECOND']->getID()]);
+        $last = $this->fields['LAST']->fields;
+        $order = $this->orderOf(['id' => $last['id'], 'rank' => 2, 'order' => 3]);
+        $this->assertSame([0, $this->fields['FIRST']->getID()], array_keys($order['select']));
+        $this->assertSame($this->fields['FIRST']->getID(), (int) $order['value']);
+        // Form reloaded by a change of block (ajax/viewtypefields.php): the stored previous field
+        $this->assertSame($this->fields['FIRST']->getID(), (int) $this->orderOf([
+            'id'                           => $last['id'],
+            'rank'                         => 2,
+            'plugin_metademands_fields_id' => $this->fields['SECOND']->getID(),
+        ])['value']);
+
+        // No active field before it: first of its block, not last
+        $DB->update(Field::getTable(), ['is_active' => 0], ['id' => $this->fields['FIRST']->getID()]);
+        $this->assertSame(0, (int) $this->orderOf(['id' => $last['id'], 'rank' => 2, 'order' => 3])['value']);
+    }
+
     public function testABlockTitleAlwaysGoesFirst(): void
     {
         $title = $this->createItem(Field::class, [

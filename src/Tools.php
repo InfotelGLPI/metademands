@@ -147,6 +147,8 @@ class Tools extends CommonDBTM
             'check_type_value',
             'check_value_regex',
             'assign_tech_group',
+            'default_field_id',
+            'default_value',
         ];
 
         $iterator = $DB->request([
@@ -179,9 +181,9 @@ class Tools extends CommonDBTM
         //   (row links nothing) OR (check_value = 0 AND item != 'other' AND item != 'User').
         // Both branches are widened here because the rows they offer to delete permanently are
         // gone for good:
-        //  - branch A predates hidden_block_same_block, check_type_value, check_value_regex and
-        //    assign_tech_group, so a row whose only payload sits in one of those columns used to
-        //    look empty;
+        //  - branch A predates hidden_block_same_block, check_type_value, check_value_regex,
+        //    assign_tech_group and default_field_id, so a row whose only payload sits in one of
+        //    those columns used to look empty;
         //  - branch B assumes check_value = 0 means "no value to check", but a regex option
         //    (check_type_value = 2) keeps its value in check_value_regex and a 'parent_field'
         //    writes a literal 0 (FieldOption::showValueToCheck()) - both legitimately store 0,
@@ -217,6 +219,7 @@ class Tools extends CommonDBTM
                         'checkbox_id'             => 0,
                         'parent_field_id'         => 0,
                         'hidden_block_same_block' => 0,
+                        'default_field_id'        => 0,
                         ['OR' => [
                             ['assign_tech_group' => '[]'],
                             ['assign_tech_group' => ''],
