@@ -13,7 +13,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 10:06+0000\n"
+"POT-Creation-Date: 2026-12-08 10:28+0000\n"
 "PO-Revision-Date: 2019-02-25 10:32+0000\n"
 "Last-Translator: Xavier CAILLAUD <thetsmr@gmail.com>, 2026\n"
 "Language-Team: French (France) (https://app.transifex.com/infotelGLPI/teams/96561/fr_FR/)\n"
@@ -1068,6 +1068,10 @@ msgstr "Créé quelques soient les réponses"
 #: ⁨standard input⁩:47 ⁨standard input⁩:36 ⁨standard input⁩:48
 msgid "Creation date"
 msgstr "Date de création"
+
+#: src/TaskTree.php:61
+msgid "Creation tree"
+msgstr "Arbre de création"
 
 #: src/FieldCustomvalue.php:179
 msgid "Custom value"
@@ -3960,10 +3964,6 @@ msgstr "Traductions à faire"
 #, php-format
 msgid "Translations: %s"
 msgstr "Traductions: %s"
-
-#: src/TaskTree.php:61
-msgid "Tree"
-msgstr "Arbre"
 
 #: src/Field.php:1359
 msgid "Two-way choice, buttons or switch"
