@@ -669,16 +669,23 @@ class Ticket extends CommonDBTM
         $solved  = true;
 
         if (!empty($ticket_metademand_data)) {
+            // Only the tickets still unresolved hold the tree, as the message says and as the
+            // "Linked opened tickets" tab lists them. The status of the meta-demand row may stay
+            // "running" once its tickets are solved or closed, and getSonTickets() does not drop
+            // the solved sons (its status condition shares the 'NOT' key of another one): every
+            // ticket is checked here, the parent as its sons.
+            $job = new \Ticket();
             foreach ($ticket_metademand_data as $meta) {
-                $tickets_found = self::getSonTickets($meta['tickets_id'], 0, [], true);
-
-                $job = new \Ticket();
-                if ($job->getfromDB($meta['tickets_id'])
-                    && $job->fields['is_deleted'] == 0) {
-                    $tickets[] = $meta['tickets_id'];
+                $candidates = [(int) $meta['tickets_id']];
+                foreach (self::getSonTickets($meta['tickets_id'], 0, [], true, true) as $son) {
+                    $candidates[] = (int) $son['tickets_id'];
                 }
-                foreach ($tickets_found as $k => $v) {
-                    $tickets[] = $v["tickets_id"];
+                foreach ($candidates as $candidate_id) {
+                    if ($job->getFromDB($candidate_id)
+                        && $job->fields['is_deleted'] == 0
+                        && !in_array($job->fields['status'], [\Ticket::SOLVED, \Ticket::CLOSED])) {
+                        $tickets[] = $candidate_id;
+                    }
                 }
             }
             if (!empty($tickets)) {
