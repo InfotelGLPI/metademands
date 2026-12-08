@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: GLPI - Metademands plugin\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 07:38+0000\n"
+"POT-Creation-Date: 2026-12-07 14:28+0000\n"
 "PO-Revision-Date: 2019-02-25 10:32+0000\n"
 "Last-Translator: Soporte Infraestructura Standby, 2023\n"
 "Language-Team: Spanish (Ecuador) (https://app.transifex.com/infotelGLPI/"
@@ -259,7 +259,7 @@ msgstr ""
 msgid "Active"
 msgstr ""
 
-#: src/Task.php:634 src/MetademandTask.php:285
+#: src/Task.php:647 src/MetademandTask.php:287
 msgid "Active entity"
 msgstr ""
 
@@ -424,7 +424,7 @@ msgstr ""
 msgid "Always displayed"
 msgstr "Siempre se muestra"
 
-#: src/Task.php:1166
+#: src/Task.php:1179
 msgid "An entity, a user or a group outside your entities was not kept"
 msgstr ""
 
@@ -564,7 +564,7 @@ msgstr ""
 msgid "Block %d has no field"
 msgstr ""
 
-#: src/Task.php:694 src/Task.php:1396 src/FieldOption.php:1987
+#: src/Task.php:707 src/Task.php:1409 src/FieldOption.php:1987
 #: src/FieldOption.php:2037 src/Step.php:993 src/Step.php:1220
 #: src/Step.php:1234 ⁨standard input⁩:42 ⁨standard input⁩:196
 #, php-format
@@ -972,7 +972,7 @@ msgstr "Crear sub-tickets"
 msgid "Create tasks"
 msgstr "Crear tareas"
 
-#: src/Task.php:865 ⁨standard input⁩:220
+#: src/Task.php:878 ⁨standard input⁩:220
 msgid "Create tasks (not child tickets)"
 msgstr "Crear tareas (no tickets secundarios)"
 
@@ -1178,7 +1178,7 @@ msgstr ""
 msgid "Designation"
 msgstr ""
 
-#: src/MetademandTask.php:303
+#: src/MetademandTask.php:305
 msgid "Destination entity"
 msgstr ""
 
@@ -2107,7 +2107,7 @@ msgstr ""
 msgid "Message displayed before sending to the next supervisor or user"
 msgstr ""
 
-#: src/Task.php:890
+#: src/Task.php:903
 msgid "Message sent to a user or a group"
 msgstr ""
 
@@ -2375,7 +2375,7 @@ msgstr ""
 msgid "Not available with Rich text option"
 msgstr ""
 
-#: src/Task.php:870
+#: src/Task.php:883
 #, php-format
 msgid "Not available with « %s »"
 msgstr ""
@@ -2490,11 +2490,11 @@ msgstr ""
 msgid "Only by supervisor"
 msgstr ""
 
-#: src/Task.php:876
+#: src/Task.php:889
 msgid "Only for a metademand creating tickets"
 msgstr ""
 
-#: src/Task.php:875
+#: src/Task.php:888
 msgid "Only one child metademand per metademand"
 msgstr ""
 
@@ -2517,7 +2517,7 @@ msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-#: src/Task.php:872
+#: src/Task.php:885
 #, php-format
 msgid "Only with « %s »"
 msgstr ""
@@ -2730,7 +2730,7 @@ msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-#: src/Task.php:670
+#: src/Task.php:683
 msgid "Recipients"
 msgstr ""
 
@@ -2798,15 +2798,15 @@ msgstr ""
 msgid "Requester"
 msgstr ""
 
-#: src/Task.php:815
+#: src/Task.php:828
 msgid "Requester and entity"
 msgstr ""
 
-#: src/Task.php:820 ⁨standard input⁩:60
+#: src/Task.php:833 ⁨standard input⁩:60
 msgid "Requester email"
 msgstr "Correo electrónico del solicitante"
 
-#: src/Task.php:819 ⁨standard input⁩:56
+#: src/Task.php:832 ⁨standard input⁩:56
 msgid "Requester firstname"
 msgstr "Nombre del solicitante"
 
@@ -2817,11 +2817,11 @@ msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-#: src/Task.php:817 ⁨standard input⁩:48
+#: src/Task.php:830 ⁨standard input⁩:48
 msgid "Requester login"
 msgstr "Inicio de sesión del solicitante"
 
-#: src/Task.php:818 ⁨standard input⁩:52
+#: src/Task.php:831 ⁨standard input⁩:52
 msgid "Requester name"
 msgstr "Nombre del solicitante"
 
@@ -2844,7 +2844,7 @@ msgstr[2] "Gestión de derechos"
 msgid "Right to update a meta-demand form from the ticket"
 msgstr "Derecho a actualizar un formulario de meta-demanda desde el ticket"
 
-#: src/Task.php:682 src/Task.php:686
+#: src/Task.php:695 src/Task.php:699
 msgid "Root"
 msgstr "Raíz"
 
@@ -3110,7 +3110,7 @@ msgstr ""
 msgid "Specific parameters"
 msgstr ""
 
-#: tests/FieldParameterSpecificTest.php:227 src/Fields/Dropdown.php:765
+#: tests/FieldParameterSpecificTest.php:229 src/Fields/Dropdown.php:765
 msgid "Splitted display"
 msgstr ""
 
@@ -3122,7 +3122,7 @@ msgstr ""
 msgid "Starts a new block of the form"
 msgstr ""
 
-#: src/Task.php:891
+#: src/Task.php:904
 msgid "Starts another metademand after this one"
 msgstr ""
 
@@ -3215,7 +3215,7 @@ msgstr "Seguimiento de objetivos"
 msgid "Target ticket(s)"
 msgstr "Ticket(s) objetivo"
 
-#: src/Task.php:889
+#: src/Task.php:902
 msgid "Task added to the ticket of the request"
 msgstr ""
 
@@ -3304,7 +3304,7 @@ msgid ""
 "import"
 msgstr ""
 
-#: src/Task.php:1238 src/TicketTask.php:536 src/Metademand.php:1857
+#: src/Task.php:1251 src/TicketTask.php:536 src/Metademand.php:1857
 #: src/Metademand.php:1973
 msgid "The category is related to a demand. Thank you to select another"
 msgstr ""
@@ -3578,7 +3578,7 @@ msgid ""
 "the save value to check is used"
 msgstr ""
 
-#: ⁨standard input⁩:48
+#: ⁨standard input⁩:49
 msgid "This demand is already used in"
 msgstr "Esta demanda ya se utiliza en"
 
@@ -3653,7 +3653,7 @@ msgstr[2] "Campos de ticket"
 msgid "Ticket group technician of target tickets"
 msgstr "Técnico del grupo de tickets de destino"
 
-#: src/Task.php:888
+#: src/Task.php:901
 msgid ""
 "Ticket linked to the ticket of the request, with its actors and its category"
 msgstr ""
@@ -3811,7 +3811,7 @@ msgctxt "button"
 msgid "Update"
 msgstr ""
 
-#: src/Task.php:1373
+#: src/Task.php:1386
 msgctxt "button"
 msgid "Update block to use"
 msgstr "Bloque de actualización para utilizar"
@@ -4084,7 +4084,7 @@ msgstr ""
 msgid "You don't have the right to update tickets"
 msgstr "No tiene derecho a actualizar los tickets"
 
-#: src/Task.php:468 src/Task.php:866
+#: src/Task.php:481 src/Task.php:879
 msgid "You don't have the ticket creation right"
 msgstr "Usted no tiene el derecho de creación de entradas"
 
