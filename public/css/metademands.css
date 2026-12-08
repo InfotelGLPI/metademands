@@ -2188,6 +2188,7 @@ select.md-yesno-buttons[data-md-yesno]:not(.select2-hidden-accessible) {
 .md-option-form .md-action-indigo { --md-action: var(--tblr-indigo); --md-action-lt: var(--tblr-indigo-lt); }
 .md-option-form .md-action-orange { --md-action: var(--tblr-orange); --md-action-lt: var(--tblr-orange-lt); }
 .md-option-form .md-action-teal { --md-action: var(--tblr-teal); --md-action-lt: var(--tblr-teal-lt); }
+.md-option-form .md-action-cyan { --md-action: var(--tblr-cyan); --md-action-lt: var(--tblr-cyan-lt); }
 .md-option-form .md-action-secondary { --md-action: var(--tblr-secondary); --md-action-lt: var(--tblr-secondary-lt); }
 
 .md-option-step-title {

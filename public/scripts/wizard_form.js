@@ -1977,6 +1977,150 @@
         }
     }
 
+    /**
+     * Controls of a field an option gives a value by default (FieldOption::getDefaultValueKind()):
+     * its select, its radio buttons or its text input, named field[<id>].
+     *
+     * @param {number} key id of the field
+     *
+     * @return {Array<HTMLInputElement|HTMLSelectElement|HTMLTextAreaElement>}
+     */
+    function defaultValueControls(key) {
+        return [...document.querySelectorAll(`[name="${CSS.escape(`field[${key}]`)}"]`)].filter((control) =>
+            control instanceof HTMLSelectElement
+            || control instanceof HTMLTextAreaElement
+            || (control instanceof HTMLInputElement && control.type !== 'hidden'));
+    }
+
+    /**
+     * Value of a field and its label, '' when empty.
+     *
+     * @param {Array<HTMLElement>} controls see defaultValueControls()
+     *
+     * @return {{value: string, label: string}}
+     */
+    function readDefaultValue(controls) {
+        const first = controls[0];
+        if (first instanceof HTMLInputElement && first.type === 'radio') {
+            return {value: controls.find((control) => control.checked)?.value ?? '', label: ''};
+        }
+        const value = first.value === '0' ? '' : first.value;
+        const label = first instanceof HTMLSelectElement ? first.selectedOptions[0]?.text ?? '' : '';
+        return {value: value, label: label};
+    }
+
+    /**
+     * Set the value of a field, as if it were chosen: the handlers of the field follow it.
+     *
+     * @param {Array<HTMLElement>} controls see defaultValueControls()
+     * @param {string}             value    '' to empty the field
+     * @param {string}             label    text of the option a list loaded on demand lacks
+     */
+    function writeDefaultValue(controls, value, label) {
+        const first = controls[0];
+        let changed = first;
+        if (first instanceof HTMLInputElement && first.type === 'radio') {
+            controls.forEach((control) => {
+                control.checked = value !== '' && control.value === value;
+            });
+            changed = controls.find((control) => control.checked) ?? first;
+        } else if (first instanceof HTMLSelectElement) {
+            const wanted = value === '' ? '0' : value;
+            // A list loaded on demand (select2 Ajax: users...) only holds the option selected
+            if (![...first.options].some((option) => option.value === wanted)) {
+                first.add(new Option(value === '' ? '-----' : label, wanted));
+            }
+            first.value = wanted;
+        } else {
+            first.value = value;
+        }
+        // Native event: the select2 box and the jQuery handlers follow it
+        changed.dispatchEvent(new Event('change', {bubbles: true}));
+    }
+
+    /**
+     * Give their value by default to the fields the values of a field target: when the field
+     * changes, the value of the rule which matches (the last one) replaces theirs; a field no
+     * rule targets any more gets back the value it had, unless it was changed since. When the
+     * form is displayed, only the empty fields are given their value: the others keep the one
+     * chosen or kept in session.
+     *
+     * @param {HTMLElement} marker the element emitted by wizard/default_value_trigger.html.twig
+     */
+    function initDefaultValueTrigger(marker) {
+        if (marker.dataset.mdDefaultInit) {
+            return;
+        }
+        marker.dataset.mdDefaultInit = '1';
+
+        let config;
+
+        try {
+            config = JSON.parse(marker.dataset.mdDefaultTrigger);
+        } catch (e) {
+            return;
+        }
+
+        const inputs = $(sourceSelector(config.source));
+        // Field => {value it was given, value it had before}
+        const applied = new Map();
+
+        /**
+         * @param {boolean} changed the field changed (not when displayed)
+         */
+        const update = function (changed) {
+            // A field hidden by its own parent gives no value (see initHiddenTrigger())
+            const source_hidden = isSourceHidden(inputs);
+            const keys = new Set();
+            const wanted = new Map();
+            config.rules.forEach(function (rule) {
+                const matches = !source_hidden
+                    && taskRuleMatches(config.mode, rule, inputs) !== Boolean(rule.negate);
+                rule.targets.forEach(function (target) {
+                    keys.add(target.id);
+                    if (matches) {
+                        wanted.set(target.id, target);
+                    }
+                });
+            });
+
+            keys.forEach(function (key) {
+                const controls = defaultValueControls(key);
+                if (controls.length === 0) {
+                    return;
+                }
+                const current = readDefaultValue(controls);
+                const given = applied.get(key);
+                const target = wanted.get(key);
+                if (target === undefined) {
+                    // Given back the value it had, unless changed since
+                    if (given !== undefined && current.value === given.value) {
+                        writeDefaultValue(controls, given.before.value, given.before.label);
+                    }
+                    applied.delete(key);
+                    return;
+                }
+                if (current.value === target.value || (!changed && current.value !== '')) {
+                    return;
+                }
+                const before = given !== undefined && current.value === given.value ? given.before : current;
+                applied.set(key, {value: target.value, before: before});
+                writeDefaultValue(controls, target.value, target.label);
+            });
+        };
+
+        update(false);
+
+        inputs.on('change', () => update(true));
+        inputs.on(VISIBILITY_EVENT, () => update(true));
+        if (config.mode === 'listed') {
+            // The multiselect plugin moves options without any change event
+            inputs.each(function () {
+                new MutationObserver(() => update(true)).observe(this, {childList: true, subtree: true});
+            });
+        }
+    }
+
     const WIDGETS = [
         {selector: '[data-md-task-trigger]', init: initTaskTrigger},
         {selector: '[data-md-mandatory-trigger]', init: initMandatoryTrigger},
@@ -2004,6 +2148,8 @@
         {selector: 'textarea[data-md-richtext]', init: initRichText},
         {selector: 'select[data-md-multiselect]', init: initMultiselect},
         {selector: '[data-md-checkbox-trigger]', init: initCheckboxTrigger},
+        // Last: the values kept in session are restored by the triggers above
+        {selector: '[data-md-default-trigger]', init: initDefaultValueTrigger},
     ];
 
     /**

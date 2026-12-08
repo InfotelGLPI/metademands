@@ -18,6 +18,7 @@
          <file>tests/LinkedTicketsSonsTest.php</file>
          <file>tests/TicketTaskFormTest.php</file>
          <file>tests/FieldOptionListTest.php</file>
+         <file>tests/FieldOptionDefaultValueTest.php</file>
         <file>tests/TaskListTest.php</file>
         <file>tests/FieldListTest.php</file>
         <file>tests/FieldInlineEditTest.php</file>

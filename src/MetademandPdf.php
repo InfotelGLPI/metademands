@@ -69,8 +69,11 @@ class MetademandPdf extends \TCPDF
     // property (the current fill-color array) and overwrites it on every fill, which would
     // turn this string into an array and make SetBackgroundColor() fall through to white.
     public $default_bgcolor = 'grey';
+    /** @var int|float width of the labels of the fields */
+    public $label_width = 45;
+    /** @var int|float width of the values of the fields */
     public $value_width = 45;
-    /** @var int width of the fields taking the whole line (the printable width) */
+    /** @var int|float width of the fields taking the whole line (the printable width) */
     public $title_width = 190;
     public $pol_def = 'Helvetica'; // Police par défaut;
     public $title_size = 13;      // Taille du titre.
@@ -265,6 +268,38 @@ class MetademandPdf extends \TCPDF
     }
 
     /**
+     * Width between the side margins of the current page, in mm: 190 in portrait, 277 in
+     * landscape (the order layout, see drawPdf()). The width of a portrait page before the
+     * first AddPage().
+     *
+     * @return float
+     */
+    protected function getContentWidth(): float
+    {
+        $width = (float) $this->getPageWidth();
+        if ($width <= 0) {
+            $width = (float) $this->big_width_cell;
+        }
+
+        return $width - ($this->margin_left * 2);
+    }
+
+    /**
+     * The fields, the free tables included, as wide as the current page: in landscape (the
+     * order layout) they stopped at the width of a portrait one. The labels take a quarter,
+     * until setFields() fits them to the longest one.
+     *
+     * @return void
+     */
+    public function setContentWidths(): void
+    {
+        $this->page_width  = $this->getContentWidth();
+        $this->title_width = $this->page_width;
+        $this->label_width = $this->page_width / 4;
+        $this->value_width = $this->page_width - $this->label_width;
+    }
+
+    /**
      * Start a new page when the next $height mm would not fit on the current one.
      *
      * Automatic page breaks are disabled (see drawPdf()), so anything drawn below the
@@ -313,7 +348,8 @@ class MetademandPdf extends \TCPDF
         $this->SetXY($this->margin_left, $this->margin_top);
 
         $largeurCoteTitre = 35;
-        $largeurCaseTitre = $this->big_width_cell - ($this->margin_left * 2) - ($largeurCoteTitre * 2);
+        // The width of the page being added: the order layout is in landscape
+        $largeurCaseTitre = $this->getContentWidth() - ($largeurCoteTitre * 2);
 
         //Cellule contenant l'image
         // Absolute path from this file: the plugin directory of the GLPI configuration may be a
@@ -337,9 +373,6 @@ class MetademandPdf extends \TCPDF
             }
         } else {
             $this->CellTitleValue($largeurCoteTitre, 20, "ID : " . $this->id, 'TBL', 'C', 'grey', 0, $this->font_size, 'black');
-        }
-        if ($this->is_order_layout) {
-            $largeurCaseTitre += 85;
         }
 
         //Cellule contenant le titre
@@ -605,9 +638,9 @@ class MetademandPdf extends \TCPDF
         }
 
         $width = (float) $this->title_width;
-        $w = $this->getFreeTableWidths($header, $data, $width);
         // The last column holds the amounts when there are totals
         $amount_column = $totals !== [] ? $nb - 1 : -1;
+        $w = $this->getFreeTableWidths($header, $data, $width, $amount_column, array_values($totals));
 
         $row_height = function (array $cells) use ($w, $nb): float {
             $lines = 1;
@@ -662,14 +695,17 @@ class MetademandPdf extends \TCPDF
      * Widths of the columns of a free table within $width: shared out after the length of
      * their content (title and cells, each capped at half the table so that one long text
      * wraps rather than starving the other columns), every column keeping at least the
-     * longest word of its title.
+     * longest word of its title and its numbers whole. The column of the amounts keeps its
+     * title, its amounts and the grand totals under it on one line.
      *
      * @param string[]             $header
      * @param array<int, string[]> $data
+     * @param int                  $amount_column index of the column of the amounts, -1 for none
+     * @param string[]             $amounts       grand totals drawn under that column
      *
      * @return float[]
      */
-    private function getFreeTableWidths(array $header, array $data, float $width): array
+    private function getFreeTableWidths(array $header, array $data, float $width, int $amount_column = -1, array $amounts = []): array
     {
         $nb = count($header);
         // Cell paddings (1 mm on each side) and some air
@@ -688,7 +724,22 @@ class MetademandPdf extends \TCPDF
             foreach (explode(' ', (string) $header[$i]) as $part) {
                 $word = max($word, $this->getTextWidth($part));
             }
+            // A number or an amount is not cut ("270.00 €" on two lines)
+            foreach ($data as $cells) {
+                $cell = trim((string) ($cells[$i] ?? ''));
+                if (preg_match('/^[-+]?[\d\s\x{00A0}\x{202F}.,]+(€)?$/u', $cell) === 1) {
+                    $word = max($word, $this->getTextWidth($cell));
+                }
+            }
             $minimal[$i] = min($word + $padding, $width / $nb);
+        }
+        if ($amount_column >= 0 && $amount_column < $nb) {
+            $amount_width = $this->getTextWidth((string) $header[$amount_column]);
+            foreach (array_merge(array_column($data, $amount_column), $amounts) as $amount) {
+                $amount_width = max($amount_width, $this->getTextWidth((string) $amount));
+            }
+            $minimal[$amount_column] = min($amount_width, $width / 2) + $padding;
+            $natural[$amount_column] = max($natural[$amount_column], $minimal[$amount_column]);
         }
 
         // Proportional share, then the columns below their minimum are raised to it, the
@@ -1512,6 +1563,7 @@ class MetademandPdf extends \TCPDF
         } else {
             $this->AddPage("P");
         }
+        $this->setContentWidths();
 
         $this->SetAutoPageBreak(false);
         $this->setFields($form, $fields, $metademands_id, $parent_tickets_id, $with_basket);

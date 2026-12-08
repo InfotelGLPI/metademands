@@ -31,6 +31,7 @@ namespace GlpiPlugin\Metademands\Tests;
 
 use Glpi\Tests\DbTestCase;
 use GlpiPlugin\Metademands\Field;
+use GlpiPlugin\Metademands\FieldOption;
 use GlpiPlugin\Metademands\Metademand;
 
 /**
@@ -159,6 +160,51 @@ class FieldListTest extends DbTestCase
         );
         $this->assertStringContainsString('data-md-block-name="#2 | Requester informations"', $html);
         $this->assertStringNotContainsString('Requester informations #2', $html);
+    }
+
+    /**
+     * A field another field shows depending on its value (hidden_link) is hidden in the wizard:
+     * the list says so and names that field, unless it is inactive.
+     */
+    public function testAHiddenFieldNamesTheFieldsShowingIt(): void
+    {
+        $this->login();
+        [$metademand, $hidden] = $this->createMetademandWithFields();
+        $source = fn(string $name, int $is_active) => $this->createItem(Field::class, [
+            'plugin_metademands_metademands_id' => $metademand->getID(),
+            'type'                              => 'yesno',
+            'name'                              => $name,
+            'rank'                              => 1,
+            'order'                             => 4,
+            'is_active'                         => $is_active,
+            'entities_id'                       => $this->getTestRootEntity(true),
+        ], ['order']);
+        $first  = $source('First question', 1);
+        $second = $source('Second question', 1);
+        $off    = $source('Inactive question', 0);
+        foreach ([$first, $second, $off] as $field) {
+            $this->createItem(FieldOption::class, [
+                'plugin_metademands_fields_id' => $field->getID(),
+                'check_value'                  => 2,
+                'hidden_link'                  => $hidden->getID(),
+            ]);
+        }
+
+        $_SESSION['glpiactiveprofile'][Metademand::$rightname] = ALLSTANDARDRIGHT;
+        $html = $this->renderFields($metademand);
+
+        $this->assertSame(1, preg_match('/<div class="md-meta" data-md-field-shown-by="' . $hidden->getID() . '">(.*?)<\/div>/s', $html, $matches));
+        $this->assertStringContainsString('Hidden field', $matches[1]);
+        foreach ([$first, $second] as $field) {
+            $this->assertMatchesRegularExpression(
+                '/<a href="#md-field-' . $field->getID() . '" data-md-field-goto="' . $field->getID() . '"\s+title="Go to the field">'
+                    . $field->fields['name'] . '<\/a>/',
+                $matches[1],
+            );
+        }
+        $this->assertStringNotContainsString('Inactive question', $matches[1]);
+        // Only that field
+        $this->assertSame(1, substr_count($html, 'data-md-field-shown-by='));
     }
 
     /**

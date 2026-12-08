@@ -959,6 +959,8 @@ class Field extends CommonDBChild implements ProvideTranslationsInterface
         $panels = [];
         // Blocks a field shows depending on its value (FieldOption::hidden_block)
         $conditional_blocks = [];
+        // Fields an active field shows depending on its value (FieldOption::hidden_link)
+        $conditional_fields = [];
         foreach ($block_fields as $idblock => $blockdata) {
             // Orders with gaps, or a block title that is not first (fixBlockOrders())
             $fix_orders = self::needsOrderFix($blockdata);
@@ -1091,6 +1093,16 @@ class Field extends CommonDBChild implements ProvideTranslationsInterface
                     }
                     $shown_blocks = array_values(array_unique($shown_blocks));
 
+                    // Fields this field shows depending on its value (FieldOption::hidden_link): the
+                    // wizard hides them at first, unless this field is inactive (no option applies)
+                    if ((int) ($value['is_active'] ?? 1) === 1) {
+                        foreach ($fo_cur as $opt) {
+                            if ((int) $opt['hidden_link'] > 0) {
+                                $conditional_fields[(int) $opt['hidden_link']][(int) $value['id']] = $label;
+                            }
+                        }
+                    }
+
                     $rows[] = [
                         'order' => $value['order'],
                         'id' => $value['id'],
@@ -1142,6 +1154,13 @@ class Field extends CommonDBChild implements ProvideTranslationsInterface
             $panel['condition_sources'] = [];
             foreach ($conditional_blocks[$panel['id']] ?? [] as $source_id => $source_label) {
                 $panel['condition_sources'][] = ['id' => $source_id, 'label' => $source_label];
+            }
+            // Likewise a field: hidden until one of these fields shows it
+            foreach ($panel['rows'] as $index => $row) {
+                $panel['rows'][$index]['shown_by'] = [];
+                foreach ($conditional_fields[$row['id']] ?? [] as $source_id => $source_label) {
+                    $panel['rows'][$index]['shown_by'][] = ['id' => $source_id, 'label' => $source_label];
+                }
             }
         }
         unset($panel);
@@ -3246,8 +3265,15 @@ class Field extends CommonDBChild implements ProvideTranslationsInterface
         $temp = new Condition();
         $temp->deleteByCriteria(['plugin_metademands_fields_id' => $this->fields['id']], false, false);
 
-        // Options of other fields whose validators were chosen in this field among others
+        // Options of other fields giving this field a value by default
         $purged_id = (int) $this->fields['id'];
+        $DB->update(
+            FieldOption::getTable(),
+            ['default_field_id' => 0, 'default_value' => null],
+            ['default_field_id' => $purged_id],
+        );
+
+        // Options of other fields whose validators were chosen in this field among others
         foreach ($DB->request([
             'SELECT' => ['id', 'validation_fields_ids'],
             'FROM'   => FieldOption::getTable(),
@@ -3732,7 +3758,7 @@ class Field extends CommonDBChild implements ProvideTranslationsInterface
     }
 
     /**
-     * Choices of the "Display field after" dropdown: the other fields of the block.
+     * Choices of the "Display field after" dropdown: the other active fields of the block.
      *
      * @param array $params rank, id, order, plugin_metademands_fields_id and
      *                      plugin_metademands_metademands_id of the field
@@ -3754,8 +3780,17 @@ class Field extends CommonDBChild implements ProvideTranslationsInterface
 
         $previous_fields_id = $params['plugin_metademands_fields_id'];
         $select = [\Dropdown::EMPTY_VALUE];
+        // Field => active field displayed before it in the block (0: none)
+        $active_before = [];
+        $last_active = 0;
 
         foreach ($this->find($restrict, ['order']) as $id => $values) {
+            $active_before[$id] = $last_active;
+            // Not in the wizard: no field is displayed after an inactive field
+            if ((int) $values['is_active'] !== 1) {
+                continue;
+            }
+            $last_active = $id;
             $select[$id] = $values['name'] ?: $id;
             if (empty(trim($select[$id]))) {
                 $select[$id] = __('ID') . " - " . $id;
@@ -3773,8 +3808,13 @@ class Field extends CommonDBChild implements ProvideTranslationsInterface
                 $previous_fields_id = $field->fields['id'];
             }
         }
+        // After an inactive field: after the active field displayed before it, which keeps
+        // its place in the wizard
+        if (isset($active_before[$previous_fields_id]) && !isset($select[$previous_fields_id])) {
+            $previous_fields_id = $active_before[$previous_fields_id];
+        }
 
-        // A new field goes after the last field of its block by default, a field taken to
+        // A new field goes after the last active field of its block by default, a field taken to
         // another block too (its previous field stayed in the former one)
         if ((empty($params['id']) && empty($previous_fields_id))
             || (!empty($previous_fields_id) && !isset($select[$previous_fields_id]))) {
