@@ -40,7 +40,7 @@ use Migration;
 use Plugin;
 use Session;
 use Toolbox;
-use PluginOrdermaterialMaterial;
+use GlpiPlugin\Ordermaterial\Material as OrdermaterialMaterial;
 
 /**
  * Class Basketobject
@@ -260,7 +260,7 @@ class Basketobject extends CommonDBTM implements ProvideTranslationsInterface
         ];
 
         if (Plugin::isPluginActive("ordermaterial")) {
-            $tab = array_merge($tab, PluginOrdermaterialMaterial::rawSearchOptionsToAdd());
+            $tab = array_merge($tab, OrdermaterialMaterial::rawSearchOptionsToAdd());
         }
         if (Plugin::isPluginActive("orderfollowup")) {
             $tab = array_merge($tab, Material::rawSearchOptionsToAdd());

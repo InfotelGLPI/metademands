@@ -29,6 +29,7 @@
 
 use Glpi\Application\View\TemplateRenderer;
 use GlpiPlugin\Orderfollowup\Metademand;
+use GlpiPlugin\Ordermaterial\Metademand as OrdermaterialMetademand;
 
 header("Content-Type: text/html; charset=UTF-8");
 Html::header_nocache();
@@ -57,7 +58,7 @@ $has_pricing = false;
 if (Plugin::isPluginActive('ordermaterial')) {
     $has_pricing = true;
     $unit_price  = $_POST['estimated_price'] ?? null;
-    $order_meta  = new PluginOrdermaterialMetademand();
+    $order_meta  = new OrdermaterialMetademand();
 } elseif (Plugin::isPluginActive('orderfollowup')) {
     $has_pricing = true;
     $unit_price  = $_POST['unit_price'] ?? null;
