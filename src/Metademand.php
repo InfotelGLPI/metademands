@@ -815,10 +815,10 @@ class Metademand extends CommonDBTM implements ServiceCatalogLeafInterface, Prov
 
     /**
      * The same idea as `toThemedBackground()`, for a colour picked for text: blended with
-     * the theme's own body colour rather than its surface, so a dark pick — black being the
-     * one people reach for — lifts off a dark background while keeping its hue. Text takes a
-     * larger share than a background, which only has to sit behind something, whereas this
-     * has to clear the contrast it is read at.
+     * white rather than the surface, so a dark pick — black being the one people reach for —
+     * lifts off a dark background while keeping its hue (the body colour of most dark
+     * palettes is a grey, which left it dull). Text takes a smaller share of the theme than a
+     * background, which only has to sit behind something, whereas this has to keep its hue.
      *
      * Unlike the background helper, an unrecognised value is handed back untouched instead
      * of dropped: no `sanitizeColorInput()` guards the per-field colours, so older rows may
@@ -924,7 +924,9 @@ class Metademand extends CommonDBTM implements ServiceCatalogLeafInterface, Prov
             return '';
         }
 
-        return 'color-mix(in srgb, ' . $color . ', var(--tblr-body-color) var(--md-dark-fg-mix, 0%))';
+        // Blended with white, not with the body colour of the theme: a grey in most dark
+        // palettes, which left a dark pick a dull grey; white lifts it and keeps its hue
+        return 'color-mix(in srgb, ' . $color . ', #fff var(--md-dark-fg-mix, 0%))';
     }
 
     /**

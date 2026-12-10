@@ -241,7 +241,7 @@ class WizardTemplatesTest extends DbTestCase
             $titles[$kind] = Wizard::getButtonTitles($metademand);
         }
 
-        $post = ['before' => 'ti ti-device-floppy', 'label' => _x('button', 'Save & Post', 'metademands'), 'after' => ''];
+        $post = ['before' => 'ti ti-sparkles', 'label' => _x('button', 'Save & Post', 'metademands'), 'after' => ''];
         $this->assertSame($post, $titles['plain']['submit']);
         $this->assertSame($post, $titles['plain']['post']);
         $this->assertSame($post, $titles['plain']['conditions_submit']);
@@ -256,7 +256,7 @@ class WizardTemplatesTest extends DbTestCase
         $this->assertSame($add, $titles['order']['conditions_submit']);
 
         $this->assertSame(_x('button', 'See basket summary & send it', 'metademands'), $titles['basket']['submit']['label']);
-        $this->assertSame('ti ti-device-floppy', $titles['basket']['submit']['before']);
+        $this->assertSame('ti ti-sparkles', $titles['basket']['submit']['before']);
         // The conditions compare the button with the plain submit title of a basket
         $this->assertSame($post, $titles['basket']['conditions_submit']);
 
