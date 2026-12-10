@@ -47,8 +47,8 @@ use GlpiPlugin\Metademands\Metademand;
 use GlpiPlugin\Metademands\MetademandTask;
 use GlpiPlugin\Orderfollowup\Material;
 use GlpiPlugin\Orderfollowup\Metademand as OrderMetademand;
-use PluginOrdermaterialMaterial;
-use PluginOrdermaterialMetademand;
+use GlpiPlugin\Ordermaterial\Material as OrdermaterialMaterial;
+use GlpiPlugin\Ordermaterial\Metademand as OrdermaterialMetademand;
 use Toolbox;
 
 /**
@@ -122,9 +122,9 @@ class Basket extends CommonDBTM
                 $where['glpi_plugin_ordermaterial_materials.is_accessory'] = 1;
             }
             if (count($where)) {
-                $criteria['LEFT JOIN'][PluginOrdermaterialMaterial::getTable()] = [
+                $criteria['LEFT JOIN'][OrdermaterialMaterial::getTable()] = [
                     'ON' => [
-                        PluginOrdermaterialMaterial::getTable() => 'plugin_metademands_basketobjects_id',
+                        OrdermaterialMaterial::getTable() => 'plugin_metademands_basketobjects_id',
                         Basketobject::getTable() => 'id',
                     ],
                 ];
@@ -159,7 +159,7 @@ class Basket extends CommonDBTM
         }
 
         if (Plugin::isPluginActive('ordermaterial') && isset($custom_values[1]) && $custom_values[1] == 1) {
-            $ordermaterialmeta = new PluginOrdermaterialMetademand();
+            $ordermaterialmeta = new OrdermaterialMetademand();
             if ($ordermaterialmeta->getFromDBByCrit(
                 ['plugin_metademands_metademands_id' => $data['plugin_metademands_metademands_id']],
             )) {
@@ -235,11 +235,11 @@ class Basket extends CommonDBTM
                 }
 
                 if (Plugin::isPluginActive('ordermaterial') && isset($custom_values[1]) && $custom_values[1] == 1) {
-                    $ordermaterialmeta = new PluginOrdermaterialMetademand();
+                    $ordermaterialmeta = new OrdermaterialMetademand();
                     if ($ordermaterialmeta->getFromDBByCrit(
                         ['plugin_metademands_metademands_id' => $data['plugin_metademands_metademands_id']],
                     )) {
-                        $ordermaterial = new PluginOrdermaterialMaterial();
+                        $ordermaterial = new OrdermaterialMaterial();
                         if ($ordermaterial->getFromDBByCrit(['plugin_metademands_basketobjects_id' => $key])) {
                             if ($ordermaterial->fields['is_specific'] == 1) {
                                 $cells[] = ['t' => __('On quotation', 'ordermaterial')];
@@ -313,11 +313,11 @@ class Basket extends CommonDBTM
                     'key' => $key,
                 ];
                 if (Plugin::isPluginActive('ordermaterial')) {
-                    $ordermaterialmeta = new PluginOrdermaterialMetademand();
+                    $ordermaterialmeta = new OrdermaterialMetademand();
                     if ($ordermaterialmeta->getFromDBByCrit(
                         ['plugin_metademands_metademands_id' => $data['plugin_metademands_metademands_id']],
                     )) {
-                        $ordermaterial = new PluginOrdermaterialMaterial();
+                        $ordermaterial = new OrdermaterialMaterial();
                         if ($ordermaterial->getFromDBByCrit(['plugin_metademands_basketobjects_id' => $key])) {
                             $params['estimated_price'] = $ordermaterial->fields['estimated_price'];
                         }
@@ -363,11 +363,11 @@ class Basket extends CommonDBTM
                 }
 
                 if (Plugin::isPluginActive('ordermaterial') && isset($custom_values[1]) && $custom_values[1] == 1) {
-                    $ordermaterialmeta = new PluginOrdermaterialMetademand();
+                    $ordermaterialmeta = new OrdermaterialMetademand();
                     if ($ordermaterialmeta->getFromDBByCrit(
                         ['plugin_metademands_metademands_id' => $data['plugin_metademands_metademands_id']],
                     )) {
-                        $ordermaterial = new PluginOrdermaterialMaterial();
+                        $ordermaterial = new OrdermaterialMaterial();
                         if ($ordermaterial->getFromDBByCrit(['plugin_metademands_basketobjects_id' => $key])) {
                             if ($ordermaterial->fields['is_specific'] == 1) {
                                 $cells[] = ['t' => __('On quotation', 'ordermaterial')];
@@ -1038,7 +1038,7 @@ class Basket extends CommonDBTM
     {
         // The classes of the price plugins only exist when those plugins are loaded.
         $has_ordermaterial = Plugin::isPluginActive('ordermaterial')
-            && (new PluginOrdermaterialMetademand())->getFromDBByCrit(['plugin_metademands_metademands_id' => $meta_id]);
+            && (new OrdermaterialMetademand())->getFromDBByCrit(['plugin_metademands_metademands_id' => $meta_id]);
 
         $has_orderfollowup = Plugin::isPluginActive('orderfollowup')
             && (new OrderMetademand())->getFromDBByCrit(['plugin_metademands_metademands_id' => $meta_id]);
@@ -1182,7 +1182,7 @@ class Basket extends CommonDBTM
         $on_quotation = false;
 
         if ($has_ordermaterial) {
-            $material = new PluginOrdermaterialMaterial();
+            $material = new OrdermaterialMaterial();
             if ($material->getFromDBByCrit(['plugin_metademands_basketobjects_id' => $mat_id])) {
                 $on_quotation = $material->fields['is_specific'] == 1;
                 $cells[] = ['value' => $on_quotation
@@ -1283,7 +1283,7 @@ class Basket extends CommonDBTM
         $total = 0;
         $has_ordermaterial = false;
         if (Plugin::isPluginActive('ordermaterial')) {
-            $ordermaterialmeta = new PluginOrdermaterialMetademand();
+            $ordermaterialmeta = new OrdermaterialMetademand();
             if ($ordermaterialmeta->getFromDBByCrit(['plugin_metademands_metademands_id' => $meta_id])) {
                 $has_ordermaterial = true;
             }
@@ -1372,7 +1372,7 @@ class Basket extends CommonDBTM
 
                 $catalog_material = null;
                 if ($has_ordermaterial) {
-                    $ordermaterial = new PluginOrdermaterialMaterial();
+                    $ordermaterial = new OrdermaterialMaterial();
                     if ($ordermaterial->getFromDBByCrit(['plugin_metademands_basketobjects_id' => $mat_id])) {
                         $catalog_material = $ordermaterial;
                         $row[] = ['text' => $ordermaterial->fields['is_specific'] ? __('On quotation', 'ordermaterial') : __('On catalog', 'ordermaterial')];

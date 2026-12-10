@@ -115,7 +115,7 @@ parameters:
 			path: ajax/totalrow.php
 
 		-
-			message: '#^Call to method getFromDBByCrit\(\) on an unknown class PluginOrdermaterialMetademand\.$#'
+			message: '#^Call to method getFromDBByCrit\(\) on an unknown class GlpiPlugin\\Ordermaterial\\Metademand\.$#'
 			identifier: class.notFound
 			count: 1
 			path: ajax/totalrow.php
@@ -127,7 +127,7 @@ parameters:
 			path: ajax/totalrow.php
 
 		-
-			message: '#^Instantiated class PluginOrdermaterialMetademand not found\.$#'
+			message: '#^Instantiated class GlpiPlugin\\Ordermaterial\\Metademand not found\.$#'
 			identifier: class.notFound
 			count: 1
 			path: ajax/totalrow.php
@@ -487,7 +487,7 @@ parameters:
 			path: src/Basketobject.php
 
 		-
-			message: '#^Call to static method rawSearchOptionsToAdd\(\) on an unknown class PluginOrdermaterialMaterial\.$#'
+			message: '#^Call to static method rawSearchOptionsToAdd\(\) on an unknown class GlpiPlugin\\Ordermaterial\\Material\.$#'
 			identifier: class.notFound
 			count: 1
 			path: src/Basketobject.php
@@ -1129,7 +1129,7 @@ parameters:
 			path: src/Fields/Basket.php
 
 		-
-			message: '#^Access to property \$fields on an unknown class PluginOrdermaterialMaterial\.$#'
+			message: '#^Access to property \$fields on an unknown class GlpiPlugin\\Ordermaterial\\Material\.$#'
 			identifier: class.notFound
 			count: 12
 			path: src/Fields/Basket.php
@@ -1159,13 +1159,13 @@ parameters:
 			path: src/Fields/Basket.php
 
 		-
-			message: '#^Call to method getFromDBByCrit\(\) on an unknown class PluginOrdermaterialMaterial\.$#'
+			message: '#^Call to method getFromDBByCrit\(\) on an unknown class GlpiPlugin\\Ordermaterial\\Material\.$#'
 			identifier: class.notFound
 			count: 9
 			path: src/Fields/Basket.php
 
 		-
-			message: '#^Call to method getFromDBByCrit\(\) on an unknown class PluginOrdermaterialMetademand\.$#'
+			message: '#^Call to method getFromDBByCrit\(\) on an unknown class GlpiPlugin\\Ordermaterial\\Metademand\.$#'
 			identifier: class.notFound
 			count: 16
 			path: src/Fields/Basket.php
@@ -1177,7 +1177,7 @@ parameters:
 			path: src/Fields/Basket.php
 
 		-
-			message: '#^Call to static method getTable\(\) on an unknown class PluginOrdermaterialMaterial\.$#'
+			message: '#^Call to static method getTable\(\) on an unknown class GlpiPlugin\\Ordermaterial\\Material\.$#'
 			identifier: class.notFound
 			count: 2
 			path: src/Fields/Basket.php
@@ -1201,13 +1201,13 @@ parameters:
 			path: src/Fields/Basket.php
 
 		-
-			message: '#^Instantiated class PluginOrdermaterialMaterial not found\.$#'
+			message: '#^Instantiated class GlpiPlugin\\Ordermaterial\\Material not found\.$#'
 			identifier: class.notFound
 			count: 9
 			path: src/Fields/Basket.php
 
 		-
-			message: '#^Instantiated class PluginOrdermaterialMetademand not found\.$#'
+			message: '#^Instantiated class GlpiPlugin\\Ordermaterial\\Metademand not found\.$#'
 			identifier: class.notFound
 			count: 16
 			path: src/Fields/Basket.php
