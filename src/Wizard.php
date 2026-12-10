@@ -327,14 +327,15 @@ class Wizard extends CommonDBTM
         $style_title_color = "";
         if (!empty($own_title_color = Metademand::getTitleColor($meta->fields))) {
             $title_color       = $own_title_color;
-            $style_title_color = $title_color;
+            // Lifted off a dark background in the dark theme, as the titles of the blocks
+            $style_title_color = Metademand::toThemedForeground($title_color) ?: $title_color;
         }
         if (!empty($meta->fields['background_color'])) {
             $background_color = $meta->fields['background_color'];
         }
         $background_color = Metademand::toThemedBackground($background_color);
         $icon_color = "color:color-mix(in srgb, transparent, "
-            . (Metademand::getIconColor($meta->fields) ?: $title_color)
+            . (Metademand::toThemedForeground(Metademand::getIconColor($meta->fields) ?: $title_color) ?: $title_color)
             . " var(--tblr-link-opacity, 100%))";
 
         // Its own icon, unless a Font Awesome one: then the one configured for its type
@@ -1635,7 +1636,7 @@ class Wizard extends CommonDBTM
     {
         $floppy = 'ti ti-device-floppy';
         $next   = ['before' => '', 'label' => __('Next', 'metademands'), 'after' => 'ti ti-chevron-right'];
-        $post   = ['before' => $floppy, 'label' => _x('button', 'Save & Post', 'metademands'), 'after' => ''];
+        $post   = ['before' => 'ti ti-sparkles', 'label' => _x('button', 'Save & Post', 'metademands'), 'after' => ''];
         $has_childs = count(MetademandTask::getChildMetademandsToCreate($metademands->fields['id'])) > 0;
         $is_order   = $metademands->fields['is_order'] == 1;
 

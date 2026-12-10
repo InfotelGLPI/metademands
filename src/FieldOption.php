@@ -967,8 +967,10 @@ class FieldOption extends CommonDBChild
 
         if (isset($_POST['check_value'])) {
             $params['check_value'] = $_POST['check_value'];
-            // Not posted by the "Add" shortcut of a value without option
-            $params['check_type_value'] = $_POST['check_type_value'] ?? $params['check_type_value'];
+            // Not posted by the "Add" shortcut of a value without option: that value is a
+            // value to check (1), not a regex; left at 0, the lists offering both (dropdown,
+            // dropdown_meta…) showed no value selector and the shortcut lost its value
+            $params['check_type_value'] = $_POST['check_type_value'] ?? ($params['check_type_value'] ?: 1);
             if (isset($_POST['is_negated'])) {
                 $params['is_negated'] = (int) $_POST['is_negated'];
             }

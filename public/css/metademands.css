@@ -41,8 +41,8 @@
 }
 
 :root[data-glpi-theme-dark="1"] {
-    --md-dark-bg-mix: 80%;
-    --md-dark-fg-mix: 55%;
+    --md-dark-bg-mix: 88%;
+    --md-dark-fg-mix: 60%;
     --md-invalid-bg: color-mix(in srgb, #dc3545, var(--tblr-bg-surface) 72%);
     --md-stripe: rgba(255, 255, 255, .06);
 }
@@ -1274,6 +1274,215 @@ select.chained-select {
     color: var(--tblr-success);
 }
 
+/* Rounded look of the wizard: soft cards, tinted block headers, segmented yes / no, radio
+   cards, roomy inputs and pill buttons. Colours from the Tabler variables only, so the GLPI
+   palette and the dark theme apply; texts and tints take the link colour, readable in every
+   palette, where the primary one may be pale (lightblue, auror). */
+.md-wizard-layout [bloc-id^="bloc"].card {
+    border-radius: 1.25rem;
+    overflow: hidden;
+}
+
+/* Information of the form (Fields/Forminformation.php): only its alert, without the card
+   around it (nor the background colour of the metademand, inline) */
+.md-wizard-layout [bloc-id^="bloc"][data-md-form-information].card {
+    border: 0;
+    background: transparent !important;
+    box-shadow: none;
+}
+
+.md-wizard-layout [bloc-id^="bloc"][data-md-form-information] > .card-body {
+    padding: 0;
+}
+
+/* The row of fields carries the background colour of the metademand and a padding, inline
+   (templates/wizard/block_content.html.twig) */
+.md-wizard-layout [bloc-id^="bloc"][data-md-form-information] > .card-body > .row {
+    padding: 0 !important;
+    background: transparent !important;
+}
+
+.md-wizard-layout [bloc-id^="bloc"][data-md-form-information] .alert.md-info {
+    margin-bottom: 0;
+}
+
+.md-wizard-layout [bloc-id^="bloc"][data-md-form-information] [id-field].md-bottom {
+    margin-bottom: 0;
+}
+
+/* Header of a block: tinted (over the inline surface colour of
+   templates/fields/field_display_titleblock.html.twig); the line under it keeps the colour
+   chosen by the designer (inline !important). Mandatory fields badge on the right (added by
+   public/scripts/wizard_layout.js). */
+.md-wizard-layout .md-block-header {
+    background-color: color-mix(in srgb, var(--tblr-link-color, var(--tblr-primary)) 6%, var(--tblr-bg-surface)) !important;
+    border-bottom: 1px solid var(--tblr-border-color);
+    padding: 1.1rem 1.75rem;
+}
+
+.md-wizard-layout .md-block-header > .card-title {
+    font-size: 1.15rem;
+}
+
+/* The title keeps the colour of the designer, in bold (font-weight inline without !important) */
+.md-wizard-layout .md-block-header > .card-title > span {
+    font-weight: 700 !important;
+}
+
+.md-wizard-layout .md-block-header > .md-block-meta {
+    margin-right: 2rem;
+    padding: .25rem .75rem;
+    border: 1px solid var(--tblr-border-color);
+    border-radius: 999px;
+    background: var(--tblr-bg-surface);
+    font-size: .75rem;
+    font-weight: var(--tblr-font-weight-medium, 500);
+    line-height: 1.4;
+}
+
+/* Yes / no field of the "buttons" display as a card: label and help on the left, the answer
+   on the right. The card is drawn by a pseudo-element inside the gutters of the column. */
+.md-wizard-layout [id-field]:has(> .md-yesno) {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 1.5rem;
+    padding: .9rem calc(var(--tblr-gutter-x, 1.5rem) * .5 + 1.5rem);
+}
+
+.md-wizard-layout [id-field]:has(> .md-yesno)::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 calc(var(--tblr-gutter-x, 1.5rem) * .5);
+    border: 1px solid var(--tblr-border-color);
+    border-radius: 1rem;
+    background: var(--tblr-bg-surface);
+}
+
+.md-wizard-layout [id-field]:has(> .md-yesno) > .metademand-label {
+    grid-column: 1;
+    grid-row: 1;
+    padding-bottom: 0;
+    font-size: 1.05rem;
+}
+
+.md-wizard-layout [id-field]:has(> .md-yesno) > .md-field-help {
+    grid-column: 1;
+    grid-row: 2;
+    margin-top: .25rem;
+}
+
+.md-wizard-layout [id-field]:has(> .md-yesno) > .md-yesno {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+}
+
+/* Without help under the label, a single row: the label centred with the answer */
+.md-wizard-layout [id-field]:has(> .md-yesno):not(:has(> .md-field-help)) > .md-yesno {
+    grid-row: 1;
+}
+
+/* Segmented yes / no: a rounded track, the chosen answer filled with the primary colour */
+.md-wizard-layout .md-yesno {
+    gap: .2rem;
+    padding: .2rem;
+    border: 1px solid transparent;
+    border-radius: .75rem;
+    background: color-mix(in srgb, var(--tblr-body-color) 7%, var(--tblr-bg-surface));
+}
+
+.md-wizard-layout .md-yesno .btn {
+    min-width: 3.5rem;
+    margin: 0 !important;
+    padding: .3rem .85rem;
+    border: 0;
+    border-radius: .55rem !important;
+    font-size: .8rem;
+    background: transparent;
+    color: var(--tblr-secondary);
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.md-wizard-layout .md-yesno .btn:hover {
+    background: color-mix(in srgb, var(--tblr-body-color) 6%, transparent);
+    color: var(--tblr-body-color);
+}
+
+.md-wizard-layout .md-yesno .btn.active,
+.md-wizard-layout .md-yesno .btn.active:hover {
+    background: var(--tblr-primary);
+    color: var(--tblr-primary-fg, #fff);
+}
+
+.md-wizard-layout .md-yesno.is-invalid {
+    border-color: var(--tblr-danger);
+}
+
+/* Radio field of the block display (templates/fields/field_radio.html.twig): rounded cards,
+   the radio on the left of the label */
+.md-wizard-layout .form-selectgroup-boxes .form-selectgroup-label {
+    padding: .8rem 1.25rem !important;
+    border: 1px solid var(--tblr-border-color);
+    border-radius: 1rem;
+    /* White when not chosen (the surface of the theme in dark mode) */
+    background: var(--tblr-bg-surface);
+    color: var(--tblr-body-color);
+    font-size: .875rem;
+    cursor: pointer;
+}
+
+.md-wizard-layout .form-selectgroup-boxes .form-selectgroup-label > .ms-auto {
+    order: -1;
+    margin: 0 1rem 0 0 !important;
+}
+
+/* Icon of an option: smaller than the 3em / fa-2x of the template */
+.md-wizard-layout .form-selectgroup-boxes .form-selectgroup-label .ti,
+.md-wizard-layout .form-selectgroup-boxes .form-selectgroup-label .fas {
+    font-size: 1.25rem !important;
+}
+
+.md-wizard-layout .form-selectgroup-boxes .form-selectgroup-label .form-check-input {
+    margin: 0;
+}
+
+.md-wizard-layout .form-selectgroup-boxes .form-selectgroup-label:has(.form-check-input:checked) {
+    border-color: var(--tblr-link-color, var(--tblr-primary));
+    background: color-mix(in srgb, var(--tblr-link-color, var(--tblr-primary)) 6%, var(--tblr-bg-surface));
+}
+
+/* Text inputs and text areas: roomy and rounded (not the inputs of a group, as a date) */
+.md-wizard-layout [id-field] > input.form-control,
+.md-wizard-layout [id-field] > textarea.form-control {
+    min-height: 3rem;
+    padding: .8rem 1.1rem;
+    border-radius: .5rem;
+}
+
+.md-wizard-layout [id-field] > .select2-container .select2-selection {
+    border-radius: .5rem;
+}
+
+/* Actions: pill buttons, the icon set apart from the label */
+.md-wizard[data-md-wizard-layout] .form-sc-group #prevBtn,
+.md-wizard[data-md-wizard-layout] .form-sc-group #nextBtn,
+.md-wizard[data-md-wizard-layout] .form-sc-group #nextBtn2 {
+    gap: .5rem;
+    padding: .75rem 1.5rem;
+    border-radius: .5rem;
+    font-size: 1rem !important;
+    font-weight: 600;
+}
+
+.md-wizard[data-md-wizard-layout] .form-sc-group #nextBtn > .ti,
+.md-wizard[data-md-wizard-layout] .form-sc-group #nextBtn2 > .ti {
+    font-size: 1.25em;
+}
+
 /* Title of the form (templates/wizard/metademand_title.html.twig) */
 .md-title-card .card-body {
     padding: 1rem 1.25rem;
@@ -1708,6 +1917,12 @@ select.chained-select {
     display: none;
 }
 
+/* Dark theme: the colours the rich text carries inline (picked, or pasted along with the
+   text, mostly black) are dropped for the readable one of the box */
+:root[data-glpi-theme-dark="1"] .alert.md-info .md-info-body [style*="color"] {
+    color: inherit !important;
+}
+
 .alert.md-info .md-info-body {
     flex: 1 1 auto;
     min-width: 0;
@@ -2010,7 +2225,8 @@ select.chained-select {
 .md-wizard[data-md-wizard-layout] .form-sc-group #nextBtn[data-md-title-kind="submit"] {
     background: var(--tblr-success);
     border-color: var(--tblr-success);
-    color: var(--tblr-success-fg, #fff);
+    /* White on the green: --tblr-success-fg is the light colour of the theme, a grey in dark mode */
+    color: #fff;
 }
 
 /* Yes / no field of the "buttons" display (Fields\Yesno::BUTTONS_DISPLAY), in the wizard and
