@@ -260,6 +260,16 @@ class Url extends CommonDBTM
         return $field['value'];
     }
 
+    /**
+     * @param string $value plain text value of the field
+     *
+     * @return bool true when the value is an absolute http or https URL
+     */
+    public static function isLinkableUrl(string $value): bool
+    {
+        return preg_match('~^https?://[^\s<>"\']+$~i', $value) === 1;
+    }
+
     public static function displayFieldItems(
         &$result,
         $formatAsTable,
@@ -274,14 +284,22 @@ class Url extends CommonDBTM
         $result[$field['rank']]['display'] = true;
         if ($field['value'] != 0) {
             // Label and getFieldValue() are plain text: the template escapes both.
+            $value = (string) self::getFieldValue($field);
+            $cell  = [
+                'label'   => (string) $label,
+                'value'   => $value,
+                'colspan' => $colspan,
+            ];
+            // Clickable only for an http(s) URL: the value comes from the requester, so
+            // javascript:, data: and the like stay plain text. The template escapes the
+            // URL in the href and in the anchor text.
+            if (self::isLinkableUrl($value)) {
+                $cell['link'] = true;
+            }
             $result[$field['rank']]['content'] .= Field::renderContentCells(
                 (bool) $formatAsTable,
                 (string) $title_style,
-                [[
-                    'label'   => (string) $label,
-                    'value'   => (string) self::getFieldValue($field),
-                    'colspan' => $colspan,
-                ]],
+                [$cell],
             );
         }
 
