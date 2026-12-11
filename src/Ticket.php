@@ -31,6 +31,8 @@ namespace GlpiPlugin\Metademands;
 
 use CommonDBTM;
 use Glpi\Form\Form;
+use Glpi\Security\ContentSecurityPolicy\CspState;
+use Glpi\Security\ContentSecurityPolicy\NonceContext;
 use Group_Ticket;
 use Html;
 use RequestType;
@@ -92,6 +94,22 @@ class Ticket extends CommonDBTM
             $myticket->input['itilcategories_id'] = $_REQUEST['itilcategories_id'];
 
             if ($url = Metademand::redirectForm($myticket, 'show')) {
+                if (strtolower((string) ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '')) === 'xmlhttprequest') {
+                    // The ticket form is reloaded by an XHR when the category changes: the
+                    // browser would follow a 302 inside that request and the whole wizard page
+                    // (header and menu included) would be injected in the form. Ask the page to
+                    // navigate instead. JSON_HEX_TAG / JSON_HEX_AMP neutralize a closing
+                    // </script> sequence in the destination.
+                    $dest = json_encode($url, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES);
+                    $nonce = '';
+                    if (class_exists(CspState::class) && CspState::isEnabled()) {
+                        $nonce = NonceContext::getServiceInstance()->getNonce();
+                    }
+                    echo "<script type='text/javascript'"
+                        . ($nonce !== '' ? " nonce='" . htmlspecialchars($nonce, ENT_QUOTES, 'UTF-8') . "'" : '')
+                        . ">window.location = " . $dest . ";</script>";
+                    return;
+                }
                 // Throws a RedirectException, turned into a 302 by the kernel: no inline
                 // script, and no exit() cutting the request short.
                 Html::redirect($url);
