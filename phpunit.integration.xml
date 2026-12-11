@@ -13,6 +13,7 @@
          <file>tests/MailTaskTest.php</file>
          <file>tests/ChildTicketBlocksTest.php</file>
          <file>tests/TicketContentCellsTest.php</file>
+         <file>tests/TicketRedirectTest.php</file>
          <file>tests/InterticketFollowupTest.php</file>
          <file>tests/MetademandAvailabilityTest.php</file>
          <file>tests/LinkedTicketsSonsTest.php</file>

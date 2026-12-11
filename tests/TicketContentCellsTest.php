@@ -122,6 +122,42 @@ class TicketContentCellsTest extends DbTestCase
     }
 
     /**
+     * An http(s) URL is rendered as a clickable link, escaped in the href and in the anchor text.
+     */
+    public function testUrlIsClickable(): void
+    {
+        $content = $this->renderContent(Url::class, 'Label', 'https://example.org/path?a=1&b=2');
+
+        $this->assertStringContainsString('<a href="https://example.org/path?a=1&amp;b=2"', $content);
+        $this->assertStringContainsString('>https://example.org/path?a=1&amp;b=2</a>', $content);
+    }
+
+    /**
+     * Any other value (javascript:, data:, markup...) stays plain text, never a link.
+     */
+    #[DataProvider('provideNotLinkableUrls')]
+    public function testUrlNotClickable(string $value): void
+    {
+        $content = $this->renderContent(Url::class, 'Label', $value);
+
+        $this->assertStringNotContainsString('<a ', $content);
+        $this->assertStringNotContainsString('href', $content);
+    }
+
+    /**
+     * @return array<string, array{0: string}>
+     */
+    public static function provideNotLinkableUrls(): array
+    {
+        return [
+            'javascript' => ['javascript:alert(1)'],
+            'data'       => ['data:text/html,<b>x</b>'],
+            'no scheme'  => ['example.org'],
+            'markup'     => ['https://example.org/"><img src=x>'],
+        ];
+    }
+
+    /**
      * Textarea keeps its rich-text value but drops what the core sanitizer drops.
      */
     public function testTextareaBlockSanitizesItsValue(): void
