@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: GLPI - Metademands plugin\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 07:41+0000\n"
+"POT-Creation-Date: 2026-12-11 09:13+0000\n"
 "PO-Revision-Date: 2019-02-25 10:32+0000\n"
 "Last-Translator: Soporte Infraestructura Standby, 2023\n"
 "Language-Team: Spanish (Ecuador) (https://app.transifex.com/infotelGLPI/"
@@ -2054,7 +2054,7 @@ msgstr[2] "Enlace con metademandas"
 msgid "Linked opened tickets"
 msgstr "Tickets abiertos vinculados"
 
-#: src/Ticket.php:58
+#: src/Ticket.php:60
 msgid "Linked ticket"
 msgstr "Ticket vinculado"
 
@@ -3545,7 +3545,7 @@ msgstr ""
 msgid "The rules of the escalade plugin will not be taken into account."
 msgstr ""
 
-#: src/Ticket.php:307
+#: src/Ticket.php:325
 msgid ""
 "The ticket cannot be resolved or closed until all child tickets are not "
 "resolved"

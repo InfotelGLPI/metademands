@@ -13,7 +13,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 07:41+0000\n"
+"POT-Creation-Date: 2026-12-11 09:13+0000\n"
 "PO-Revision-Date: 2019-02-25 10:32+0000\n"
 "Last-Translator: Xavier CAILLAUD <thetsmr@gmail.com>, 2026\n"
 "Language-Team: French (France) (https://app.transifex.com/infotelGLPI/teams/"
@@ -2126,7 +2126,7 @@ msgstr[2] "Lier à des méta-demandes"
 msgid "Linked opened tickets"
 msgstr "Tickets ouverts associés"
 
-#: src/Ticket.php:58
+#: src/Ticket.php:60
 msgid "Linked ticket"
 msgstr "Ticket lié"
 
@@ -3657,7 +3657,7 @@ msgstr ""
 msgid "The rules of the escalade plugin will not be taken into account."
 msgstr "Les règles du plugin Escalade ne seront pas prises en compte."
 
-#: src/Ticket.php:307
+#: src/Ticket.php:325
 msgid ""
 "The ticket cannot be resolved or closed until all child tickets are not "
 "resolved"
