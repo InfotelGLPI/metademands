@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: GLPI - Metademands plugin 2.7.2\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 07:41+0000\n"
+"POT-Creation-Date: 2026-12-11 09:13+0000\n"
 "PO-Revision-Date: 2020-10-12 18:05+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -2000,7 +2000,7 @@ msgstr[1] "Link with metademands"
 msgid "Linked opened tickets"
 msgstr ""
 
-#: src/Ticket.php:58
+#: src/Ticket.php:60
 msgid "Linked ticket"
 msgstr "Linked ticket"
 
@@ -3473,7 +3473,7 @@ msgstr ""
 msgid "The rules of the escalade plugin will not be taken into account."
 msgstr ""
 
-#: src/Ticket.php:307
+#: src/Ticket.php:325
 msgid ""
 "The ticket cannot be resolved or closed until all child tickets are not "
 "resolved"
