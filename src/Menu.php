@@ -79,6 +79,9 @@ class Menu extends CommonDBTM
             $menu['links']['template'] = '/plugins/metademands/front/setup.templates.php?add=0';
             $image                 = "<i class='ti ti-upload' title='" . __s('Import metademands', 'metademands') . "'></i>&nbsp;" . __s('Import metademands', 'metademands');
             $menu['links'][$image] = Export::getFormURL(false) . "?import_form=1";
+
+            $image                 = "<i class='" . TextAssistant::getIcon() . "' title='" . __s('Text assistant', 'metademands') . "'></i>&nbsp;" . __s('Text assistant', 'metademands');
+            $menu['links'][$image] = TextAssistant::getFormURL(false);
         }
 
         if ((Session::haveRight(Metademand::$rightname, READ)

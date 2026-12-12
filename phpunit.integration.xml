@@ -94,6 +94,7 @@
         <file>tests/SecurityReport3FixesTest.php</file>
         <file>tests/ReadonlyPresetTest.php</file>
         <file>tests/StepRoutingTest.php</file>
+        <file>tests/TextAssistantTest.php</file>
       </testsuite>
    </testsuites>
 </phpunit>

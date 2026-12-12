@@ -1,0 +1,256 @@
+{#
+ # -------------------------------------------------------------------------
+ # metademands plugin for GLPI
+ # Copyright (C) 2018-2026 by the metademands Development Team.
+ #
+ # https://github.com/InfotelGLPI/metademands
+ # -------------------------------------------------------------------------
+ #
+ # LICENSE
+ #
+ # This file is part of metademands.
+ #
+ # metademands is free software; you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation; either version 3 of the License, or
+ # (at your option) any later version.
+ #
+ # metademands is distributed in the hope that it will be useful,
+ # but WITHOUT ANY WARRANTY; without even the implied warranty of
+ # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ # GNU General Public License for more details.
+ #
+ # You should have received a copy of the GNU General Public License
+ # along with metademands. If not, see <http://www.gnu.org/licenses/>.
+ # --------------------------------------------------------------------------
+ #}
+
+{#
+ # Text assistant: description of the form, then preview of the blocks and fields found by the AI
+ # provider of the glpiai plugin, then creation (TextAssistant).
+ #
+ # Expected context:
+ #  - target:         form action URL
+ #  - available:      whether the AI provider can be called
+ #  - metademand:     meta-demand receiving the new blocks, null for a new meta-demand
+ #  - input:          posted values (name, object_to_create, type, is_recursive, description)
+ #  - object_types:   object to create => name
+ #  - ticket_types:   ticket type => name
+ #  - max_length:     longest description
+ #  - first_rank:     number of the first new block
+ #  - structure:      analyzed structure, null before the analysis
+ #  - structure_json: the same, posted back by the creation
+ #  - type_names:     type of the assistant => name
+ #  - warnings, errors
+ #}
+
+{% set rand = random() %}
+
+<form name="text_assistant_form" method="post" action="{{ target }}">
+    {% if metademand is not null %}
+        <input type="hidden" name="plugin_metademands_metademands_id" value="{{ metademand.getID() }}">
+    {% endif %}
+
+    <div class="card mt-2">
+        <div class="card-header">
+            <h5 class="card-title">
+                <i class="ti ti-sparkles me-1"></i>
+                {% if metademand is not null %}
+                    {{ __('Add blocks described in plain words', 'metademands') }}
+                    &mdash; <a href="{{ metademand.getLinkURL() }}">{{ metademand.getName() }}</a>
+                {% else %}
+                    {{ __('Create a meta-demand described in plain words', 'metademands') }}
+                {% endif %}
+            </h5>
+        </div>
+        <div class="card-body">
+            {% if not available and glpiai_active %}
+                <div class="alert alert-info mb-3">
+                    {{ __('The AI cannot be used: it needs an active and configured default provider in the glpiai plugin, and a profile with access to its features. Describe the form with the syntax below.', 'metademands') }}
+                </div>
+            {% endif %}
+
+            {% for error in errors %}
+                <div class="alert alert-danger mb-2">{{ error }}</div>
+            {% endfor %}
+
+            {% if metademand is null %}
+                <div class="row mb-2">
+                    <label class="col-form-label col-sm-3" for="ta_name_{{ rand }}">{{ __('Name') }}</label>
+                    <div class="col-sm-9">
+                        <input class="form-control" type="text" id="ta_name_{{ rand }}" name="name" maxlength="255"
+                               value="{{ input.name ?? '' }}"
+                               placeholder="{{ __('Leave empty to use the name suggested by the assistant', 'metademands') }}">
+                    </div>
+                </div>
+                <div class="row mb-2">
+                    <label class="col-form-label col-sm-3" for="ta_object_{{ rand }}">{{ __('Object to create', 'metademands') }}</label>
+                    <div class="col-sm-3">
+                        <select class="form-select" id="ta_object_{{ rand }}" name="object_to_create">
+                            {% for key, label in object_types %}
+                                <option value="{{ key }}" {{ (input.object_to_create ?? 'Ticket') == key ? 'selected' : '' }}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <label class="col-form-label col-sm-2" for="ta_type_{{ rand }}">{{ __('Type') }}</label>
+                    <div class="col-sm-4">
+                        <select class="form-select" id="ta_type_{{ rand }}" name="type">
+                            {% for key, label in ticket_types %}
+                                <option value="{{ key }}" {{ (input.type ?? 2) == key ? 'selected' : '' }}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                        <div class="form-text">{{ __('Used for the tickets only', 'metademands') }}</div>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-9 offset-sm-3">
+                        <div class="form-check">
+                            <input type="hidden" name="is_recursive" value="0">
+                            <input class="form-check-input" type="checkbox" id="ta_recursive_{{ rand }}" name="is_recursive" value="1"
+                                   {{ (input.is_recursive ?? 0) ? 'checked' : '' }}>
+                            <label class="form-check-label" for="ta_recursive_{{ rand }}">{{ __('Child entities') }}</label>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <p class="text-muted">
+                    {{ __('The new blocks are added after the existing ones, from block %d.', 'metademands')|format(first_rank) }}
+                </p>
+            {% endif %}
+
+            {% if available %}
+                <div class="mb-3">
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="mode" id="ta_mode_ai_{{ rand }}" value="{{ mode_ai }}" {{ mode == mode_ai ? 'checked' : '' }}>
+                        <label class="form-check-label" for="ta_mode_ai_{{ rand }}">
+                            <i class="ti ti-sparkles"></i> {{ __('Plain words, read by the AI', 'metademands') }}
+                        </label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="mode" id="ta_mode_syntax_{{ rand }}" value="{{ mode_syntax }}" {{ mode == mode_syntax ? 'checked' : '' }}>
+                        <label class="form-check-label" for="ta_mode_syntax_{{ rand }}">
+                            <i class="ti ti-list-details"></i> {{ __('Syntax of the assistant, without AI', 'metademands') }}
+                        </label>
+                    </div>
+                </div>
+            {% else %}
+                <input type="hidden" name="mode" value="{{ mode_syntax }}">
+            {% endif %}
+
+            <div class="mb-2">
+                <label class="form-label" for="ta_description_{{ rand }}">{{ __('Description of the form', 'metademands') }}</label>
+                <textarea class="form-control font-monospace" id="ta_description_{{ rand }}" name="description" rows="10"
+                          maxlength="{{ max_length }}"
+                          placeholder="{{ mode == mode_ai
+                              ? __('Example: two blocks. The first one, Identity, has the mandatory text fields Last name and First name, and a dropdown list Department with the values HR, Accounting and IT. The second one, Equipment, asks whether a laptop is needed and the arrival date.', 'metademands')
+                              : syntax_example }}"
+                >{{ input.description ?? '' }}</textarea>
+                {% if available %}
+                    <div class="form-text">
+                        {{ __('With the AI, the description is sent to the provider configured in the glpiai plugin. Do not write personal data in it.', 'metademands') }}
+                    </div>
+                {% endif %}
+            </div>
+
+            <details class="mt-2" {{ mode == mode_syntax and structure is null ? 'open' : '' }}>
+                <summary>{{ __('Syntax of the assistant', 'metademands') }}</summary>
+                <div class="mt-2 small">
+                    <ul class="mb-2">
+                        <li>{{ __('One line per block or field. Empty lines are ignored.', 'metademands') }}</li>
+                        <li>{{ __('A block starts with « Bloc » (or « Block », or « # »), followed by its title.', 'metademands') }}</li>
+                        <li>{{ __('A field starts with « - », then its type and its label. A final « * » makes it mandatory.', 'metademands') }}</li>
+                        <li>{{ __('The values of a choice follow « : », separated by commas. Add « (défaut) » after a value to select it by default.', 'metademands') }}</li>
+                        <li>{{ __('A comment shown under the field follows « | ».', 'metademands') }}</li>
+                        <li>{{ __('« Nom : » before the first block gives the name of the meta-demand.', 'metademands') }}</li>
+                    </ul>
+                    <table class="table table-sm w-auto">
+                        <thead>
+                            <tr><th>{{ __('Type') }}</th><th>{{ __('Words', 'metademands') }}</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for type, words in syntax_words %}
+                                <tr>
+                                    <td>{{ type_names[type] ?? type }}</td>
+                                    <td><code>{{ words|join(', ') }}</code></td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </details>
+        </div>
+        <div class="card-footer text-center">
+            <button type="submit" name="analyze" value="1" class="btn {{ structure is null ? 'btn-primary' : 'btn-outline-secondary' }}">
+                <i class="ti ti-sparkles"></i>
+                <span>{{ structure is null ? __('Analyze', 'metademands') : __('Analyze again', 'metademands') }}</span>
+            </button>
+        </div>
+    </div>
+
+    {% if structure is not null and structure.blocks|length > 0 %}
+        <input type="hidden" name="structure" value="{{ structure_json }}">
+
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="card-title">{{ __('Preview', 'metademands') }}</h5>
+                {% if metademand is null and structure.name is not empty %}
+                    <span class="ms-3 text-muted">{{ __('Suggested name: %s', 'metademands')|format(structure.name) }}</span>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                {% for warning in warnings %}
+                    <div class="alert alert-warning mb-2">{{ warning }}</div>
+                {% endfor %}
+
+                {% for block in structure.blocks %}
+                    <h6 class="mt-3">
+                        <span class="badge bg-secondary-lt me-1">{{ __('Block %d', 'metademands')|format(first_rank + loop.index0) }}</span>
+                        {{ block.title is not empty ? block.title : __('(no title)', 'metademands') }}
+                    </h6>
+                    {% if block.fields|length > 0 %}
+                        <table class="table table-sm table-hover">
+                            <thead>
+                                <tr>
+                                    <th>{{ __('Label') }}</th>
+                                    <th>{{ __('Type') }}</th>
+                                    <th class="text-center">{{ __('Mandatory') }}</th>
+                                    <th>{{ __('Values', 'metademands') }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for field in block.fields %}
+                                    <tr>
+                                        <td>
+                                            {{ field.label }}
+                                            {% if field.help is not empty %}
+                                                <div class="text-muted small">{{ field.help }}</div>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ type_names[field.type] ?? field.type }}</td>
+                                        <td class="text-center">
+                                            {% if field.mandatory %}<i class="ti ti-check" title="{{ __('Yes') }}"></i>{% endif %}
+                                        </td>
+                                        <td>
+                                            {% for value in field.values %}
+                                                <span class="badge {{ value in field.default_values ? 'bg-primary-lt' : 'bg-secondary-lt' }} me-1"
+                                                      {% if value in field.default_values %}title="{{ __('Default value') }}"{% endif %}>{{ value }}</span>
+                                            {% endfor %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    {% else %}
+                        <p class="text-muted">{{ __('Block title only', 'metademands') }}</p>
+                    {% endif %}
+                {% endfor %}
+            </div>
+            <div class="card-footer text-center">
+                <button type="submit" name="create" value="1" class="btn btn-primary">
+                    <i class="ti ti-plus"></i>
+                    <span>{{ metademand is not null ? __('Add these blocks', 'metademands') : __('Create the meta-demand', 'metademands') }}</span>
+                </button>
+            </div>
+        </div>
+    {% endif %}
+</form>

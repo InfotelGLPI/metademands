@@ -630,6 +630,7 @@ class Metademand extends CommonDBTM implements ServiceCatalogLeafInterface, Prov
 
         $this->addDefaultFormTab($ong);
         $this->addStandardTab(Field::class, $ong, $options);
+        $this->addStandardTab(TextAssistant::class, $ong, $options);
         // No "Form preview" tab: the "Preview" button of the "Wizard creation" tab opens the
         // form as the requesters fill it, in a new browser tab
         if ($this->getField('step_by_step_mode') == 1) {
