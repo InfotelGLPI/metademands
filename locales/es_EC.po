@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: GLPI - Metademands plugin\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 09:13+0000\n"
+"POT-Creation-Date: 2026-12-12 09:42+0000\n"
 "PO-Revision-Date: 2019-02-25 10:32+0000\n"
 "Last-Translator: Soporte Infraestructura Standby, 2023\n"
 "Language-Team: Spanish (Ecuador) (https://app.transifex.com/infotelGLPI/"
@@ -33,13 +33,13 @@ msgstr ""
 msgid "%1$s / %2$s mandatory fields filled"
 msgstr ""
 
-#: tests/ExportImportSummaryTest.php:297 src/Export.php:2296
+#: src/Export.php:2296 tests/ExportImportSummaryTest.php:297
 #, php-format
 msgid "%1$s attached to no field of the file, not imported: %2$d"
 msgstr ""
 
-#: tests/ExportImportSummaryTest.php:303 tests/ExportImportSummaryTest.php:304
-#: tests/ExportImportSummaryTest.php:305 src/Export.php:2344
+#: src/Export.php:2344 tests/ExportImportSummaryTest.php:303
+#: tests/ExportImportSummaryTest.php:304 tests/ExportImportSummaryTest.php:305
 #, php-format
 msgid "%1$s not found on this GLPI, to set again after the import: %2$s"
 msgstr ""
@@ -61,7 +61,7 @@ msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-#: tests/ExportGlpiFormTest.php:245 src/Export.php:713
+#: src/Export.php:713 tests/ExportGlpiFormTest.php:245
 #, php-format
 msgid ""
 "%d destination exported without its conditions, its child ticket always "
@@ -97,7 +97,7 @@ msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-#: tests/ExportImportSummaryTest.php:301 src/Export.php:2315
+#: src/Export.php:2315 tests/ExportImportSummaryTest.php:301
 #, php-format
 msgid "%d link to a child object missing from the file is dropped"
 msgid_plural "%d links to child objects missing from the file are dropped"
@@ -105,7 +105,7 @@ msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-#: tests/ExportImportSummaryTest.php:299 src/Export.php:2304
+#: src/Export.php:2304 tests/ExportImportSummaryTest.php:299
 #, php-format
 msgid "%d link to a field missing from the file is dropped"
 msgid_plural "%d links to fields missing from the file are dropped"
@@ -173,8 +173,8 @@ msgstr[2] ""
 msgid "(6 fields maximum)"
 msgstr ""
 
-#: tests/FreetablePdfTest.php:112 tests/FreetablePdfTest.php:229
 #: src/Fields/Freetable.php:295 src/Fields/Freetable.php:510
+#: tests/FreetablePdfTest.php:112 tests/FreetablePdfTest.php:229
 msgid "(if VAT 20%)"
 msgstr ""
 
@@ -214,7 +214,7 @@ msgstr ""
 msgid "A free number: the blocks already used are refused"
 msgstr ""
 
-#: tests/ExportImportSummaryTest.php:239 src/Export.php:2067
+#: src/Export.php:2067 tests/ExportImportSummaryTest.php:239
 #, php-format
 msgid ""
 "A meta-demand named \"%s\" already exists: the import creates another one"
@@ -224,10 +224,10 @@ msgstr ""
 msgid "A new form has been created"
 msgstr ""
 
+#: src/Step.php:2016 src/Step.php:2237 front/nextGroup.form.php:98
 #: tests/StepRoutingTest.php:1595 tests/StepRoutingTest.php:1736
 #: tests/StepRoutingTest.php:1907 tests/StepRoutingTest.php:1923
 #: tests/StepRoutingTest.php:2102 tests/StepRoutingTest.php:2119
-#: src/Step.php:2016 src/Step.php:2237 front/nextGroup.form.php:98
 msgid "A problem occurred, the form was not sent"
 msgstr "Se ha producido un problema, el formulario no se ha enviado"
 
@@ -254,13 +254,13 @@ msgstr[2] ""
 msgid "Activate supervisor validation"
 msgstr ""
 
-#: ⁨standard input⁩:166 ⁨standard input⁩:173 ⁨standard input⁩:80 ⁨standard input⁩:339
-#: ⁨standard input⁩:343
+#: ⁨standard input⁩:339 ⁨standard input⁩:343 ⁨standard input⁩:166 ⁨standard input⁩:173
+#: ⁨standard input⁩:80
 msgid "Active"
 msgstr ""
 
-#: tests/TaskTreeTest.php:284 src/Task.php:647 src/TaskTree.php:197
-#: src/MetademandTask.php:287
+#: src/Task.php:647 src/TaskTree.php:197 src/MetademandTask.php:287
+#: tests/TaskTreeTest.php:284
 msgid "Active entity"
 msgstr ""
 
@@ -275,11 +275,11 @@ msgstr[2] ""
 msgid "Add"
 msgstr ""
 
-#: ⁨standard input⁩:59 ⁨standard input⁩:170 ⁨standard input⁩:89 ⁨standard input⁩:58
-#: ⁨standard input⁩:70 ⁨standard input⁩:94 ⁨standard input⁩:129 ⁨standard input⁩:38
-#: ⁨standard input⁩:39 ⁨standard input⁩:96 ⁨standard input⁩:98 ⁨standard input⁩:46
-#: ⁨standard input⁩:47 ⁨standard input⁩:63 ⁨standard input⁩:93 ⁨standard input⁩:43
-#: ⁨standard input⁩:67
+#: ⁨standard input⁩:94 ⁨standard input⁩:43 ⁨standard input⁩:46 ⁨standard input⁩:67
+#: ⁨standard input⁩:70 ⁨standard input⁩:89 ⁨standard input⁩:63 ⁨standard input⁩:170
+#: ⁨standard input⁩:93 ⁨standard input⁩:38 ⁨standard input⁩:39 ⁨standard input⁩:96
+#: ⁨standard input⁩:98 ⁨standard input⁩:47 ⁨standard input⁩:58 ⁨standard input⁩:129
+#: ⁨standard input⁩:59
 msgctxt "button"
 msgid "Add"
 msgstr ""
@@ -288,7 +288,7 @@ msgstr ""
 msgid "Add a child object"
 msgstr ""
 
-#: ⁨standard input⁩:76 ⁨standard input⁩:32
+#: ⁨standard input⁩:32 ⁨standard input⁩:76
 msgid "Add a field"
 msgstr "Añadir un campo"
 
@@ -348,7 +348,7 @@ msgstr ""
 msgid "Add language"
 msgstr ""
 
-#: tests/WizardTemplatesTest.php:254 src/Wizard.php:1646 src/Wizard.php:1655
+#: src/Wizard.php:1646 src/Wizard.php:1655 tests/WizardTemplatesTest.php:254
 msgctxt "button"
 msgid "Add to basket"
 msgstr "Añadir a la cesta"
@@ -456,7 +456,7 @@ msgstr ""
 msgid "Are you sure you want to delete this field ?"
 msgstr ""
 
-#: ⁨standard input⁩:359 ⁨standard input⁩:102 ⁨standard input⁩:69
+#: ⁨standard input⁩:102 ⁨standard input⁩:69 ⁨standard input⁩:359
 msgid "Are you sure you want to delete this item?"
 msgstr ""
 
@@ -472,8 +472,8 @@ msgstr ""
 msgid "Assign the ticket to these technicians groups"
 msgstr ""
 
-#: ⁨standard input⁩:182 ⁨standard input⁩:187 ⁨standard input⁩:55 ⁨standard input⁩:103
-#: ⁨standard input⁩:169
+#: ⁨standard input⁩:182 ⁨standard input⁩:103 ⁨standard input⁩:169 ⁨standard input⁩:55
+#: ⁨standard input⁩:187
 msgid "Assigned to"
 msgstr ""
 
@@ -488,7 +488,7 @@ msgstr[2] "Formas asociadas"
 msgid "Attribute"
 msgstr ""
 
-#: ⁨standard input⁩:40 ⁨standard input⁩:62
+#: ⁨standard input⁩:62 ⁨standard input⁩:40
 msgid "Attribute ticket to "
 msgstr "Atributo ticket a"
 
@@ -520,11 +520,11 @@ msgstr "Vincular al valor de esta casilla"
 msgid "Blank Template"
 msgstr ""
 
-#: tests/ExportImportSummaryTest.php:231 src/FieldOption.php:1691
-#: src/Field.php:940 src/Field.php:1156 src/Field.php:3489 src/Export.php:2419
-#: src/Wizard.php:1972 src/Step.php:1025 src/Step.php:1079 ⁨standard input⁩:263
-#: ⁨standard input⁩:167 ⁨standard input⁩:174 ⁨standard input⁩:213 ⁨standard input⁩:380
-#: ⁨standard input⁩:44 ⁨standard input⁩:66 ⁨standard input⁩:39
+#: src/Step.php:1025 src/Step.php:1079 src/Wizard.php:1972 src/Export.php:2419
+#: src/Field.php:940 src/Field.php:1156 src/Field.php:3489
+#: src/FieldOption.php:1691 tests/ExportImportSummaryTest.php:231
+#: ⁨standard input⁩:44 ⁨standard input⁩:167 ⁨standard input⁩:174 ⁨standard input⁩:213
+#: ⁨standard input⁩:380 ⁨standard input⁩:66 ⁨standard input⁩:263 ⁨standard input⁩:39
 #, fuzzy
 msgid "Block"
 msgid_plural "Blocks"
@@ -569,15 +569,15 @@ msgstr ""
 msgid "Block %d has no field"
 msgstr ""
 
-#: src/Task.php:707 src/Task.php:1409 src/FieldOption.php:2084
-#: src/FieldOption.php:2134 src/Step.php:993 src/Step.php:1220
-#: src/Step.php:1234 ⁨standard input⁩:42 ⁨standard input⁩:196
+#: src/Step.php:993 src/Step.php:1220 src/Step.php:1234 src/Task.php:707
+#: src/Task.php:1409 src/FieldOption.php:2084 src/FieldOption.php:2134
+#: ⁨standard input⁩:196 ⁨standard input⁩:42
 #, php-format
 msgid "Block %s"
 msgstr "Bloque%s"
 
-#: src/Fields/Dropdownmeta.php:1077 src/Fields/Dropdown.php:771
 #: src/Fields/Radio.php:194 src/Fields/Checkbox.php:187
+#: src/Fields/Dropdown.php:771 src/Fields/Dropdownmeta.php:1077
 msgid "Block display"
 msgstr ""
 
@@ -593,7 +593,7 @@ msgstr ""
 msgid "Block title"
 msgstr "Título del bloque"
 
-#: ⁨standard input⁩:102 ⁨standard input⁩:222 ⁨standard input⁩:193 ⁨standard input⁩:196
+#: ⁨standard input⁩:222 ⁨standard input⁩:193 ⁨standard input⁩:196 ⁨standard input⁩:102
 msgid "Block to use"
 msgstr "Bloque a utilizar"
 
@@ -635,15 +635,15 @@ msgid ""
 "Careful all the lines are not confirm, are you sure you want to continue ?"
 msgstr ""
 
-#: ⁨standard input⁩:165 ⁨standard input⁩:93 ⁨standard input⁩:82 ⁨standard input⁩:46
-#: ⁨standard input⁩:48 ⁨standard input⁩:184 ⁨standard input⁩:54
+#: ⁨standard input⁩:82 ⁨standard input⁩:93 ⁨standard input⁩:54 ⁨standard input⁩:165
+#: ⁨standard input⁩:46 ⁨standard input⁩:48 ⁨standard input⁩:184
 msgid "Category"
 msgid_plural "Categories"
 msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-#: tests/AjaxTemplatesTest.php:132 src/Field.php:1996
+#: src/Field.php:1996 tests/AjaxTemplatesTest.php:132
 msgid "Category of the metademand"
 msgstr "Categoría de la metademanda"
 
@@ -688,7 +688,7 @@ msgstr ""
 msgid "Child Ticket"
 msgstr "Ticket Niño"
 
-#: tests/ExportImportSummaryTest.php:235 src/Task.php:70 src/Export.php:2209
+#: src/Export.php:2209 src/Task.php:70 tests/ExportImportSummaryTest.php:235
 msgid "Child creation"
 msgstr ""
 
@@ -747,14 +747,15 @@ msgstr ""
 msgid "Choose another file"
 msgstr ""
 
-#: tests/StepRoutingTest.php:2522 src/FieldValidation.php:711
+#: src/FieldValidation.php:711 tests/StepRoutingTest.php:2522
 #, php-format
 msgid "Choose who validates the requested items in: %s"
 msgstr ""
 
-#: src/Fields/Dropdownmeta.php:1073 src/Fields/Dropdown.php:763
-#: src/Fields/Yesno.php:185 src/Fields/Dropdownmultiple.php:476
-#: src/Fields/Radio.php:193 src/Fields/Checkbox.php:186 src/Field.php:3600
+#: src/Fields/Dropdownmultiple.php:476 src/Fields/Radio.php:193
+#: src/Fields/Checkbox.php:186 src/Fields/Yesno.php:185
+#: src/Fields/Dropdown.php:763 src/Fields/Dropdownmeta.php:1073
+#: src/Field.php:3600
 msgid "Classic display"
 msgstr "Visualización clásica"
 
@@ -767,8 +768,8 @@ msgctxt "button"
 msgid "Clean form"
 msgstr "formulario limpio"
 
-#: src/Fields/Signature.php:95 ⁨standard input⁩:66 ⁨standard input⁩:234
-#: ⁨standard input⁩:46
+#: src/Fields/Signature.php:95 ⁨standard input⁩:46 ⁨standard input⁩:66
+#: ⁨standard input⁩:234
 msgid "Clear"
 msgstr ""
 
@@ -793,9 +794,9 @@ msgstr ""
 msgid "Click to make the field mandatory or optional"
 msgstr ""
 
-#: ⁨standard input⁩:50 ⁨standard input⁩:55 ⁨standard input⁩:96 ⁨standard input⁩:134
-#: ⁨standard input⁩:124 ⁨standard input⁩:40 ⁨standard input⁩:38 ⁨standard input⁩:39
-#: ⁨standard input⁩:59
+#: ⁨standard input⁩:40 ⁨standard input⁩:96 ⁨standard input⁩:134 ⁨standard input⁩:124
+#: ⁨standard input⁩:55 ⁨standard input⁩:39 ⁨standard input⁩:59 ⁨standard input⁩:38
+#: ⁨standard input⁩:50
 msgid "Close"
 msgstr ""
 
@@ -812,8 +813,8 @@ msgstr ""
 msgid "Coming"
 msgstr "Próximamente"
 
-#: ⁨standard input⁩:46 ⁨standard input⁩:81 ⁨standard input⁩:96 ⁨standard input⁩:113
-#: ⁨standard input⁩:52
+#: ⁨standard input⁩:96 ⁨standard input⁩:52 ⁨standard input⁩:113 ⁨standard input⁩:46
+#: ⁨standard input⁩:81
 msgid "Comment"
 msgstr ""
 
@@ -845,7 +846,7 @@ msgstr ""
 msgid "Complete"
 msgstr ""
 
-#: front/condition.form.php:158 ⁨standard input⁩:48 ⁨standard input⁩:47
+#: front/condition.form.php:158 ⁨standard input⁩:47 ⁨standard input⁩:48
 msgid "Condition"
 msgstr "Condición"
 
@@ -894,7 +895,7 @@ msgstr ""
 msgid "Confirmation"
 msgstr ""
 
-#: ⁨standard input⁩:41 ⁨standard input⁩:48
+#: ⁨standard input⁩:48 ⁨standard input⁩:41
 msgid "Content"
 msgstr ""
 
@@ -916,29 +917,29 @@ msgstr ""
 msgid "Continue metademand"
 msgstr "Continuar metademanda"
 
-#: tests/ExportImportSummaryTest.php:597 src/Export.php:2432
+#: src/Export.php:2432 tests/ExportImportSummaryTest.php:597
 msgid "Contract type of the Resources plugin"
 msgid_plural "Contract types of the Resources plugin"
 msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-#: tests/ExportImportSummaryTest.php:600 src/Export.php:2406
+#: src/Export.php:2406 tests/ExportImportSummaryTest.php:600
 #, php-format
 msgid ""
 "Contract types of the Resources plugin already leading to another meta-"
 "demand here, which they keep leading to: %s"
 msgstr ""
 
-#: tests/ExportImportSummaryTest.php:684 src/Export.php:2412
+#: src/Export.php:2412 tests/ExportImportSummaryTest.php:684
 #, php-format
 msgid ""
 "Contract types of the Resources plugin found by their id, the file coming "
 "from a previous version of the plugin: %s"
 msgstr ""
 
-#: tests/ExportImportSummaryTest.php:649 src/Export.php:2400
-#: src/Export.php:3534
+#: src/Export.php:2400 src/Export.php:3534
+#: tests/ExportImportSummaryTest.php:649
 #, php-format
 msgid ""
 "Contract types of the Resources plugin not found here, their links are not "
@@ -993,7 +994,7 @@ msgstr "Crear tareas"
 msgid "Create tasks (not child tickets)"
 msgstr "Crear tareas (no tickets secundarios)"
 
-#: tests/FormListsTest.php:174 ⁨standard input⁩:37 ⁨standard input⁩:47
+#: tests/FormListsTest.php:174 ⁨standard input⁩:47 ⁨standard input⁩:37
 msgid "Created by"
 msgstr ""
 
@@ -1017,7 +1018,7 @@ msgstr ""
 msgid "Created whatever the answers"
 msgstr ""
 
-#: ⁨standard input⁩:47 ⁨standard input⁩:36 ⁨standard input⁩:48
+#: ⁨standard input⁩:36 ⁨standard input⁩:47 ⁨standard input⁩:48
 msgid "Creation date"
 msgstr ""
 
@@ -1032,7 +1033,7 @@ msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-#: ⁨standard input⁩:321 ⁨standard input⁩:65
+#: ⁨standard input⁩:65 ⁨standard input⁩:321
 msgid "Custom values"
 msgstr "Valores personalizados"
 
@@ -1041,7 +1042,7 @@ msgid "Data imported successfully"
 msgstr ""
 
 #: src/Fields/Date.php:53 src/Freetablefield.php:224 ⁨standard input⁩:63
-#: ⁨standard input⁩:69 ⁨standard input⁩:46 ⁨standard input⁩:47 ⁨standard input⁩:41
+#: ⁨standard input⁩:41 ⁨standard input⁩:47 ⁨standard input⁩:69 ⁨standard input⁩:46
 #, fuzzy
 msgid "Date"
 msgid_plural "Dates"
@@ -1088,8 +1089,8 @@ msgstr "Día mayor o igual que ahora"
 msgid "Default (%s)"
 msgstr ""
 
-#: src/Fields/Yesno.php:169 src/Fields/Dropdownmultiple.php:451
-#: ⁨standard input⁩:36 ⁨standard input⁩:39 ⁨standard input⁩:122 ⁨standard input⁩:60
+#: src/Fields/Dropdownmultiple.php:451 src/Fields/Yesno.php:169
+#: ⁨standard input⁩:60 ⁨standard input⁩:122 ⁨standard input⁩:36 ⁨standard input⁩:39
 msgid "Default value"
 msgid_plural "Default values"
 msgstr[0] "Valor predeterminado"
@@ -1126,20 +1127,20 @@ msgstr "Definir la fecha predeterminada"
 msgid "Define visibility"
 msgstr "Definir la visibilidad"
 
-#: ⁨standard input⁩:44 ⁨standard input⁩:102
+#: ⁨standard input⁩:102 ⁨standard input⁩:44
 msgctxt "button"
 msgid "Delete draft"
 msgstr "Eliminar borrador"
 
-#: ⁨standard input⁩:118 ⁨standard input⁩:40 ⁨standard input⁩:41 ⁨standard input⁩:45
+#: ⁨standard input⁩:45 ⁨standard input⁩:118 ⁨standard input⁩:40 ⁨standard input⁩:41
 msgctxt "button"
 msgid "Delete form"
 msgstr "Borrar formulario"
 
-#: ⁨standard input⁩:86 ⁨standard input⁩:119 ⁨standard input⁩:42 ⁨standard input⁩:361
-#: ⁨standard input⁩:404 ⁨standard input⁩:129 ⁨standard input⁩:103 ⁨standard input⁩:104
-#: ⁨standard input⁩:71 ⁨standard input⁩:146 ⁨standard input⁩:148 ⁨standard input⁩:35
-#: ⁨standard input⁩:153 ⁨standard input⁩:155
+#: ⁨standard input⁩:104 ⁨standard input⁩:129 ⁨standard input⁩:146 ⁨standard input⁩:148
+#: ⁨standard input⁩:35 ⁨standard input⁩:153 ⁨standard input⁩:155 ⁨standard input⁩:86
+#: ⁨standard input⁩:404 ⁨standard input⁩:103 ⁨standard input⁩:71 ⁨standard input⁩:119
+#: ⁨standard input⁩:42 ⁨standard input⁩:361
 msgctxt "button"
 msgid "Delete permanently"
 msgstr ""
@@ -1171,7 +1172,7 @@ msgstr "Demanda \"%s\" añadida con éxito"
 msgid "Demand Progression"
 msgstr "Progresión de la demanda"
 
-#: tests/StepRoutingTest.php:2419 src/Metademand.php:4701
+#: src/Metademand.php:4701 tests/StepRoutingTest.php:2419
 msgid "Demand add failed"
 msgstr "Fallo en la adición de demanda"
 
@@ -1183,8 +1184,8 @@ msgstr "Demanda de seguimiento"
 msgid "Departure date"
 msgstr "Fecha de salida"
 
-#: ⁨standard input⁩:50 ⁨standard input⁩:82 ⁨standard input⁩:47 ⁨standard input⁩:53
-#: ⁨standard input⁩:59 ⁨standard input⁩:41
+#: ⁨standard input⁩:47 ⁨standard input⁩:59 ⁨standard input⁩:53 ⁨standard input⁩:41
+#: ⁨standard input⁩:82 ⁨standard input⁩:50
 msgid "Description"
 msgstr ""
 
@@ -1192,14 +1193,14 @@ msgstr ""
 msgid "Description as a table"
 msgstr ""
 
-#: src/Fields/Basket.php:156 src/Fields/Basket.php:1057
-#: src/Fields/Basket.php:1320 src/Fields/Basket.php:1515
-#: src/MetademandPdf.php:535 src/Basketobject.php:220 src/Basketobject.php:354
+#: src/MetademandPdf.php:535 src/Fields/Basket.php:156
+#: src/Fields/Basket.php:1057 src/Fields/Basket.php:1320
+#: src/Fields/Basket.php:1515 src/Basketobject.php:220 src/Basketobject.php:354
 #: ⁨standard input⁩:38 ⁨standard input⁩:69
 msgid "Designation"
 msgstr ""
 
-#: tests/TaskTreeTest.php:284 src/TaskTree.php:194 src/MetademandTask.php:305
+#: src/TaskTree.php:194 src/MetademandTask.php:305 tests/TaskTreeTest.php:284
 msgid "Destination entity"
 msgstr ""
 
@@ -1220,11 +1221,11 @@ msgstr ""
 msgid "Did you know that there is an FAQ article that may be able to help you?"
 msgstr ""
 
-#: ⁨standard input⁩:302 ⁨standard input⁩:82
+#: ⁨standard input⁩:82 ⁨standard input⁩:302
 msgid "Display field after"
 msgstr "Campo de visualización después de"
 
-#: ⁨standard input⁩:74 ⁨standard input⁩:363
+#: ⁨standard input⁩:363 ⁨standard input⁩:74
 msgid "Display into the basket"
 msgstr "Mostrar en la cesta"
 
@@ -1232,7 +1233,7 @@ msgstr "Mostrar en la cesta"
 msgid "Display metademands list into ServiceCatalog plugin"
 msgstr "Mostrar lista de metademandos en el plugin ServiceCatalog"
 
-#: ⁨standard input⁩:65 ⁨standard input⁩:86
+#: ⁨standard input⁩:86 ⁨standard input⁩:65
 msgid "Display name"
 msgstr ""
 
@@ -1260,8 +1261,8 @@ msgstr ""
 msgid "Display this hidden field"
 msgstr ""
 
-#: ⁨standard input⁩:57 ⁨standard input⁩:76 ⁨standard input⁩:64 ⁨standard input⁩:77
-#: ⁨standard input⁩:46 ⁨standard input⁩:51
+#: ⁨standard input⁩:57 ⁨standard input⁩:76 ⁨standard input⁩:46 ⁨standard input⁩:64
+#: ⁨standard input⁩:77 ⁨standard input⁩:51
 msgid "Display type of the field"
 msgstr "Tipo de visualización del campo"
 
@@ -1278,7 +1279,7 @@ msgctxt "button"
 msgid "Do you want to fix them ?"
 msgstr ""
 
-#: ⁨standard input⁩:156 ⁨standard input⁩:50
+#: ⁨standard input⁩:50 ⁨standard input⁩:156
 msgctxt "button"
 msgid "Do you want to fix them ? Warning you must check your options after!"
 msgstr ""
@@ -1337,7 +1338,7 @@ msgstr "Menú desplegable"
 msgid "Dropdown multiple"
 msgstr "Desplegable múltiple"
 
-#: ⁨standard input⁩:73 ⁨standard input⁩:105
+#: ⁨standard input⁩:105 ⁨standard input⁩:73
 msgid "Dropdown values"
 msgstr ""
 
@@ -1378,7 +1379,7 @@ msgstr ""
 msgid "Edit translation"
 msgstr ""
 
-#: tests/MailTaskTest.php:370 src/MailTask.php:269
+#: src/MailTask.php:269 tests/MailTaskTest.php:370
 msgid "Email sent"
 msgstr ""
 
@@ -1414,23 +1415,23 @@ msgstr ""
 msgid "Enter translation"
 msgstr ""
 
-#: ⁨standard input⁩:62 ⁨standard input⁩:64 ⁨standard input⁩:63 ⁨standard input⁩:126
-#: ⁨standard input⁩:74 ⁨standard input⁩:182 ⁨standard input⁩:58 ⁨standard input⁩:100
-#: ⁨standard input⁩:93
+#: ⁨standard input⁩:74 ⁨standard input⁩:62 ⁨standard input⁩:63 ⁨standard input⁩:93
+#: ⁨standard input⁩:100 ⁨standard input⁩:58 ⁨standard input⁩:126 ⁨standard input⁩:182
+#: ⁨standard input⁩:64
 msgid "Entity"
 msgid_plural "Entities"
 msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-#: ⁨standard input⁩:98 ⁨standard input⁩:72 ⁨standard input⁩:44
+#: ⁨standard input⁩:44 ⁨standard input⁩:72 ⁨standard input⁩:98
 msgid "Equality operator"
 msgstr "Operador de igualdad"
 
-#: tests/StepRoutingTest.php:1177 tests/StepRoutingTest.php:1195
-#: tests/StepRoutingTest.php:1248 tests/StepRoutingTest.php:1547
-#: tests/StepRoutingTest.php:1597 tests/StepRoutingTest.php:1730
-#: tests/StepRoutingTest.php:2186 src/Step.php:1982 src/Step.php:1993
+#: src/Step.php:1982 src/Step.php:1993 tests/StepRoutingTest.php:1177
+#: tests/StepRoutingTest.php:1195 tests/StepRoutingTest.php:1248
+#: tests/StepRoutingTest.php:1547 tests/StepRoutingTest.php:1597
+#: tests/StepRoutingTest.php:1730 tests/StepRoutingTest.php:2186
 msgid "Error assigning to next group"
 msgstr "Error al asignar al siguiente grupo"
 
@@ -1479,8 +1480,8 @@ msgstr ""
 msgid "Export the metademand to XML format for use on another GLPI"
 msgstr ""
 
-#: tests/MailTaskTest.php:246 tests/MailTaskTest.php:371 src/MailTask.php:236
-#: src/MailTask.php:263
+#: src/MailTask.php:236 src/MailTask.php:263 tests/MailTaskTest.php:246
+#: tests/MailTaskTest.php:371
 msgid "Fail to send email"
 msgstr ""
 
@@ -1492,10 +1493,10 @@ msgstr "¡Falló la comprobación de la sanidad de las tablas!"
 msgid "Father's field"
 msgstr "Campo del padre"
 
-#: tests/ExportImportSummaryTest.php:232 src/Export.php:2420 ⁨standard input⁩:72
-#: ⁨standard input⁩:108 ⁨standard input⁩:145 ⁨standard input⁩:96 ⁨standard input⁩:124
-#: ⁨standard input⁩:216 ⁨standard input⁩:103 ⁨standard input⁩:67 ⁨standard input⁩:36
-#: ⁨standard input⁩:51 ⁨standard input⁩:39
+#: src/Export.php:2420 tests/ExportImportSummaryTest.php:232 ⁨standard input⁩:103
+#: ⁨standard input⁩:216 ⁨standard input⁩:124 ⁨standard input⁩:72 ⁨standard input⁩:108
+#: ⁨standard input⁩:145 ⁨standard input⁩:39 ⁨standard input⁩:51 ⁨standard input⁩:36
+#: ⁨standard input⁩:67 ⁨standard input⁩:96
 #, fuzzy
 msgid "Field"
 msgid_plural "Fields"
@@ -1517,21 +1518,21 @@ msgstr ""
 msgid "Field name"
 msgstr ""
 
-#: ⁨standard input⁩:92 ⁨standard input⁩:47 ⁨standard input⁩:70 ⁨standard input⁩:42
+#: ⁨standard input⁩:47 ⁨standard input⁩:92 ⁨standard input⁩:42 ⁨standard input⁩:70
 msgid "Field type"
 msgstr "Tipo de campo"
 
-#: tests/ExportImportSummaryTest.php:295 src/Export.php:2284
+#: src/Export.php:2284 tests/ExportImportSummaryTest.php:295
 #, php-format
 msgid "Fields of a type unknown here, a plugin may be missing: %s"
 msgstr ""
 
-#: tests/ExportFieldLinksTest.php:320 src/Export.php:2351 src/Export.php:3620
+#: src/Export.php:2351 src/Export.php:3620 tests/ExportFieldLinksTest.php:320
 #, php-format
 msgid "Fields of the ticket not imported, no item of that name here: %s"
 msgstr ""
 
-#: tests/ExportImportSummaryTest.php:296 src/Export.php:2290
+#: src/Export.php:2290 tests/ExportImportSummaryTest.php:296
 #, php-format
 msgid "Fields on objects unknown here, a plugin may be missing: %s"
 msgstr ""
@@ -1560,7 +1561,7 @@ msgstr ""
 msgid "Filled in at a previous step, this block is read-only."
 msgstr ""
 
-#: ⁨standard input⁩:42 ⁨standard input⁩:54
+#: ⁨standard input⁩:54 ⁨standard input⁩:42
 msgid "Filter"
 msgstr ""
 
@@ -1580,7 +1581,7 @@ msgstr ""
 msgid "Fold / unfold"
 msgstr ""
 
-#: tests/TaskTreeTest.php:252 src/TaskTree.php:410 ⁨standard input⁩:60
+#: src/TaskTree.php:410 tests/TaskTreeTest.php:252 ⁨standard input⁩:60
 msgid "For any answer"
 msgstr ""
 
@@ -1679,19 +1680,19 @@ msgstr ""
 msgid "Grand total"
 msgstr ""
 
-#: tests/FreetablePdfTest.php:112 tests/FreetablePdfTest.php:229
-#: src/Fields/Basket.php:1132 src/Fields/Basket.php:1434
-#: src/Fields/Freetable.php:295 src/Fields/Freetable.php:510
-#: src/MetademandPdf.php:611
+#: src/MetademandPdf.php:611 src/Fields/Basket.php:1132
+#: src/Fields/Basket.php:1434 src/Fields/Freetable.php:295
+#: src/Fields/Freetable.php:510 tests/FreetablePdfTest.php:112
+#: tests/FreetablePdfTest.php:229
 msgid "Grand total (HT)"
 msgstr ""
 
-#: tests/FreetablePdfTest.php:111 tests/FreetablePdfTest.php:228
 #: src/Fields/Freetable.php:294 src/Fields/Freetable.php:509
+#: tests/FreetablePdfTest.php:111 tests/FreetablePdfTest.php:228
 msgid "Grand total (TTC)"
 msgstr ""
 
-#: ⁨standard input⁩:75 ⁨standard input⁩:50 ⁨standard input⁩:128 ⁨standard input⁩:49
+#: ⁨standard input⁩:128 ⁨standard input⁩:50 ⁨standard input⁩:75 ⁨standard input⁩:49
 msgid "Group"
 msgstr ""
 
@@ -1707,7 +1708,7 @@ msgstr "Grupo encargado del siguiente paso"
 msgid "Groups allowed to enter a demand"
 msgstr "Grupos autorizados a presentar una demanda"
 
-#: tests/FieldMemberGroupsTest.php:252 src/Export.php:2357 src/Export.php:3631
+#: src/Export.php:2357 src/Export.php:3631 tests/FieldMemberGroupsTest.php:252
 #, php-format
 msgid ""
 "Groups left out of \"Members of these groups\", no group of that name here: "
@@ -1741,7 +1742,7 @@ msgstr[2] ""
 msgid "Help or warning shown to the requester"
 msgstr ""
 
-#: ⁨standard input⁩:318 ⁨standard input⁩:70
+#: ⁨standard input⁩:70 ⁨standard input⁩:318
 msgid "Hidden field"
 msgstr ""
 
@@ -1769,7 +1770,7 @@ msgstr "Ocultar los valores \"No\" y vacíos de los campos en los tickets"
 msgid "Hide title"
 msgstr "Ocultar título"
 
-#: ⁨standard input⁩:94 ⁨standard input⁩:43
+#: ⁨standard input⁩:43 ⁨standard input⁩:94
 msgid "ID"
 msgstr ""
 
@@ -1813,8 +1814,8 @@ msgstr ""
 "Si existen bloques hijos, éstos se ocultan al anular la selección de la "
 "opción configurada"
 
-#: src/Fields/Email.php:160 src/Fields/Text.php:199 src/Fields/Tel.php:165
-#: src/Fields/Textarea.php:177 src/Fields/Url.php:131
+#: src/Fields/Textarea.php:177 src/Fields/Tel.php:165 src/Fields/Email.php:160
+#: src/Fields/Url.php:131 src/Fields/Text.php:199
 msgid "If field empty"
 msgstr "Si el campo está vacío"
 
@@ -1904,7 +1905,7 @@ msgctxt "status"
 msgid "In progress"
 msgstr "En curso"
 
-#: ⁨standard input⁩:176 ⁨standard input⁩:340 ⁨standard input⁩:343 ⁨standard input⁩:346
+#: ⁨standard input⁩:340 ⁨standard input⁩:343 ⁨standard input⁩:346 ⁨standard input⁩:176
 msgid "Inactive"
 msgstr ""
 
@@ -1923,7 +1924,7 @@ msgstr ""
 msgid "Informations"
 msgstr "Información"
 
-#: src/Fields/Dropdownobject.php:787 src/FieldParameter.php:888
+#: src/FieldParameter.php:888 src/Fields/Dropdownobject.php:787
 #: ⁨standard input⁩:72
 msgid "Informations to display in ticket and PDF"
 msgstr "Información para mostrar en ticket y PDF"
@@ -1935,8 +1936,8 @@ msgstr[0] "Formulario inicial"
 msgstr[1] "Formularios iniciales"
 msgstr[2] "Formularios iniciales"
 
-#: src/Interticketfollowup.php:67 src/Interticketfollowup.php:354
-#: src/Profile.php:159
+#: src/Profile.php:159 src/Interticketfollowup.php:67
+#: src/Interticketfollowup.php:354
 msgid "Inter ticket followup"
 msgid_plural "Inter ticket followups"
 msgstr[0] "Seguimiento del ticket"
@@ -1947,7 +1948,7 @@ msgstr[2] "Seguimiento de los tickets"
 msgid "Interface"
 msgstr ""
 
-#: ⁨standard input⁩:46 ⁨standard input⁩:70
+#: ⁨standard input⁩:70 ⁨standard input⁩:46
 msgid "Internal name"
 msgstr ""
 
@@ -1973,7 +1974,7 @@ msgstr ""
 msgid "LDAP directory"
 msgstr ""
 
-#: ⁨standard input⁩:41 ⁨standard input⁩:189
+#: ⁨standard input⁩:189 ⁨standard input⁩:41
 msgid "Label"
 msgstr ""
 
@@ -1997,12 +1998,12 @@ msgstr "Apellido"
 msgid "Launch a task with the field"
 msgstr ""
 
-#: tests/TaskTreeTest.php:244 src/FieldOption.php:746 src/FieldOption.php:754
-#: src/FieldOption.php:1788 src/TaskTree.php:208
+#: src/TaskTree.php:208 src/FieldOption.php:746 src/FieldOption.php:754
+#: src/FieldOption.php:1788 tests/TaskTreeTest.php:244
 msgid "Launch a validation"
 msgstr ""
 
-#: tests/TaskTreeTest.php:252 tests/TaskTreeTest.php:267 src/TaskTree.php:407
+#: src/TaskTree.php:407 tests/TaskTreeTest.php:252 tests/TaskTreeTest.php:267
 msgid "Launched"
 msgstr ""
 
@@ -2034,8 +2035,8 @@ msgstr "Vincular varios grupos a un bloque"
 msgid "Link this to a plugin \"fields\" field"
 msgstr "a un campo \"fields\" del plugin"
 
-#: src/Fields/Dropdownobject.php:735 ⁨standard input⁩:46 ⁨standard input⁩:48
-#: ⁨standard input⁩:61 ⁨standard input⁩:57 ⁨standard input⁩:47
+#: src/Fields/Dropdownobject.php:735 ⁨standard input⁩:47 ⁨standard input⁩:61
+#: ⁨standard input⁩:46 ⁨standard input⁩:48 ⁨standard input⁩:57
 msgid "Link this to a user field"
 msgstr "Vincularlo a un campo de usuario"
 
@@ -2082,13 +2083,13 @@ msgstr "Lista de tickets / tareas que se crearán tras la validación"
 msgid "List of visibilities"
 msgstr ""
 
-#: ⁨standard input⁩:36 ⁨standard input⁩:84
+#: ⁨standard input⁩:84 ⁨standard input⁩:36
 msgctxt "button"
 msgid "Load draft"
 msgstr "Cargar borrador"
 
-#: ⁨standard input⁩:100 ⁨standard input⁩:49 ⁨standard input⁩:38 ⁨standard input⁩:51
-#: ⁨standard input⁩:61 ⁨standard input⁩:59 ⁨standard input⁩:37 ⁨standard input⁩:54
+#: ⁨standard input⁩:49 ⁨standard input⁩:37 ⁨standard input⁩:54 ⁨standard input⁩:100
+#: ⁨standard input⁩:59 ⁨standard input⁩:38 ⁨standard input⁩:51 ⁨standard input⁩:61
 msgctxt "button"
 msgid "Load form"
 msgstr "Formulario de carga"
@@ -2097,7 +2098,7 @@ msgstr "Formulario de carga"
 msgid "Loading..."
 msgstr ""
 
-#: src/Condition.php:594 ⁨standard input⁩:95 ⁨standard input⁩:65 ⁨standard input⁩:37
+#: src/Condition.php:594 ⁨standard input⁩:37 ⁨standard input⁩:65 ⁨standard input⁩:95
 msgid "Logical operator"
 msgstr "Operador lógico"
 
@@ -2133,12 +2134,12 @@ msgstr ""
 msgid "Make this field mandatory"
 msgstr ""
 
-#: src/Field.php:3632 ⁨standard input⁩:353 ⁨standard input⁩:357 ⁨standard input⁩:360
-#: ⁨standard input⁩:89 ⁨standard input⁩:122
+#: src/Field.php:3632 ⁨standard input⁩:122 ⁨standard input⁩:353 ⁨standard input⁩:357
+#: ⁨standard input⁩:360 ⁨standard input⁩:89
 msgid "Mandatory"
 msgstr ""
 
-#: ⁨standard input⁩:78 ⁨standard input⁩:227 ⁨standard input⁩:53
+#: ⁨standard input⁩:53 ⁨standard input⁩:227 ⁨standard input⁩:78
 msgid "Mandatory field"
 msgstr ""
 
@@ -2163,8 +2164,9 @@ msgstr ""
 msgid "Message sent to a user or a group"
 msgstr ""
 
-#: setup.php:324 src/Menu.php:47 src/Metademand.php:135 src/Profile.php:153
-#: src/Config.php:75 ⁨standard input⁩:73 ⁨standard input⁩:109 ⁨standard input⁩:146
+#: setup.php:324 src/Config.php:75 src/Profile.php:153 src/Menu.php:47
+#: src/Metademand.php:135 ⁨standard input⁩:73 ⁨standard input⁩:109
+#: ⁨standard input⁩:146
 msgid "Meta-Demand"
 msgid_plural "Meta-Demands"
 msgstr[0] "Meta-Demanda"
@@ -2196,7 +2198,7 @@ msgid "Metademand status"
 msgstr "Estado de la metademanda"
 
 #: src/MetademandValidation.php:76 src/MetademandValidation.php:599
-#: ⁨standard input⁩:33 ⁨standard input⁩:36 ⁨standard input⁩:37 ⁨standard input⁩:43
+#: ⁨standard input⁩:37 ⁨standard input⁩:43 ⁨standard input⁩:33 ⁨standard input⁩:36
 msgid "Metademand validation"
 msgstr "Validación de Metademanda"
 
@@ -2277,13 +2279,13 @@ msgstr ""
 msgid "My values"
 msgstr ""
 
-#: ⁨standard input⁩:60 ⁨standard input⁩:79 ⁨standard input⁩:54 ⁨standard input⁩:68
-#: ⁨standard input⁩:35 ⁨standard input⁩:41 ⁨standard input⁩:51 ⁨standard input⁩:47
-#: ⁨standard input⁩:52 ⁨standard input⁩:45 ⁨standard input⁩:57 ⁨standard input⁩:40
+#: ⁨standard input⁩:60 ⁨standard input⁩:54 ⁨standard input⁩:41 ⁨standard input⁩:51
+#: ⁨standard input⁩:35 ⁨standard input⁩:40 ⁨standard input⁩:57 ⁨standard input⁩:68
+#: ⁨standard input⁩:45 ⁨standard input⁩:47 ⁨standard input⁩:52 ⁨standard input⁩:79
 msgid "Name"
 msgstr ""
 
-#: tests/TaskTreeTest.php:243 src/TaskTree.php:206 ⁨standard input⁩:211
+#: src/TaskTree.php:206 tests/TaskTreeTest.php:243 ⁨standard input⁩:211
 msgid "Need validation to create subticket"
 msgstr "Necesita validación para crear subticket"
 
@@ -2304,7 +2306,7 @@ msgstr "Nuevo modelo"
 msgid "New number of block %d"
 msgstr ""
 
-#: tests/WizardTemplatesTest.php:249 src/Wizard.php:1636 ⁨standard input⁩:95
+#: src/Wizard.php:1636 tests/WizardTemplatesTest.php:249 ⁨standard input⁩:95
 #: ⁨standard input⁩:96 ⁨standard input⁩:72 ⁨standard input⁩:75
 msgid "Next"
 msgstr "Siguiente"
@@ -2329,7 +2331,7 @@ msgstr "Siguiente usuario a cargo de la demanda"
 msgid "No"
 msgstr ""
 
-#: ⁨standard input⁩:55 ⁨standard input⁩:142
+#: ⁨standard input⁩:142 ⁨standard input⁩:55
 msgid "No action"
 msgstr ""
 
@@ -2341,7 +2343,7 @@ msgstr "Sin condiciones fundadas"
 msgid "No default value"
 msgstr ""
 
-#: front/draft.form.php:77 ⁨standard input⁩:51 ⁨standard input⁩:109
+#: front/draft.form.php:77 ⁨standard input⁩:109 ⁨standard input⁩:51
 msgid "No draft available for this form"
 msgstr "No hay borrador disponible para este formulario"
 
@@ -2361,11 +2363,11 @@ msgstr ""
 msgid "No error found: the file can be imported"
 msgstr ""
 
-#: src/Wizard.php:819 ⁨standard input⁩:53 ⁨standard input⁩:63
+#: src/Wizard.php:819 ⁨standard input⁩:63 ⁨standard input⁩:53
 msgid "No existing forms founded"
 msgstr "No se han fundado formularios"
 
-#: tests/ExportImportSummaryTest.php:357 src/Export.php:1881
+#: src/Export.php:1881 tests/ExportImportSummaryTest.php:357
 msgid "No file is waiting for its import, please select it again"
 msgstr ""
 
@@ -2405,9 +2407,9 @@ msgstr ""
 msgid "No reference of this type"
 msgstr ""
 
-#: ⁨standard input⁩:95 ⁨standard input⁩:37 ⁨standard input⁩:91 ⁨standard input⁩:192
-#: ⁨standard input⁩:137 ⁨standard input⁩:233 ⁨standard input⁩:83 ⁨standard input⁩:58
-#: ⁨standard input⁩:99 ⁨standard input⁩:73 ⁨standard input⁩:72 ⁨standard input⁩:32
+#: ⁨standard input⁩:95 ⁨standard input⁩:32 ⁨standard input⁩:192 ⁨standard input⁩:83
+#: ⁨standard input⁩:58 ⁨standard input⁩:73 ⁨standard input⁩:99 ⁨standard input⁩:72
+#: ⁨standard input⁩:137 ⁨standard input⁩:37 ⁨standard input⁩:233 ⁨standard input⁩:91
 msgid "No results found"
 msgstr ""
 
@@ -2441,16 +2443,16 @@ msgstr ""
 msgid "Not empty"
 msgstr ""
 
-#: src/Fields/Ldapdropdown.php:326 src/Fields/Ldapdropdown.php:362
-#: src/Fields/Dropdownmeta.php:1216 src/Fields/Dropdownmeta.php:1226
-#: src/Fields/Dropdownmeta.php:1247 src/Fields/Dropdown.php:857
-#: src/Fields/Dropdown.php:894 src/Fields/Basket.php:520
+#: src/Fields/Dropdownmultiple.php:664 src/Fields/Radio.php:240
+#: src/Fields/Radio.php:253 src/Fields/Basket.php:520
 #: src/Fields/Dropdownobject.php:901 src/Fields/Dropdownobject.php:904
 #: src/Fields/Dropdownobject.php:914 src/Fields/Dropdownobject.php:937
 #: src/Fields/Dropdownobject.php:953 src/Fields/Dropdownobject.php:964
-#: src/Fields/Dropdownmultiple.php:664 src/Fields/Radio.php:240
-#: src/Fields/Radio.php:253 src/Fields/Checkbox.php:231
-#: src/Fields/Checkbox.php:244
+#: src/Fields/Checkbox.php:231 src/Fields/Checkbox.php:244
+#: src/Fields/Ldapdropdown.php:326 src/Fields/Ldapdropdown.php:362
+#: src/Fields/Dropdown.php:857 src/Fields/Dropdown.php:894
+#: src/Fields/Dropdownmeta.php:1216 src/Fields/Dropdownmeta.php:1226
+#: src/Fields/Dropdownmeta.php:1247
 msgid "Not null value"
 msgstr "Valor no nulo"
 
@@ -2491,13 +2493,13 @@ msgstr ""
 msgid "OR"
 msgstr "O"
 
-#: tests/AjaxTemplatesTest.php:130 src/Field.php:3421 ⁨standard input⁩:282
-#: ⁨standard input⁩:106 ⁨standard input⁩:52 ⁨standard input⁩:37
+#: src/Field.php:3421 tests/AjaxTemplatesTest.php:130 ⁨standard input⁩:52
+#: ⁨standard input⁩:282 ⁨standard input⁩:37 ⁨standard input⁩:106
 msgid "Object"
 msgstr "Objeto"
 
-#: src/TaskTree.php:183 src/Metademand.php:2294 ⁨standard input⁩:92
-#: ⁨standard input⁩:107 ⁨standard input⁩:58
+#: src/Metademand.php:2294 src/TaskTree.php:183 ⁨standard input⁩:58
+#: ⁨standard input⁩:92 ⁨standard input⁩:107
 msgid "Object to create"
 msgstr "Objeto a crear"
 
@@ -2542,7 +2544,7 @@ msgstr ""
 msgid "One choice among your values"
 msgstr ""
 
-#: ⁨standard input⁩:75 ⁨standard input⁩:107
+#: ⁨standard input⁩:107 ⁨standard input⁩:75
 msgid "One value by line, separated by comma"
 msgstr ""
 
@@ -2601,11 +2603,11 @@ msgstr[0] "Opción"
 msgstr[1] "Opciones"
 msgstr[2] "Opciones"
 
-#: src/Field.php:3633 ⁨standard input⁩:50 ⁨standard input⁩:354 ⁨standard input⁩:357
+#: src/Field.php:3633 ⁨standard input⁩:354 ⁨standard input⁩:357 ⁨standard input⁩:50
 msgid "Optional"
 msgstr ""
 
-#: ⁨standard input⁩:91 ⁨standard input⁩:209
+#: ⁨standard input⁩:209 ⁨standard input⁩:91
 msgid "Options"
 msgstr ""
 
@@ -2618,7 +2620,7 @@ msgstr ""
 msgid "Order"
 msgstr "Pedido"
 
-#: ⁨standard input⁩:80 ⁨standard input⁩:52
+#: ⁨standard input⁩:52 ⁨standard input⁩:80
 msgid "Order of execution and grouping of conditions"
 msgstr "Orden de ejecución y agrupación de condiciones"
 
@@ -2672,7 +2674,7 @@ msgstr ""
 msgid "Placeholder: the text shown in the field while it is empty"
 msgstr ""
 
-#: front/tools.php:43 front/config.form.php:59 front/config.php:47
+#: front/config.php:47 front/tools.php:43 front/config.form.php:59
 msgid "Please activate the plugin"
 msgstr "Por favor, active el plugin"
 
@@ -2698,7 +2700,7 @@ msgstr ""
 msgid "Plugin setup"
 msgstr "Configuración del plugin"
 
-#: src/Condition.php:585 ⁨standard input⁩:82 ⁨standard input⁩:77 ⁨standard input⁩:49
+#: src/Condition.php:585 ⁨standard input⁩:49 ⁨standard input⁩:77 ⁨standard input⁩:82
 msgid "Pool"
 msgstr "Pool"
 
@@ -2720,8 +2722,8 @@ msgstr ""
 msgid "Preview"
 msgstr ""
 
-#: ⁨standard input⁩:95 ⁨standard input⁩:96 ⁨standard input⁩:64 ⁨standard input⁩:62
-#: ⁨standard input⁩:63 ⁨standard input⁩:98 ⁨standard input⁩:68
+#: ⁨standard input⁩:98 ⁨standard input⁩:68 ⁨standard input⁩:64 ⁨standard input⁩:62
+#: ⁨standard input⁩:63 ⁨standard input⁩:95 ⁨standard input⁩:96
 msgid "Previous"
 msgstr "Anterior"
 
@@ -2744,7 +2746,7 @@ msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-#: ⁨standard input⁩:32 ⁨standard input⁩:38
+#: ⁨standard input⁩:38 ⁨standard input⁩:32
 msgid "Public models"
 msgstr ""
 
@@ -2752,9 +2754,9 @@ msgstr ""
 msgid "Publisher"
 msgstr "publicador"
 
-#: src/Fields/Basket.php:187 src/Fields/Basket.php:1075
-#: src/Fields/Basket.php:1333 src/Fields/Basket.php:1521
-#: src/Fields/Basket.php:1573 src/MetademandPdf.php:544
+#: src/MetademandPdf.php:544 src/Fields/Basket.php:187
+#: src/Fields/Basket.php:1075 src/Fields/Basket.php:1333
+#: src/Fields/Basket.php:1521 src/Fields/Basket.php:1573
 msgid "Quantity"
 msgstr ""
 
@@ -2770,7 +2772,7 @@ msgstr "Botón de opción"
 msgid "Range"
 msgstr ""
 
-#: ⁨standard input⁩:45 ⁨standard input⁩:65
+#: ⁨standard input⁩:65 ⁨standard input⁩:45
 msgid "Rank"
 msgstr ""
 
@@ -2778,7 +2780,7 @@ msgstr ""
 msgid "Ranks problem with fields"
 msgstr ""
 
-#: src/Fields/Dropdownobject.php:785 ⁨standard input⁩:48 ⁨standard input⁩:68
+#: src/Fields/Dropdownobject.php:785 ⁨standard input⁩:68 ⁨standard input⁩:48
 msgid "Read-Only"
 msgstr "Sólo lectura"
 
@@ -2798,7 +2800,7 @@ msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-#: tests/TaskTreeTest.php:279 src/Task.php:683 src/TaskTree.php:288
+#: src/Task.php:683 src/TaskTree.php:288 tests/TaskTreeTest.php:279
 msgid "Recipients"
 msgstr ""
 
@@ -2806,9 +2808,9 @@ msgstr ""
 msgid "Redirect to ticket list when you change user in step by step mode"
 msgstr ""
 
-#: src/Fields/Basket.php:154 src/Fields/Basket.php:1055
-#: src/Fields/Basket.php:1318 src/Fields/Basket.php:1513
-#: src/MetademandPdf.php:541 src/Basketobject.php:237 ⁨standard input⁩:56
+#: src/MetademandPdf.php:541 src/Fields/Basket.php:154
+#: src/Fields/Basket.php:1055 src/Fields/Basket.php:1318
+#: src/Fields/Basket.php:1513 src/Basketobject.php:237 ⁨standard input⁩:56
 #: ⁨standard input⁩:68
 msgid "Reference"
 msgstr ""
@@ -2821,12 +2823,12 @@ msgstr ""
 msgid "Reference is mandatory"
 msgstr ""
 
-#: src/FieldOption.php:1421 src/FieldOption.php:1436 src/Condition.php:315
-#: src/Condition.php:338 src/Condition.php:377
+#: src/Condition.php:315 src/Condition.php:338 src/Condition.php:377
+#: src/FieldOption.php:1421 src/FieldOption.php:1436
 msgid "Regex"
 msgstr "Regex"
 
-#: ⁨standard input⁩:62 ⁨standard input⁩:55
+#: ⁨standard input⁩:55 ⁨standard input⁩:62
 msgid "Regex to respect"
 msgstr ""
 
@@ -2944,17 +2946,17 @@ msgstr ""
 msgid "Save"
 msgstr ""
 
-#: ⁨standard input⁩:355 ⁨standard input⁩:49 ⁨standard input⁩:59 ⁨standard input⁩:258
-#: ⁨standard input⁩:34 ⁨standard input⁩:35 ⁨standard input⁩:96 ⁨standard input⁩:58
-#: ⁨standard input⁩:99 ⁨standard input⁩:63 ⁨standard input⁩:136 ⁨standard input⁩:138
-#: ⁨standard input⁩:135 ⁨standard input⁩:137 ⁨standard input⁩:204 ⁨standard input⁩:206
-#: ⁨standard input⁩:77 ⁨standard input⁩:79 ⁨standard input⁩:110
+#: ⁨standard input⁩:99 ⁨standard input⁩:34 ⁨standard input⁩:35 ⁨standard input⁩:136
+#: ⁨standard input⁩:138 ⁨standard input⁩:77 ⁨standard input⁩:79 ⁨standard input⁩:135
+#: ⁨standard input⁩:137 ⁨standard input⁩:204 ⁨standard input⁩:206 ⁨standard input⁩:258
+#: ⁨standard input⁩:96 ⁨standard input⁩:63 ⁨standard input⁩:110 ⁨standard input⁩:58
+#: ⁨standard input⁩:355 ⁨standard input⁩:49 ⁨standard input⁩:59
 msgctxt "button"
 msgid "Save"
 msgstr ""
 
-#: tests/WizardTemplatesTest.php:244 src/Wizard.php:1637 ⁨standard input⁩:69
-#: ⁨standard input⁩:97 ⁨standard input⁩:98
+#: src/Wizard.php:1637 tests/WizardTemplatesTest.php:244 ⁨standard input⁩:97
+#: ⁨standard input⁩:98 ⁨standard input⁩:69
 msgctxt "button"
 msgid "Save & Post"
 msgstr "Guardar y enviar"
@@ -2968,9 +2970,9 @@ msgstr "Guardar y enviar a otro usuario / grupo"
 msgid "Save all the values"
 msgstr ""
 
-#: tests/DraftTemplatesTest.php:78 tests/DraftTemplatesTest.php:143
-#: tests/DraftTemplatesTest.php:188 src/Draft.php:507 ⁨standard input⁩:96
-#: ⁨standard input⁩:98 ⁨standard input⁩:58 ⁨standard input⁩:60
+#: src/Draft.php:507 tests/DraftTemplatesTest.php:78
+#: tests/DraftTemplatesTest.php:143 tests/DraftTemplatesTest.php:188
+#: ⁨standard input⁩:96 ⁨standard input⁩:98 ⁨standard input⁩:58 ⁨standard input⁩:60
 msgctxt "button"
 msgid "Save as draft"
 msgstr "Guardar como proyecto"
@@ -3006,7 +3008,7 @@ msgstr ""
 msgid "Schema check"
 msgstr "Comprobación de esquema"
 
-#: ⁨standard input⁩:52 ⁨standard input⁩:30
+#: ⁨standard input⁩:30 ⁨standard input⁩:52
 msgid "Search"
 msgstr ""
 
@@ -3039,7 +3041,7 @@ msgstr ""
 msgid "Secondaries services"
 msgstr "Servicios secundarios"
 
-#: tests/WizardTemplatesTest.php:258 src/Wizard.php:1649
+#: src/Wizard.php:1649 tests/WizardTemplatesTest.php:258
 msgctxt "button"
 msgid "See basket summary & send it"
 msgstr "Ver el resumen de la cesta y enviarlo"
@@ -3089,7 +3091,7 @@ msgstr ""
 msgid "Set a default value"
 msgstr ""
 
-#: ⁨standard input⁩:173 ⁨standard input⁩:79
+#: ⁨standard input⁩:79 ⁨standard input⁩:173
 msgid "Setup"
 msgstr "Configurar"
 
@@ -3177,12 +3179,12 @@ msgstr "Etiqueta de ticket de hijo"
 msgid "Specific dropdown"
 msgstr ""
 
-#: ⁨standard input⁩:43 ⁨standard input⁩:42 ⁨standard input⁩:45 ⁨standard input⁩:44
-#: ⁨standard input⁩:41 ⁨standard input⁩:46 ⁨standard input⁩:47
+#: ⁨standard input⁩:43 ⁨standard input⁩:45 ⁨standard input⁩:46 ⁨standard input⁩:42
+#: ⁨standard input⁩:44 ⁨standard input⁩:41 ⁨standard input⁩:47
 msgid "Specific parameters"
 msgstr ""
 
-#: tests/FieldParameterSpecificTest.php:229 src/Fields/Dropdown.php:765
+#: src/Fields/Dropdown.php:765 tests/FieldParameterSpecificTest.php:229
 msgid "Splitted display"
 msgstr ""
 
@@ -3203,7 +3205,7 @@ msgstr ""
 msgid "Status"
 msgstr ""
 
-#: ⁨standard input⁩:82 ⁨standard input⁩:74
+#: ⁨standard input⁩:74 ⁨standard input⁩:82
 msgid "Step"
 msgstr "Paso"
 
@@ -3254,7 +3256,7 @@ msgstr "Visualización del botón Enviar"
 msgid "Suggested queries"
 msgstr ""
 
-#: ⁨standard input⁩:41 ⁨standard input⁩:46
+#: ⁨standard input⁩:46 ⁨standard input⁩:41
 msgid "Summary"
 msgstr ""
 
@@ -3270,7 +3272,7 @@ msgstr "Sincronizar con la plantilla de tickets"
 msgid "Tag"
 msgstr ""
 
-#: tests/ExportImportSummaryTest.php:302 src/Export.php:2338
+#: src/Export.php:2338 tests/ExportImportSummaryTest.php:302
 #, php-format
 msgid "Tags pointing at fields missing from the file: %s"
 msgstr ""
@@ -3295,8 +3297,8 @@ msgstr ""
 msgid "Task added to the ticket of the request"
 msgstr ""
 
-#: src/Ticket_Task.php:60 src/MetademandTask.php:60 src/TicketTask.php:65
-#: src/Ticket_Metademand.php:69 src/MailTask.php:82
+#: src/TicketTask.php:65 src/Ticket_Metademand.php:69 src/Ticket_Task.php:60
+#: src/MailTask.php:82 src/MetademandTask.php:60
 msgid "Task creation"
 msgstr "Task creation"
 
@@ -3356,8 +3358,8 @@ msgstr "Área de texto"
 msgid "Thanks to fill mandatory fields"
 msgstr "Gracias por rellenar los campos obligatorios"
 
-#: tests/ExportImportSummaryTest.php:559 src/Export.php:2376
-#: src/Export.php:3538
+#: src/Export.php:2376 src/Export.php:3538
+#: tests/ExportImportSummaryTest.php:559
 msgid ""
 "The Resources plugin is not active here: the links to its contract types are "
 "not imported"
@@ -3367,8 +3369,8 @@ msgstr ""
 msgid "The block of the form information keeps its number"
 msgstr ""
 
-#: tests/ExportImportSummaryTest.php:478 tests/ExportImportSummaryTest.php:505
-#: tests/ExportImportSummaryTest.php:532 src/Export.php:2366
+#: src/Export.php:2366 tests/ExportImportSummaryTest.php:478
+#: tests/ExportImportSummaryTest.php:505 tests/ExportImportSummaryTest.php:532
 msgid ""
 "The blocks of the file begin at 0, as the sections of a GLPI form: they are "
 "numbered from 1"
@@ -3380,7 +3382,7 @@ msgid ""
 "import"
 msgstr ""
 
-#: src/Task.php:1251 src/TicketTask.php:536 src/Metademand.php:1860
+#: src/TicketTask.php:536 src/Task.php:1251 src/Metademand.php:1860
 #: src/Metademand.php:1976
 msgid "The category is related to a demand. Thank you to select another"
 msgstr ""
@@ -3390,7 +3392,7 @@ msgstr ""
 msgid "The default value has changed since the last translation"
 msgstr ""
 
-#: tests/FieldWizardDisplayTest.php:375 src/Fields/Textarea.php:533
+#: src/Fields/Textarea.php:533 tests/FieldWizardDisplayTest.php:375
 msgid "The description field is mandatory"
 msgstr ""
 
@@ -3415,27 +3417,27 @@ msgid ""
 "The fields are not ordered correctly, you will not be able to order them!"
 msgstr ""
 
-#: tests/ExportImportSummaryTest.php:381 src/Export.php:1894
+#: src/Export.php:1894 tests/ExportImportSummaryTest.php:381
 msgid "The file cannot be imported, see the errors of its summary"
 msgstr ""
 
-#: tests/ExportImportSummaryTest.php:294 src/Export.php:2074
+#: src/Export.php:2074 tests/ExportImportSummaryTest.php:294
 #, php-format
 msgid ""
 "The file comes from a more recent version of the plugin (%1$s) than this one "
 "(%2$s): the settings unknown here are not imported"
 msgstr ""
 
-#: tests/ExportImportSummaryTest.php:320 src/Export.php:2046
+#: src/Export.php:2046 tests/ExportImportSummaryTest.php:320
 msgid "The file does not give the object the meta-demand creates"
 msgstr ""
 
-#: tests/ExportImportSummaryTest.php:331 src/Export.php:1989
+#: src/Export.php:1989 tests/ExportImportSummaryTest.php:331
 msgid "The file is not a meta-demand export"
 msgstr ""
 
-#: tests/ExportImportSummaryTest.php:336 src/Export.php:1983
-#: src/Export.php:2762
+#: src/Export.php:1983 src/Export.php:2762
+#: tests/ExportImportSummaryTest.php:336
 msgid "The file is not an XML file"
 msgstr "El archivo no es un archivo XML"
 
@@ -3446,7 +3448,7 @@ msgid ""
 "plugin or by a custom development before running them."
 msgstr ""
 
-#: tests/StepRoutingTest.php:1609 front/nextGroup.form.php:91
+#: front/nextGroup.form.php:91 tests/StepRoutingTest.php:1609
 #, php-format
 msgid "The form has been sent to the group %s, you can close the window"
 msgstr "El formulario ha sido enviado al grupo%s , puede cerrar la ventana"
@@ -3475,7 +3477,7 @@ msgstr "Se ha actualizado la línea"
 msgid "The logical operator of the first condition is not used."
 msgstr ""
 
-#: tests/ExportImportSummaryTest.php:317 src/Export.php:2047
+#: src/Export.php:2047 tests/ExportImportSummaryTest.php:317
 #, php-format
 msgid "The meta-demand creates an unknown object: %s"
 msgstr ""
@@ -3588,11 +3590,11 @@ msgstr ""
 msgid "There is a problem with the basket"
 msgstr "Hay un problema con la cesta"
 
-#: tests/StepRoutingTest.php:777 tests/StepRoutingTest.php:963
-#: tests/StepRoutingTest.php:1221 tests/StepRoutingTest.php:1632
-#: tests/StepRoutingTest.php:1638 src/Wizard.php:1837 src/Step.php:832
-#: src/Step.php:1532 src/Step.php:1987 src/Step.php:2232 ⁨standard input⁩:58
-#: ⁨standard input⁩:56
+#: src/Step.php:832 src/Step.php:1532 src/Step.php:1987 src/Step.php:2232
+#: src/Wizard.php:1837 tests/StepRoutingTest.php:777
+#: tests/StepRoutingTest.php:963 tests/StepRoutingTest.php:1221
+#: tests/StepRoutingTest.php:1632 tests/StepRoutingTest.php:1638
+#: ⁨standard input⁩:58 ⁨standard input⁩:56
 msgid "There is a problem with the setup"
 msgstr "Hay un problema con la configuración"
 
@@ -3604,7 +3606,7 @@ msgstr "No hay tickets para niños"
 msgid "There is no line on the basket"
 msgstr "No hay línea en la cesta"
 
-#: ajax/createmetademands.php:463 ajax/addform.php:266
+#: ajax/addform.php:266 ajax/createmetademands.php:463
 #, php-format
 msgid "There is no line on the mandatory table %s"
 msgstr ""
@@ -3662,8 +3664,8 @@ msgstr ""
 msgid "This demand is already used in"
 msgstr "Esta demanda ya se utiliza en"
 
-#: tests/TicketFieldManualTest.php:237 tests/TicketFieldManualTest.php:238
-#: src/TicketField.php:922
+#: src/TicketField.php:922 tests/TicketFieldManualTest.php:237
+#: tests/TicketFieldManualTest.php:238
 msgid "This field cannot be predefined, or it already is"
 msgstr ""
 
@@ -3688,7 +3690,7 @@ msgstr ""
 msgid "This form has no field yet."
 msgstr ""
 
-#: tests/WizardTitleTest.php:199 ⁨standard input⁩:66 ⁨standard input⁩:57
+#: tests/WizardTitleTest.php:199 ⁨standard input⁩:57 ⁨standard input⁩:66
 msgid "This form is in maintenance mode"
 msgstr "Este formulario está en modo de mantenimiento"
 
@@ -3700,8 +3702,8 @@ msgstr ""
 msgid "This group is already assigned to this block"
 msgstr "Este grupo ya está asignado a este bloque"
 
-#: tests/StepRoutingTest.php:2324 src/Metademand.php:3582
-#: front/wizard.form.php:171
+#: src/Metademand.php:3582 front/wizard.form.php:171
+#: tests/StepRoutingTest.php:2324
 msgid "This metademand cannot be used with this entity"
 msgstr ""
 
@@ -3746,7 +3748,7 @@ msgstr "Técnico de tickets de destino"
 msgid "Time"
 msgstr ""
 
-#: ⁨standard input⁩:44 ⁨standard input⁩:52 ⁨standard input⁩:40
+#: ⁨standard input⁩:52 ⁨standard input⁩:40 ⁨standard input⁩:44
 msgid "Title"
 msgstr ""
 
@@ -3790,15 +3792,15 @@ msgstr "Herramientas"
 msgid "Total"
 msgstr ""
 
-#: src/Fields/Basket.php:200 src/Fields/Basket.php:1080
-#: src/Fields/Basket.php:1340 src/Fields/Basket.php:1537
-#: src/Fields/Basket.php:1550 src/MetademandPdf.php:539
+#: src/MetademandPdf.php:539 src/Fields/Basket.php:200
+#: src/Fields/Basket.php:1080 src/Fields/Basket.php:1340
+#: src/Fields/Basket.php:1537 src/Fields/Basket.php:1550
 msgid "Total (HT)"
 msgstr ""
 
+#: src/MetademandPdf.php:795 src/Fields/Freetable.php:161
+#: src/Fields/Freetable.php:470 src/Fields/Freetable.php:606
 #: tests/FreetablePdfTest.php:97 tests/FreetablePdfTest.php:203
-#: src/Fields/Freetable.php:161 src/Fields/Freetable.php:470
-#: src/Fields/Freetable.php:606 src/MetademandPdf.php:795
 msgid "Total (TTC)"
 msgstr ""
 
@@ -3826,9 +3828,9 @@ msgstr ""
 msgid "Two-way choice, buttons or switch"
 msgstr ""
 
-#: ⁨standard input⁩:147 ⁨standard input⁩:244 ⁨standard input⁩:122 ⁨standard input⁩:97
-#: ⁨standard input⁩:45 ⁨standard input⁩:56 ⁨standard input⁩:53 ⁨standard input⁩:43
-#: ⁨standard input⁩:79
+#: ⁨standard input⁩:79 ⁨standard input⁩:53 ⁨standard input⁩:56 ⁨standard input⁩:43
+#: ⁨standard input⁩:147 ⁨standard input⁩:244 ⁨standard input⁩:122 ⁨standard input⁩:45
+#: ⁨standard input⁩:97
 msgid "Type"
 msgid_plural "Types"
 msgstr[0] ""
@@ -3839,7 +3841,7 @@ msgstr[2] ""
 msgid "Type of value to check"
 msgstr ""
 
-#: ⁨standard input⁩:169 ⁨standard input⁩:70 ⁨standard input⁩:48 ⁨standard input⁩:42
+#: ⁨standard input⁩:42 ⁨standard input⁩:70 ⁨standard input⁩:48 ⁨standard input⁩:169
 msgid "URL"
 msgstr ""
 
@@ -3851,19 +3853,19 @@ msgstr ""
 msgid "Unable to upload the file"
 msgstr ""
 
-#: src/Fields/Basket.php:177 src/Fields/Basket.php:1066
-#: src/Fields/Basket.php:1330 src/Fields/Basket.php:1529
-#: src/Fields/Basket.php:1546 src/MetademandPdf.php:537
+#: src/MetademandPdf.php:537 src/Fields/Basket.php:177
+#: src/Fields/Basket.php:1066 src/Fields/Basket.php:1330
+#: src/Fields/Basket.php:1529 src/Fields/Basket.php:1546
 msgid "Unit"
 msgstr ""
 
-#: src/Fields/Basket.php:181 src/Fields/Basket.php:1069
-#: src/Fields/Basket.php:1339 src/Fields/Basket.php:1533
-#: src/Fields/Basket.php:1549 src/MetademandPdf.php:538
+#: src/MetademandPdf.php:538 src/Fields/Basket.php:181
+#: src/Fields/Basket.php:1069 src/Fields/Basket.php:1339
+#: src/Fields/Basket.php:1533 src/Fields/Basket.php:1549
 msgid "Unit price (HT)"
 msgstr ""
 
-#: tests/FreetablePdfTest.php:202 src/MetademandPdf.php:795
+#: src/MetademandPdf.php:795 tests/FreetablePdfTest.php:202
 msgid "Unit price (TTC)"
 msgstr ""
 
@@ -3886,7 +3888,7 @@ msgstr ""
 msgid "Unselect all"
 msgstr ""
 
-#: ⁨standard input⁩:72 ⁨standard input⁩:168
+#: ⁨standard input⁩:168 ⁨standard input⁩:72
 msgctxt "button"
 msgid "Update"
 msgstr ""
@@ -3913,8 +3915,8 @@ msgstr ""
 msgid "Use as basket"
 msgstr "Utilizar como cesta"
 
-#: ⁨standard input⁩:93 ⁨standard input⁩:98 ⁨standard input⁩:211 ⁨standard input⁩:218
-#: ⁨standard input⁩:200
+#: ⁨standard input⁩:211 ⁨standard input⁩:218 ⁨standard input⁩:200 ⁨standard input⁩:93
+#: ⁨standard input⁩:98
 msgid "Use block"
 msgstr "Utilizar bloque"
 
@@ -3938,11 +3940,11 @@ msgstr "Utilizar texto enriquecido"
 msgid "Use the colour of each meta-demand"
 msgstr ""
 
-#: ⁨standard input⁩:83 ⁨standard input⁩:368 ⁨standard input⁩:57
+#: ⁨standard input⁩:57 ⁨standard input⁩:368 ⁨standard input⁩:83
 msgid "Use this field as object field"
 msgstr "Utilizar este campo como campo objeto"
 
-#: src/Fields/Dropdownobject.php:743 ⁨standard input⁩:48 ⁨standard input⁩:53
+#: src/Fields/Dropdownobject.php:743 ⁨standard input⁩:53 ⁨standard input⁩:48
 msgid "Use this field for child ticket field"
 msgstr "Utilice este campo para el campo de ticket hijo"
 
@@ -3950,7 +3952,7 @@ msgstr "Utilice este campo para el campo de ticket hijo"
 msgid "Used blocks are mandatory"
 msgstr ""
 
-#: ⁨standard input⁩:64 ⁨standard input⁩:127 ⁨standard input⁩:36
+#: ⁨standard input⁩:127 ⁨standard input⁩:36 ⁨standard input⁩:64
 msgid "User"
 msgstr ""
 
@@ -3958,7 +3960,7 @@ msgstr ""
 msgid "User in charge of the next step"
 msgstr "Usuario encargado del siguiente paso"
 
-#: ⁨standard input⁩:49 ⁨standard input⁩:51 ⁨standard input⁩:50
+#: ⁨standard input⁩:50 ⁨standard input⁩:49 ⁨standard input⁩:51
 msgid "User information to get"
 msgstr ""
 
@@ -3966,7 +3968,7 @@ msgstr ""
 msgid "User, group, asset, ticket…"
 msgstr ""
 
-#: ⁨standard input⁩:61 ⁨standard input⁩:62 ⁨standard input⁩:41 ⁨standard input⁩:42
+#: ⁨standard input⁩:41 ⁨standard input⁩:42 ⁨standard input⁩:61 ⁨standard input⁩:62
 msgctxt "button"
 msgid "Validate"
 msgstr "Validar"
@@ -3992,8 +3994,8 @@ msgstr "Validar sin niño"
 msgid "Validated by %s on %s"
 msgstr "Validado por %sel%s"
 
-#: tests/TaskTreeTest.php:271 src/FieldOption.php:773 src/FieldOption.php:1827
-#: src/TaskTree.php:309
+#: src/TaskTree.php:309 src/FieldOption.php:773 src/FieldOption.php:1827
+#: tests/TaskTreeTest.php:271
 msgid "Validation of the child tickets by the user of a field"
 msgstr ""
 
@@ -4008,8 +4010,8 @@ msgid ""
 "Validation request deleted, the held child tickets will not be created: %s"
 msgstr ""
 
-#: src/FieldOption.php:1424 src/FieldOption.php:1436 ⁨standard input⁩:35
-#: ⁨standard input⁩:64 ⁨standard input⁩:49
+#: src/FieldOption.php:1424 src/FieldOption.php:1436 ⁨standard input⁩:49
+#: ⁨standard input⁩:64 ⁨standard input⁩:35
 msgid "Value"
 msgstr ""
 
@@ -4021,12 +4023,12 @@ msgstr ""
 msgid "Value read from an LDAP directory"
 msgstr ""
 
-#: src/Fields/Ldapdropdown.php:297 src/Fields/Dropdownmeta.php:1147
-#: src/Fields/Dropdown.php:828 src/Fields/Basket.php:519
-#: src/Fields/Yesno.php:227 src/Fields/Dropdownobject.php:846
 #: src/Fields/Dropdownmultiple.php:554 src/Fields/Radio.php:225
-#: src/Fields/Checkbox.php:218 src/Condition.php:577 ⁨standard input⁩:99
-#: ⁨standard input⁩:132 ⁨standard input⁩:378 ⁨standard input⁩:75 ⁨standard input⁩:47
+#: src/Fields/Basket.php:519 src/Fields/Dropdownobject.php:846
+#: src/Fields/Checkbox.php:218 src/Fields/Yesno.php:227
+#: src/Fields/Ldapdropdown.php:297 src/Fields/Dropdown.php:828
+#: src/Fields/Dropdownmeta.php:1147 src/Condition.php:577 ⁨standard input⁩:378
+#: ⁨standard input⁩:132 ⁨standard input⁩:47 ⁨standard input⁩:75 ⁨standard input⁩:99
 msgid "Value to check"
 msgstr "Valor a comprobar"
 
@@ -4097,7 +4099,7 @@ msgid ""
 "one, is used"
 msgstr ""
 
-#: src/Field.php:232 src/Ticket_Field.php:59
+#: src/Ticket_Field.php:59 src/Field.php:232
 msgid "Wizard creation"
 msgstr "Creación del asistente"
 
@@ -4150,8 +4152,8 @@ msgstr ""
 msgid "You cannot use this parameter if there is more than one category"
 msgstr "No puede utilizar este parámetro si hay más de una categoría"
 
-#: tests/StepRoutingTest.php:2079 tests/StepRoutingTest.php:2426
-#: tests/StepRoutingTest.php:2694 src/Wizard.php:1780 src/Step.php:2165
+#: src/Step.php:2165 src/Wizard.php:1780 tests/StepRoutingTest.php:2079
+#: tests/StepRoutingTest.php:2426 tests/StepRoutingTest.php:2694
 msgid "You do not have access to the form"
 msgstr "No tiene acceso al formulario"
 
@@ -4207,8 +4209,8 @@ msgstr "Debe seleccionar un campo"
 msgid "You have to select an item"
 msgstr "Debe seleccionar un elemento"
 
-#: tests/StepRoutingTest.php:995 tests/StepRoutingTest.php:1410
-#: src/Step.php:806 ⁨standard input⁩:48 ⁨standard input⁩:51
+#: src/Step.php:806 tests/StepRoutingTest.php:995
+#: tests/StepRoutingTest.php:1410 ⁨standard input⁩:51 ⁨standard input⁩:48
 msgid "You haven't defined supervisor, you cannot continue this request"
 msgstr ""
 
@@ -4244,7 +4246,7 @@ msgstr ""
 "Su formulario será redirigido a otro grupo de personas que completarán la "
 "siguiente información."
 
-#: ⁨standard input⁩:37 ⁨standard input⁩:46
+#: ⁨standard input⁩:46 ⁨standard input⁩:37
 msgid "Your form will be validated by your supervisor"
 msgstr ""
 
@@ -4325,7 +4327,7 @@ msgstr ""
 msgid "if %s"
 msgstr ""
 
-#: ⁨standard input⁩:130 ⁨standard input⁩:50
+#: ⁨standard input⁩:50 ⁨standard input⁩:130
 msgid "is"
 msgstr ""
 
@@ -4333,7 +4335,7 @@ msgstr ""
 msgid "is empty"
 msgstr ""
 
-#: ⁨standard input⁩:128 ⁨standard input⁩:53
+#: ⁨standard input⁩:53 ⁨standard input⁩:128
 msgid "is not"
 msgstr ""
 
