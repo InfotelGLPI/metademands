@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: GLPI - Metademands plugin\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 08:50+0000\n"
+"POT-Creation-Date: 2026-12-14 12:08+0000\n"
 "PO-Revision-Date: 2019-02-25 10:32+0000\n"
 "Last-Translator: Soporte Infraestructura Standby, 2023\n"
 "Language-Team: Spanish (Ecuador) (https://app.transifex.com/infotelGLPI/"
@@ -38,13 +38,13 @@ msgstr ""
 msgid "%1$s / %2$s mandatory fields filled"
 msgstr ""
 
-#: tests/ExportImportSummaryTest.php:297 src/Export.php:2296
+#: tests/ExportImportSummaryTest.php:297 src/Export.php:2317
 #, php-format
 msgid "%1$s attached to no field of the file, not imported: %2$d"
 msgstr ""
 
 #: tests/ExportImportSummaryTest.php:303 tests/ExportImportSummaryTest.php:304
-#: tests/ExportImportSummaryTest.php:305 src/Export.php:2344
+#: tests/ExportImportSummaryTest.php:305 src/Export.php:2365
 #, php-format
 msgid "%1$s not found on this GLPI, to set again after the import: %2$s"
 msgstr ""
@@ -107,7 +107,7 @@ msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-#: tests/ExportImportSummaryTest.php:301 src/Export.php:2315
+#: tests/ExportImportSummaryTest.php:301 src/Export.php:2336
 #, php-format
 msgid "%d link to a child object missing from the file is dropped"
 msgid_plural "%d links to child objects missing from the file are dropped"
@@ -115,7 +115,7 @@ msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-#: tests/ExportImportSummaryTest.php:299 src/Export.php:2304
+#: tests/ExportImportSummaryTest.php:299 src/Export.php:2325
 #, php-format
 msgid "%d link to a field missing from the file is dropped"
 msgid_plural "%d links to fields missing from the file are dropped"
@@ -123,7 +123,7 @@ msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-#: src/Metademand.php:8742
+#: src/Metademand.php:8764
 #, php-format
 msgid "%d parent ticket solved"
 msgid_plural "%d parent tickets solved"
@@ -249,7 +249,7 @@ msgid ""
 "A meta-demand has at most %1$d blocks: the last %2$d blocks were left out."
 msgstr ""
 
-#: tests/ExportImportSummaryTest.php:239 src/Export.php:2067
+#: tests/ExportImportSummaryTest.php:239 src/Export.php:2088
 #, php-format
 msgid ""
 "A meta-demand named \"%s\" already exists: the import creates another one"
@@ -273,6 +273,10 @@ msgstr ""
 #: src/Condition.php:398 src/Condition.php:924
 msgid "AND"
 msgstr "Y"
+
+#: src/Group.php:143
+msgid "Access rights"
+msgstr ""
 
 #: src/Fields/Basket.php:491
 msgid "Accessory"
@@ -310,11 +314,11 @@ msgstr[2] ""
 msgid "Add"
 msgstr ""
 
-#: ⁨standard input⁩:59 ⁨standard input⁩:170 ⁨standard input⁩:89 ⁨standard input⁩:58
-#: ⁨standard input⁩:70 ⁨standard input⁩:94 ⁨standard input⁩:129 ⁨standard input⁩:38
-#: ⁨standard input⁩:39 ⁨standard input⁩:96 ⁨standard input⁩:98 ⁨standard input⁩:46
-#: ⁨standard input⁩:47 ⁨standard input⁩:63 ⁨standard input⁩:93 ⁨standard input⁩:43
-#: ⁨standard input⁩:67
+#: ⁨standard input⁩:62 ⁨standard input⁩:59 ⁨standard input⁩:170 ⁨standard input⁩:89
+#: ⁨standard input⁩:58 ⁨standard input⁩:70 ⁨standard input⁩:94 ⁨standard input⁩:129
+#: ⁨standard input⁩:38 ⁨standard input⁩:39 ⁨standard input⁩:96 ⁨standard input⁩:98
+#: ⁨standard input⁩:46 ⁨standard input⁩:47 ⁨standard input⁩:63 ⁨standard input⁩:93
+#: ⁨standard input⁩:43 ⁨standard input⁩:67
 msgctxt "button"
 msgid "Add"
 msgstr ""
@@ -342,6 +346,10 @@ msgstr "Añadir un nuevo campo"
 #: src/FieldOption.php:850
 msgid "Add a new option"
 msgstr "Añadir una nueva opción"
+
+#: ⁨standard input⁩:47
+msgid "Add a profile or a user"
+msgstr ""
 
 #: ⁨standard input⁩:53
 msgid "Add a task"
@@ -428,7 +436,7 @@ msgstr ""
 msgid "All available categories"
 msgstr ""
 
-#: src/Group.php:238 ⁨standard input⁩:97
+#: ⁨standard input⁩:97
 msgid "All groups and not these groups"
 msgstr "Todos los grupos y no estos grupos"
 
@@ -572,7 +580,7 @@ msgid "Blank Template"
 msgstr ""
 
 #: tests/ExportImportSummaryTest.php:231 src/FieldOption.php:1696
-#: src/Field.php:943 src/Field.php:1159 src/Field.php:3520 src/Export.php:2419
+#: src/Field.php:943 src/Field.php:1159 src/Field.php:3520 src/Export.php:2440
 #: src/Wizard.php:1973 src/Step.php:1025 src/Step.php:1079 ⁨standard input⁩:263
 #: ⁨standard input⁩:167 ⁨standard input⁩:174 ⁨standard input⁩:213 ⁨standard input⁩:380
 #: ⁨standard input⁩:44 ⁨standard input⁩:66 ⁨standard input⁩:39
@@ -763,7 +771,7 @@ msgstr ""
 msgid "Child Ticket"
 msgstr "Ticket Niño"
 
-#: tests/ExportImportSummaryTest.php:235 src/Task.php:70 src/Export.php:2209
+#: tests/ExportImportSummaryTest.php:235 src/Task.php:70 src/Export.php:2230
 msgid "Child creation"
 msgstr ""
 
@@ -775,7 +783,7 @@ msgstr ""
 msgid "Child metademand"
 msgstr ""
 
-#: src/Export.php:2213
+#: src/Export.php:2234
 #, php-format
 msgid ""
 "Child object \"%1$s\" always created, its GLPI conditions not being "
@@ -961,7 +969,7 @@ msgstr "Configuración del plugin Catálogo de servicios"
 msgid "Configuration of the meta-demand plugin"
 msgstr "Configuración del plugin meta-demanda"
 
-#: src/Metademand.php:7320
+#: src/Metademand.php:7339
 msgid "Configure demands"
 msgstr "Configurar demandas"
 
@@ -1003,29 +1011,29 @@ msgstr ""
 msgid "Contract of the customer (Manageentities), shown only when there is one"
 msgstr ""
 
-#: tests/ExportImportSummaryTest.php:597 src/Export.php:2432
+#: tests/ExportImportSummaryTest.php:597 src/Export.php:2453
 msgid "Contract type of the Resources plugin"
 msgid_plural "Contract types of the Resources plugin"
 msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-#: tests/ExportImportSummaryTest.php:600 src/Export.php:2406
+#: tests/ExportImportSummaryTest.php:600 src/Export.php:2427
 #, php-format
 msgid ""
 "Contract types of the Resources plugin already leading to another meta-"
 "demand here, which they keep leading to: %s"
 msgstr ""
 
-#: tests/ExportImportSummaryTest.php:684 src/Export.php:2412
+#: tests/ExportImportSummaryTest.php:684 src/Export.php:2433
 #, php-format
 msgid ""
 "Contract types of the Resources plugin found by their id, the file coming "
 "from a previous version of the plugin: %s"
 msgstr ""
 
-#: tests/ExportImportSummaryTest.php:649 src/Export.php:2400
-#: src/Export.php:3540
+#: tests/ExportImportSummaryTest.php:649 src/Export.php:2421
+#: src/Export.php:3561
 #, php-format
 msgid ""
 "Contract types of the Resources plugin not found here, their links are not "
@@ -1409,7 +1417,7 @@ msgid ""
 "are all closed\""
 msgstr ""
 
-#: src/Metademand.php:8190
+#: src/Metademand.php:8212
 msgid "Done on"
 msgstr "Hecho en"
 
@@ -1555,6 +1563,10 @@ msgstr ""
 msgid "Evaluated expression"
 msgstr ""
 
+#: src/Group.php:241
+msgid "Everyone except these groups, profiles and users"
+msgstr ""
+
 #: ⁨standard input⁩:47
 msgid "Example"
 msgstr ""
@@ -1571,6 +1583,10 @@ msgid ""
 "needed and the arrival date."
 msgstr ""
 
+#: ⁨standard input⁩:89
+msgid "Excluded profiles and users"
+msgstr ""
+
 #: src/Metademand.php:6548
 msgid "Existing childs tickets"
 msgstr ""
@@ -1584,11 +1600,11 @@ msgstr ""
 msgid "Export"
 msgstr "Exportar"
 
-#: src/Export.php:230 src/Metademand.php:7215
+#: src/Export.php:230 src/Metademand.php:7234
 msgid "Export JSON"
 msgstr ""
 
-#: src/Export.php:204 src/Export.php:225 src/Metademand.php:7213
+#: src/Export.php:204 src/Export.php:225 src/Metademand.php:7232
 msgid "Export XML"
 msgstr ""
 
@@ -1617,7 +1633,7 @@ msgstr "¡Falló la comprobación de la sanidad de las tablas!"
 msgid "Father's field"
 msgstr "Campo del padre"
 
-#: tests/ExportImportSummaryTest.php:232 src/Export.php:2420 ⁨standard input⁩:72
+#: tests/ExportImportSummaryTest.php:232 src/Export.php:2441 ⁨standard input⁩:72
 #: ⁨standard input⁩:108 ⁨standard input⁩:145 ⁨standard input⁩:96 ⁨standard input⁩:124
 #: ⁨standard input⁩:216 ⁨standard input⁩:103 ⁨standard input⁩:67 ⁨standard input⁩:36
 #: ⁨standard input⁩:51 ⁨standard input⁩:39
@@ -1661,17 +1677,17 @@ msgstr ""
 msgid "Field « %s »: unknown type, it was left out."
 msgstr ""
 
-#: tests/ExportImportSummaryTest.php:295 src/Export.php:2284
+#: tests/ExportImportSummaryTest.php:295 src/Export.php:2305
 #, php-format
 msgid "Fields of a type unknown here, a plugin may be missing: %s"
 msgstr ""
 
-#: tests/ExportFieldLinksTest.php:320 src/Export.php:2351 src/Export.php:3626
+#: tests/ExportFieldLinksTest.php:320 src/Export.php:2372 src/Export.php:3647
 #, php-format
 msgid "Fields of the ticket not imported, no item of that name here: %s"
 msgstr ""
 
-#: tests/ExportImportSummaryTest.php:296 src/Export.php:2290
+#: tests/ExportImportSummaryTest.php:296 src/Export.php:2311
 #, php-format
 msgid "Fields on objects unknown here, a plugin may be missing: %s"
 msgstr ""
@@ -1704,7 +1720,7 @@ msgstr ""
 msgid "Filter"
 msgstr ""
 
-#: src/Metademand.php:8216 ⁨standard input⁩:45
+#: src/Metademand.php:8238 ⁨standard input⁩:45
 msgid "Find a form"
 msgstr "Buscar un formulario"
 
@@ -1847,7 +1863,7 @@ msgstr ""
 msgid "Group"
 msgstr ""
 
-#: hook.php:613
+#: hook.php:619
 msgid "Group child ticket"
 msgstr "ticket infantil grupal"
 
@@ -1859,7 +1875,7 @@ msgstr "Grupo encargado del siguiente paso"
 msgid "Groups allowed to enter a demand"
 msgstr "Grupos autorizados a presentar una demanda"
 
-#: tests/FieldMemberGroupsTest.php:252 src/Export.php:2357 src/Export.php:3637
+#: tests/FieldMemberGroupsTest.php:252 src/Export.php:2378 src/Export.php:3658
 #, php-format
 msgid ""
 "Groups left out of \"Members of these groups\", no group of that name here: "
@@ -2051,7 +2067,7 @@ msgstr "Importar metademandas"
 msgid "Impossible to read the CSV file"
 msgstr ""
 
-#: src/Metademand.php:8191
+#: src/Metademand.php:8213
 msgid "In progress"
 msgstr "En curso"
 
@@ -2068,7 +2084,7 @@ msgstr ""
 msgid "Information"
 msgstr ""
 
-#: src/Export.php:2329
+#: src/Export.php:2350
 #, php-format
 msgid ""
 "Information \"%1$s\" always shown, its GLPI conditions not being expressible "
@@ -2217,7 +2233,7 @@ msgstr "a un campo \"fields\" del plugin"
 msgid "Link this to a user field"
 msgstr "Vincularlo a un campo de usuario"
 
-#: hook.php:624
+#: hook.php:630
 msgid "Link to metademands"
 msgstr "Enlace a metademandas"
 
@@ -2349,7 +2365,7 @@ msgstr ""
 msgid "Message sent to a user or a group"
 msgstr ""
 
-#: setup.php:326 src/Menu.php:47 src/Metademand.php:135 src/Profile.php:153
+#: setup.php:335 src/Menu.php:47 src/Metademand.php:135 src/Profile.php:153
 #: src/Config.php:75 ⁨standard input⁩:73 ⁨standard input⁩:109 ⁨standard input⁩:146
 msgid "Meta-Demand"
 msgid_plural "Meta-Demands"
@@ -2361,11 +2377,11 @@ msgstr[2] "Meta-Demandas"
 msgid "Meta-demands linked"
 msgstr "Meta-exigencias vinculadas"
 
-#: src/Metademand.php:8787 ⁨standard input⁩:39
+#: src/Metademand.php:8809 ⁨standard input⁩:39
 msgid "Metademand"
 msgstr ""
 
-#: hook.php:584
+#: hook.php:590
 msgid "Metademand approver"
 msgstr "Aprobador de metademanda"
 
@@ -2377,7 +2393,7 @@ msgstr "Archivo Metademanda a importar"
 msgid "Metademand need a validation"
 msgstr "Metademanda necesita una validación"
 
-#: hook.php:597
+#: hook.php:603
 msgid "Metademand status"
 msgstr "Estado de la metademanda"
 
@@ -2395,15 +2411,15 @@ msgstr ""
 msgid "Metademands list"
 msgstr ""
 
-#: src/Metademand.php:8774 front/tools.form.php:71
+#: src/Metademand.php:8796 front/tools.form.php:71
 msgid "Metademands statuses updated"
 msgstr ""
 
-#: hook.php:1074 src/Metademand.php:7564
+#: hook.php:1080 src/Metademand.php:7583
 msgid "Metademands to be closed"
 msgstr "Cierre de Metademandas"
 
-#: hook.php:1091 src/Metademand.php:7646
+#: hook.php:1097 src/Metademand.php:7665
 msgid "Metademands to be validated"
 msgstr "Metademandas a validar"
 
@@ -2565,11 +2581,11 @@ msgstr ""
 msgid "No field could be found in the description. Rephrase it and try again."
 msgstr ""
 
-#: tests/ExportImportSummaryTest.php:357 src/Export.php:1881
+#: tests/ExportImportSummaryTest.php:357 src/Export.php:1902
 msgid "No file is waiting for its import, please select it again"
 msgstr ""
 
-#: src/Export.php:2720 src/Export.php:2742
+#: src/Export.php:2741 src/Export.php:2763
 msgid "No file specified"
 msgstr "No se ha especificado ningún archivo"
 
@@ -2581,7 +2597,7 @@ msgstr ""
 msgid "No limit"
 msgstr ""
 
-#: src/Export.php:1650
+#: src/Export.php:1671
 msgid "No link"
 msgstr ""
 
@@ -2605,9 +2621,10 @@ msgstr ""
 msgid "No reference of this type"
 msgstr ""
 
-#: ⁨standard input⁩:95 ⁨standard input⁩:37 ⁨standard input⁩:91 ⁨standard input⁩:192
-#: ⁨standard input⁩:137 ⁨standard input⁩:233 ⁨standard input⁩:83 ⁨standard input⁩:58
-#: ⁨standard input⁩:99 ⁨standard input⁩:73 ⁨standard input⁩:72 ⁨standard input⁩:32
+#: ⁨standard input⁩:95 ⁨standard input⁩:37 ⁨standard input⁩:91 ⁨standard input⁩:122
+#: ⁨standard input⁩:192 ⁨standard input⁩:137 ⁨standard input⁩:233 ⁨standard input⁩:83
+#: ⁨standard input⁩:58 ⁨standard input⁩:99 ⁨standard input⁩:73 ⁨standard input⁩:72
+#: ⁨standard input⁩:32
 msgid "No results found"
 msgstr ""
 
@@ -2662,7 +2679,7 @@ msgstr ""
 msgid "Not subject to validation"
 msgstr "No sujeto a validación"
 
-#: src/Metademand.php:8201
+#: src/Metademand.php:8223
 msgid "Not yet completed"
 msgstr "Aún no se ha completado"
 
@@ -2766,9 +2783,9 @@ msgstr ""
 msgid "Only one child metademand per metademand"
 msgstr ""
 
-#: src/Group.php:237
-msgid "Only these groups"
-msgstr "Sólo estos grupos"
+#: src/Group.php:240
+msgid "Only these groups, profiles and users"
+msgstr ""
 
 #: src/Fields/Dropdownobject.php:753 ⁨standard input⁩:56
 msgid "Only users of my groups"
@@ -2948,6 +2965,21 @@ msgstr "Datos anteriores editados"
 #: src/Wizard.php:2108
 msgid "Previous user"
 msgstr "Usuario anterior"
+
+#: ⁨standard input⁩:51
+msgid "Profile"
+msgid_plural "Profiles"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: src/Visibility.php:60
+msgid "Profiles and users"
+msgstr ""
+
+#: ⁨standard input⁩:91
+msgid "Profiles and users allowed to enter a demand"
+msgstr ""
 
 #: ⁨standard input⁩:39
 msgid "Progression of your demand"
@@ -3140,11 +3172,11 @@ msgstr ""
 msgid "Rule"
 msgstr "Regla"
 
-#: hook.php:1057 src/Metademand.php:7403
+#: hook.php:1063 src/Metademand.php:7422
 msgid "Running metademands"
 msgstr "Ejecución de metademandas"
 
-#: hook.php:1108 src/Metademand.php:7471
+#: hook.php:1114 src/Metademand.php:7490
 msgid "Running metademands with tickets of my groups"
 msgstr "Ejecutar metademandas con tickets de mis grupos"
 
@@ -3385,7 +3417,7 @@ msgstr[2] ""
 msgid "Solve the parent ticket once all its child tickets are closed"
 msgstr ""
 
-#: src/Metademand.php:8709
+#: src/Metademand.php:8731
 msgid "Solve the parent tickets whose child tickets are all closed"
 msgstr ""
 
@@ -3406,7 +3438,7 @@ msgstr ""
 msgid "Splitted display"
 msgstr ""
 
-#: src/Metademand.php:7250
+#: src/Metademand.php:7269
 msgid "Start the download"
 msgstr ""
 
@@ -3503,7 +3535,7 @@ msgstr ""
 msgid "Tag"
 msgstr ""
 
-#: tests/ExportImportSummaryTest.php:302 src/Export.php:2338
+#: tests/ExportImportSummaryTest.php:302 src/Export.php:2359
 #, php-format
 msgid "Tags pointing at fields missing from the file: %s"
 msgstr ""
@@ -3553,7 +3585,7 @@ msgstr ""
 "El árbol de tareas no puede modificarse ya que existen tickets relacionados "
 "sin resolver o se activa el modo de mantenimiento"
 
-#: hook.php:636
+#: hook.php:642
 msgid "Technician child ticket"
 msgstr "Ticket de niño técnico"
 
@@ -3614,11 +3646,15 @@ msgstr ""
 msgid "The Manageentities plugin is not active: this field shows nothing."
 msgstr ""
 
-#: tests/ExportImportSummaryTest.php:559 src/Export.php:2376
-#: src/Export.php:3544
+#: tests/ExportImportSummaryTest.php:559 src/Export.php:2397
+#: src/Export.php:3565
 msgid ""
 "The Resources plugin is not active here: the links to its contract types are "
 "not imported"
+msgstr ""
+
+#: ⁨standard input⁩:53
+msgid "The active profile of the user is checked"
 msgstr ""
 
 #: src/Field.php:5105
@@ -3626,13 +3662,13 @@ msgid "The block of the form information keeps its number"
 msgstr ""
 
 #: tests/ExportImportSummaryTest.php:478 tests/ExportImportSummaryTest.php:505
-#: tests/ExportImportSummaryTest.php:532 src/Export.php:2366
+#: tests/ExportImportSummaryTest.php:532 src/Export.php:2387
 msgid ""
 "The blocks of the file begin at 0, as the sections of a GLPI form: they are "
 "numbered from 1"
 msgstr ""
 
-#: src/Export.php:2370
+#: src/Export.php:2391
 msgid ""
 "The categories of the meta-demand are not imported: choose them after the "
 "import"
@@ -3688,27 +3724,27 @@ msgid ""
 "The fields are not ordered correctly, you will not be able to order them!"
 msgstr ""
 
-#: tests/ExportImportSummaryTest.php:381 src/Export.php:1894
+#: tests/ExportImportSummaryTest.php:381 src/Export.php:1915
 msgid "The file cannot be imported, see the errors of its summary"
 msgstr ""
 
-#: tests/ExportImportSummaryTest.php:294 src/Export.php:2074
+#: tests/ExportImportSummaryTest.php:294 src/Export.php:2095
 #, php-format
 msgid ""
 "The file comes from a more recent version of the plugin (%1$s) than this one "
 "(%2$s): the settings unknown here are not imported"
 msgstr ""
 
-#: tests/ExportImportSummaryTest.php:320 src/Export.php:2046
+#: tests/ExportImportSummaryTest.php:320 src/Export.php:2067
 msgid "The file does not give the object the meta-demand creates"
 msgstr ""
 
-#: tests/ExportImportSummaryTest.php:331 src/Export.php:1989
+#: tests/ExportImportSummaryTest.php:331 src/Export.php:2010
 msgid "The file is not a meta-demand export"
 msgstr ""
 
-#: tests/ExportImportSummaryTest.php:336 src/Export.php:1983
-#: src/Export.php:2762
+#: tests/ExportImportSummaryTest.php:336 src/Export.php:2004
+#: src/Export.php:2783
 msgid "The file is not an XML file"
 msgstr "El archivo no es un archivo XML"
 
@@ -3748,16 +3784,16 @@ msgstr "Se ha actualizado la línea"
 msgid "The logical operator of the first condition is not used."
 msgstr ""
 
-#: tests/ExportImportSummaryTest.php:317 src/Export.php:2047
+#: tests/ExportImportSummaryTest.php:317 src/Export.php:2068
 #, php-format
 msgid "The meta-demand creates an unknown object: %s"
 msgstr ""
 
-#: src/Export.php:2081
+#: src/Export.php:2102
 msgid "The meta-demand of the file has no field"
 msgstr ""
 
-#: src/Export.php:2057
+#: src/Export.php:2078
 msgid "The meta-demand of the file has no name"
 msgstr ""
 
@@ -3848,7 +3884,7 @@ msgstr ""
 msgid "The user must select a defined user of the selected groups"
 msgstr ""
 
-#: src/Export.php:2363
+#: src/Export.php:2384
 msgid ""
 "The users, groups and categories of the child objects, the validators and "
 "the step groups are kept by their id: check them after the import if the "
@@ -3937,13 +3973,13 @@ msgid ""
 "created child"
 msgstr ""
 
-#: src/Metademand.php:7252
+#: src/Metademand.php:7271
 msgid ""
 "This action may take some time depending on the number of selected "
 "metademands"
 msgstr ""
 
-#: src/Metademand.php:7262
+#: src/Metademand.php:7281
 msgid "This action requires PHP extension zip"
 msgstr ""
 
@@ -4109,7 +4145,7 @@ msgstr ""
 msgid "Translated"
 msgstr ""
 
-#: src/Export.php:2436 ⁨standard input⁩:65
+#: src/Export.php:2457 ⁨standard input⁩:65
 msgid "Translation"
 msgid_plural "Translations"
 msgstr[0] ""
@@ -4146,11 +4182,11 @@ msgstr ""
 msgid "URL"
 msgstr ""
 
-#: src/Export.php:392 src/Export.php:744 src/Export.php:1729
+#: src/Export.php:392 src/Export.php:744 src/Export.php:1750
 msgid "Unable to create the export file"
 msgstr ""
 
-#: src/Export.php:2746
+#: src/Export.php:2767
 msgid "Unable to upload the file"
 msgstr ""
 
@@ -4261,9 +4297,12 @@ msgstr ""
 msgid "Used for the tickets only"
 msgstr ""
 
-#: ⁨standard input⁩:64 ⁨standard input⁩:127 ⁨standard input⁩:36
+#: ⁨standard input⁩:56 ⁨standard input⁩:64 ⁨standard input⁩:127 ⁨standard input⁩:36
 msgid "User"
-msgstr ""
+msgid_plural "Users"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
 
 #: src/NotificationTargetStepform.php:169 ⁨standard input⁩:83
 msgid "User in charge of the next step"
@@ -4345,7 +4384,7 @@ msgstr "Valor a comprobar"
 msgid "Values"
 msgstr ""
 
-#: src/Metademand.php:8704 ⁨standard input⁩:56
+#: src/Metademand.php:8726 ⁨standard input⁩:56
 msgctxt "button"
 msgid "Verify metademands global status"
 msgstr ""
@@ -4685,6 +4724,9 @@ msgstr "para completar"
 #: ⁨standard input⁩:164
 msgid "« Nom : » before the first block gives the name of the meta-demand."
 msgstr ""
+
+#~ msgid "Only these groups"
+#~ msgstr "Sólo estos grupos"
 
 #~ msgid "Actors"
 #~ msgstr "Actores"
