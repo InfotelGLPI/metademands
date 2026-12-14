@@ -36,6 +36,7 @@ use GlpiPlugin\Metademands\Condition;
 use Html;
 use GlpiPlugin\Metademands\Field;
 use GlpiPlugin\Metademands\FieldOption;
+use GlpiPlugin\Metademands\FieldParameter;
 use GlpiPlugin\Metademands\MetademandTask;
 use User;
 
@@ -80,6 +81,10 @@ class Tel extends CommonDBTM
         $opt['type'] = "tel";
         if ($data['regex']) {
             $opt['pattern'] = $data['regex'];
+            // Shown by the browser in its message when the answer has another format
+            if (trim((string) ($data['regex_example'] ?? '')) !== '') {
+                $opt['title'] = sprintf(__('Expected format: %s', 'metademands'), trim((string) $data['regex_example']));
+            }
         }
         if ($data['is_mandatory'] == 1) {
             $opt['required'] = "required";
@@ -133,6 +138,8 @@ class Tel extends CommonDBTM
                 'used_by_ticket'    => $params['used_by_ticket'],
                 'user_info_options' => $options,
                 'regex'             => $params['regex'],
+                'regex_example'     => (string) ($params['regex_example'] ?? ''),
+                'regex_presets'     => FieldParameter::getRegexPresets(),
             ],
         );
     }

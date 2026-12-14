@@ -79,6 +79,10 @@ class Text extends CommonDBTM
         ];
         if ($data['regex']) {
             $opt['pattern'] = $data['regex'];
+            // Shown by the browser in its message when the answer has another format
+            if (trim((string) ($data['regex_example'] ?? '')) !== '') {
+                $opt['title'] = sprintf(__('Expected format: %s', 'metademands'), trim((string) $data['regex_example']));
+            }
         }
         if ($data['is_mandatory'] == 1) {
             $opt['required'] = "required";
@@ -148,6 +152,8 @@ class Text extends CommonDBTM
                 'user_info_options' => $options,
                 'title_options'     => $title_options,
                 'regex'             => $params['regex'],
+                'regex_example'     => (string) ($params['regex_example'] ?? ''),
+                'regex_presets'     => FieldParameter::getRegexPresets(),
             ],
         );
     }

@@ -398,7 +398,8 @@ class Wizard extends CommonDBTM
         $settings_url = "";
         if (Session::getCurrentInterface() == 'central'
             && Session::haveRight(Metademand::$rightname, UPDATE)
-            && !$parameters['seeform']) {
+            // Not given by every caller (Draft::showDraft()): the form is then not consulted
+            && empty($parameters['seeform'])) {
             $settings_url = Toolbox::getItemTypeFormURL(Metademand::class) . "?id=" . $meta->getID();
         }
 
@@ -463,7 +464,7 @@ class Wizard extends CommonDBTM
      */
     private static function getModelsAndDraftsContext(array $parameters, bool $with_title): ?array
     {
-        if ($parameters['preview'] || $parameters['seeform']) {
+        if (!empty($parameters['preview']) || !empty($parameters['seeform'])) {
             return null;
         }
 

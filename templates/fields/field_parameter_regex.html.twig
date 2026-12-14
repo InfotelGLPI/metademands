@@ -1,0 +1,81 @@
+{#
+ # -------------------------------------------------------------------------
+ # metademands plugin for GLPI
+ # Copyright (C) 2018-2026 by the metademands Development Team.
+ #
+ # https://github.com/InfotelGLPI/metademands
+ # -------------------------------------------------------------------------
+ #
+ # LICENSE
+ #
+ # This file is part of metademands.
+ #
+ # metademands is free software; you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation; either version 3 of the License, or
+ # (at your option) any later version.
+ #
+ # metademands is distributed in the hope that it will be useful,
+ # but WITHOUT ANY WARRANTY; without even the implied warranty of
+ # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ # GNU General Public License for more details.
+ #
+ # You should have received a copy of the GNU General Public License
+ # along with metademands. If not, see <http://www.gnu.org/licenses/>.
+ # --------------------------------------------------------------------------
+ #}
+
+{#-
+ # Regex of a text or phone field, included by field_parameter_text / field_parameter_tel.
+ #
+ # Expected context:
+ #  - regex: regular expression the whole answer must match (attribute pattern of the input)
+ #  - regex_example: example of the expected format, shown to the requester
+ #  - regex_presets: FieldParameter::getRegexPresets(), offered by "Insert a model"
+ #
+ # The models, the tester and the check of the regex are run by public/scripts/regex_tester.js,
+ # as the browser runs the pattern of the input: on the whole answer.
+-#}
+{% set regex_rand = random() %}
+<div data-md-regex
+     data-md-regex-ok="{{ __('Matches the expected format', 'metademands') }}"
+     data-md-regex-ko="{{ __('Does not match the expected format', 'metademands') }}"
+     data-md-regex-invalid="{{ __('This regular expression is not valid', 'metademands') }}">
+    <div class="row g-2 align-items-start mb-2">
+        <label class="col-sm-3 col-form-label" for="md-regex-{{ regex_rand }}">{{ __('Regex to respect', 'metademands') }}</label>
+        <div class="col-sm-9">
+            <div class="input-group">
+                <input type="text" class="form-control font-monospace" name="regex" id="md-regex-{{ regex_rand }}"
+                       value="{{ regex }}" spellcheck="false" autocomplete="off" data-md-regex-input>
+                <select class="form-select flex-grow-0 w-auto" data-md-regex-preset
+                        aria-label="{{ __('Insert a model', 'metademands') }}">
+                    <option value="">{{ __('Insert a model', 'metademands') }}…</option>
+                    {% for key, preset in regex_presets %}
+                        <option value="{{ key }}" data-regex="{{ preset.regex }}" data-example="{{ preset.example }}">
+                            {{ preset.label }} ({{ preset.example }})
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-text">{{ __('Checked on the whole answer. Empty: any answer.', 'metademands') }}</div>
+            <div class="invalid-feedback d-block" data-md-regex-error hidden></div>
+        </div>
+    </div>
+    <div class="row g-2 align-items-start mb-2">
+        <label class="col-sm-3 col-form-label" for="md-regex-example-{{ regex_rand }}">{{ __('Example of the expected format', 'metademands') }}</label>
+        <div class="col-sm-9">
+            <input type="text" class="form-control" name="regex_example" id="md-regex-example-{{ regex_rand }}"
+                   value="{{ regex_example }}" maxlength="255" placeholder="12.0.3" data-md-regex-example>
+            <div class="form-text">{{ __('Shown to the requester when the answer has another format', 'metademands') }}</div>
+        </div>
+    </div>
+    <div class="row g-2 align-items-start mb-2">
+        <label class="col-sm-3 col-form-label" for="md-regex-test-{{ regex_rand }}">{{ __('Test a value', 'metademands') }}</label>
+        <div class="col-sm-9">
+            {# No name: not posted with the parameters #}
+            <input type="text" class="form-control" id="md-regex-test-{{ regex_rand }}" autocomplete="off"
+                   data-md-regex-test>
+            <div class="form-text" data-md-regex-result aria-live="polite"></div>
+        </div>
+    </div>
+</div>
