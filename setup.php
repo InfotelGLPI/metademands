@@ -50,6 +50,7 @@ use GlpiPlugin\Metademands\MetademandTranslation;
 use GlpiPlugin\Metademands\Metademand_Resource;
 use GlpiPlugin\Metademands\MetademandValidation;
 use GlpiPlugin\Metademands\Profile;
+use GlpiPlugin\Metademands\Visibility;
 use GlpiPlugin\Metademands\Servicecatalog;
 use GlpiPlugin\Metademands\Stepform;
 use GlpiPlugin\Metademands\Ticket;
@@ -116,6 +117,15 @@ function plugin_init_metademands()
     $PLUGIN_HOOKS[Hooks::PRE_ITEM_ADD]['metademands'] = [
         'ITILSolution'
             => [Ticket::class, 'pre_add_solution'],
+    ];
+    // The profiles and the users allowed to enter a meta-demand, or excluded from it, follow
+    // the purge of the profile or of the user, by a user or by the automatic actions (LDAP
+    // synchronization...). Profile::purgeProfiles() stood here, a method that never existed.
+    $PLUGIN_HOOKS[Hooks::PRE_ITEM_PURGE]['metademands'] = [
+        'Profile'
+            => [Visibility::class, 'cleanForItem'],
+        'User'
+            => [Visibility::class, 'cleanForItem'],
     ];
 
     if (Session::getLoginUserID()) {
@@ -185,9 +195,8 @@ function plugin_init_metademands()
                 => [Ticket::class, 'emptyTicket'],
         ];
 
-        $PLUGIN_HOOKS[Hooks::PRE_ITEM_PURGE]['metademands'] = [
-            'Profile'
-                => [Profile::class, 'purgeProfiles'],
+        // Added to the profiles and users ones, registered for every context above
+        $PLUGIN_HOOKS[Hooks::PRE_ITEM_PURGE]['metademands'] += [
             'Ticket' => 'plugin_metademands_item_purge',
             'TicketTemplateMandatoryField'
                 => [TicketField::class, 'post_delete_mandatoryField'],

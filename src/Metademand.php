@@ -6826,6 +6826,25 @@ class Metademand extends CommonDBTM implements ServiceCatalogLeafInterface, Prov
                                             $groups->add($values);
                                         }
                                     }
+                                    // And its profiles and users
+                                    $visibilities = new Visibility();
+                                    foreach ($visibilities->find(['plugin_metademands_metademands_id' => $metademands_id]) as $values) {
+                                        $visibilities->add([
+                                            'plugin_metademands_metademands_id' => $new_metademands_id,
+                                            'itemtype'                          => $values['itemtype'],
+                                            'items_id'                          => $values['items_id'],
+                                        ]);
+                                    }
+                                    // And whether they are the allowed ones or the excluded ones: left
+                                    // out, the excluded ones of the copy became the only allowed ones
+                                    $groupconfig = new GroupConfig();
+                                    if ($groupconfig->getFromDBByCrit(['plugin_metademands_metademands_id' => $metademands_id])
+                                        && !(new GroupConfig())->getFromDBByCrit(['plugin_metademands_metademands_id' => $new_metademands_id])) {
+                                        (new GroupConfig())->add([
+                                            'plugin_metademands_metademands_id' => $new_metademands_id,
+                                            'visibility'                        => (int) $groupconfig->fields['visibility'],
+                                        ]);
+                                    }
                                 }
                             }
 
@@ -7746,6 +7765,9 @@ class Metademand extends CommonDBTM implements ServiceCatalogLeafInterface, Prov
         $temp->deleteByCriteria(['plugin_metademands_metademands_id' => $this->fields['id']]);
 
         $temp = new GroupConfig();
+        $temp->deleteByCriteria(['plugin_metademands_metademands_id' => $this->fields['id']]);
+
+        $temp = new Visibility();
         $temp->deleteByCriteria(['plugin_metademands_metademands_id' => $this->fields['id']]);
 
         $temp = new Metademand_Resource();

@@ -1264,18 +1264,39 @@ class Export extends CommonDBTM
 
         $groups_required = [];
         $policies = [];
-        if (!empty($metademands_groups_data)) {
+        $access_items = Visibility::getItemsIds((int) $metademands_id);
+        // The allow list of the forms: the groups, the profiles and the users of the meta-demand.
+        // An excluding visibility ("everyone except") has no counterpart there: no policy then,
+        // rather than one allowing the very groups the meta-demand excludes.
+        $groupconfig = new GroupConfig();
+        $excluding = $groupconfig->getFromDBByCrit(['plugin_metademands_metademands_id' => $metademands_id])
+            && (int) $groupconfig->fields['visibility'] === 1;
+        if (!$excluding
+            && (!empty($metademands_groups_data) || $access_items['profiles'] !== [] || $access_items['users'] !== [])) {
             $policies = [
                 "strategy" => "Glpi\\Form\\AccessControl\\ControlType\\AllowList",
                 "is_active" => true,
             ];
             $policies["config"]["user_ids"] = [];
+            $policies["config"]["group_ids"] = [];
             $policies["config"]["profile_ids"] = [];
             foreach ($metademands_groups_data as $groups) {
                 $metagroup = new \Group();
                 $metagroup->getFromDB($groups['groups_id']);
                 $groups_required[] = ["itemtype" => "Group", "name" => $metagroup->getName()];
                 $policies["config"]["group_ids"][] = $metagroup->getName();
+            }
+            // By name, as the forms export them (AllowList::exportDynamicConfig())
+            foreach ([\Profile::class => 'profiles', \User::class => 'users'] as $itemtype => $key) {
+                foreach ($access_items[$key] as $items_id) {
+                    $item = new $itemtype();
+                    if (!$item->getFromDB($items_id)) {
+                        continue;
+                    }
+                    $name = (string) $item->fields['name'];
+                    $groups_required[] = ["itemtype" => $itemtype === \User::class ? "User" : "Profile", "name" => $name];
+                    $policies["config"][$itemtype === \User::class ? "user_ids" : "profile_ids"][] = $name;
+                }
             }
 
             $form["policies"] = array_merge(

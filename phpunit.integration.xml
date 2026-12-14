@@ -98,6 +98,7 @@
         <file>tests/LevelFieldDisplayTest.php</file>
         <file>tests/ContractInformationTest.php</file>
         <file>tests/RegexFormatTest.php</file>
+        <file>tests/VisibilityTest.php</file>
       </testsuite>
    </testsuites>
 </phpunit>

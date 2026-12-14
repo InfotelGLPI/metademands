@@ -448,6 +448,28 @@ CREATE TABLE `glpi_plugin_metademands_groups`
 
 -- ----------------------------------------------------------
 --
+-- Structure de la table 'glpi_plugin_metademands_visibilities'
+--
+-- ----------------------------------------------------------
+DROP TABLE IF EXISTS `glpi_plugin_metademands_visibilities`;
+CREATE TABLE `glpi_plugin_metademands_visibilities`
+(
+    `id`                                int unsigned NOT NULL AUTO_INCREMENT,
+    `entities_id`                       int unsigned NOT NULL DEFAULT '0',
+    `plugin_metademands_metademands_id` int unsigned NOT NULL DEFAULT '0',
+    `itemtype`                          varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
+    `items_id`                          int unsigned NOT NULL DEFAULT '0',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `unicity` (`plugin_metademands_metademands_id`, `itemtype`, `items_id`),
+    KEY `item` (`itemtype`, `items_id`),
+    KEY `entities_id` (`entities_id`)
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4
+  COLLATE = utf8mb4_unicode_ci
+  ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------------------------------------
+--
 -- Structure de la table 'glpi_plugin_metademands_groupconfigs'
 --
 -- ----------------------------------------------------------

@@ -52,6 +52,7 @@ use GlpiPlugin\Metademands\Form_Value;
 use GlpiPlugin\Metademands\Freetablefield;
 use GlpiPlugin\Metademands\Group;
 use GlpiPlugin\Metademands\GroupConfig;
+use GlpiPlugin\Metademands\Visibility;
 use GlpiPlugin\Metademands\Helpdesk\Tile\MetademandPageTile;
 use GlpiPlugin\Metademands\Interticketfollowup;
 use GlpiPlugin\Metademands\MailTask;
@@ -113,6 +114,7 @@ function plugin_metademands_install()
         Freetablefield::install($migration);
         Group::install($migration);
         GroupConfig::install($migration);
+        Visibility::install($migration);
         Interticketfollowup::install($migration);
         MailTask::install($migration);
         Metademand::install($migration);
@@ -156,6 +158,7 @@ function plugin_metademands_install()
         Freetablefield::install($migration);
         Group::install($migration);
         GroupConfig::install($migration);
+        Visibility::install($migration);
         Interticketfollowup::install($migration);
         MailTask::install($migration);
         Metademand::install($migration);
@@ -365,6 +368,7 @@ function plugin_metademands_uninstall()
     Freetablefield::uninstall();
     Group::uninstall();
     GroupConfig::uninstall();
+    Visibility::uninstall();
     Interticketfollowup::uninstall();
     MailTask::uninstall();
     Metademand::uninstall();
@@ -444,6 +448,7 @@ function plugin_item_transfer_metademands($parm)
             'glpi_plugin_metademands_tasks',
             'glpi_plugin_metademands_groupconfigs',
             'glpi_plugin_metademands_groups',
+            'glpi_plugin_metademands_visibilities',
             'glpi_plugin_metademands_metademands_resources',
             'glpi_plugin_metademands_ticketfields',
         ];
@@ -519,6 +524,7 @@ function plugin_metademands_getDatabaseRelations()
                 "glpi_plugin_metademands_ticketfields"          => "plugin_metademands_metademands_id",
                 "glpi_plugin_metademands_tasks"                 => "plugin_metademands_metademands_id",
                 "glpi_plugin_metademands_groups"                => "plugin_metademands_metademands_id",
+                "glpi_plugin_metademands_visibilities"          => "plugin_metademands_metademands_id",
                 //                                                          "glpi_plugin_metademands_basketlines"           => "plugin_metademands_metademands_id",
                 "glpi_plugin_metademands_metademandvalidations" => "plugin_metademands_metademands_id",
                 "glpi_plugin_metademands_metademands_resources" => "plugin_metademands_metademands_id",

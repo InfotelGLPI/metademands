@@ -139,16 +139,17 @@ class Group extends CommonDBChild
 
         $dbu = new DbUtils();
         if ($item->getType() == Metademand::class) {
+            // The groups, the profiles and the users (Visibility) who may enter the meta-demand
+            $label = __('Access rights', 'metademands');
             if ($_SESSION['glpishow_count_on_tabs']) {
+                $criteria = ["plugin_metademands_metademands_id" => $item->getID()];
                 return self::createTabEntry(
-                    self::getTypeName(),
-                    $dbu->countElementsInTable(
-                        $this->getTable(),
-                        ["plugin_metademands_metademands_id" => $item->getID()],
-                    ),
+                    $label,
+                    $dbu->countElementsInTable($this->getTable(), $criteria)
+                        + $dbu->countElementsInTable(Visibility::getTable(), $criteria),
                 );
             }
-            return self::getTypeName();
+            return $label;
         }
         return '';
     }
@@ -166,9 +167,10 @@ class Group extends CommonDBChild
     {
         $field = new self();
 
-        if ($item->getType() == Metademand::class) {
+        if ($item instanceof Metademand) {
             $field->showConfigForMetademand($item);
             $field->showForMetademand($item);
+            (new Visibility())->showForMetademand($item);
         }
         return true;
     }
@@ -233,9 +235,10 @@ class Group extends CommonDBChild
             $groupconfig->getEmpty();
         }
 
+        // The groups, the profiles and the users listed below (see isUserHaveRight())
         $visibility = [
-            0 => __('Only these groups', 'metademands'),
-            1 => __('All groups and not these groups', 'metademands'),
+            0 => __('Only these groups, profiles and users', 'metademands'),
+            1 => __('Everyone except these groups, profiles and users', 'metademands'),
         ];
 
         TemplateRenderer::getInstance()->display('@metademands/group_config.html.twig', [
@@ -332,53 +335,55 @@ class Group extends CommonDBChild
      *
      * @return bool
      */
+    /**
+     * May the session user enter the meta-demand? Its groups, profiles and users (Visibility)
+     * are the allowed ones, or the excluded ones with the visibility "everyone except"
+     * (GroupConfig). The user is concerned when named, when member of one of the groups, or
+     * when the active profile is one of the profiles, as the allow list of the forms of the
+     * core judges it. Nothing listed: no restriction.
+     *
+     * @param int $metademands_id
+     *
+     * @return bool
+     */
     public static function isUserHaveRight($metademands_id)
     {
         $dbu = new DbUtils();
+        $metademands_id = (int) $metademands_id;
+
+        $metademands_groups_id = [];
+        foreach ($dbu->getAllDataFromTable(
+            'glpi_plugin_metademands_groups',
+            ['plugin_metademands_metademands_id' => $metademands_id],
+        ) as $groups) {
+            $metademands_groups_id[] = (int) $groups['groups_id'];
+        }
+        $items = Visibility::getItemsIds($metademands_id);
+
+        // No restrictions if nothing was added in the meta-demand
+        if ($metademands_groups_id === [] && $items['profiles'] === [] && $items['users'] === []) {
+            return true;
+        }
 
         $groupconfig = new GroupConfig();
-
-        $visibility = 0;
+        $visibility  = 0;
         if ($groupconfig->getFromDBByCrit(['plugin_metademands_metademands_id' => $metademands_id])) {
-            $visibility = $groupconfig->fields['visibility'];
+            $visibility = (int) $groupconfig->fields['visibility'];
         }
 
-        // Get metademand groups
-        $metademands_groups_data = $dbu->getAllDataFromTable(
-            'glpi_plugin_metademands_groups',
-            ['`plugin_metademands_metademands_id`' => $metademands_id],
-        );
-
-        if (!empty($metademands_groups_data)) {
-            $metademands_groups_id = [];
-            foreach ($metademands_groups_data as $groups) {
-                $metademands_groups_id[] = $groups['groups_id'];
-            }
-
-            // Is the user allowed with his groups ?
-            $group_user_data = Group_User::getUserGroups(Session::getLoginUserID());
-
-            if ($visibility == 0) {
-                foreach ($group_user_data as $groups) {
-                    if (in_array($groups['id'], $metademands_groups_id)) {
-                        return true;
-                    }
+        $users_id    = (int) Session::getLoginUserID();
+        $concerned   = in_array($users_id, $items['users'], true)
+            || in_array((int) ($_SESSION['glpiactiveprofile']['id'] ?? 0), $items['profiles'], true);
+        if (!$concerned && $metademands_groups_id !== []) {
+            foreach (Group_User::getUserGroups($users_id) as $groups) {
+                if (in_array((int) $groups['id'], $metademands_groups_id, true)) {
+                    $concerned = true;
+                    break;
                 }
-                return false;
-            } else {
-                foreach ($group_user_data as $groups) {
-                    if (in_array($groups['id'], $metademands_groups_id)) {
-                        return false;
-                    }
-                }
-                return true;
             }
-
-            return false;
         }
 
-        // No restrictions if no group was added in metademand
-        return true;
+        return $visibility == 0 ? $concerned : !$concerned;
     }
 
     /**
