@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: GLPI - Metademands plugin\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 08:27+0000\n"
+"POT-Creation-Date: 2026-12-14 08:50+0000\n"
 "PO-Revision-Date: 2019-02-25 10:32+0000\n"
 "Last-Translator: Soporte Infraestructura Standby, 2023\n"
 "Language-Team: Spanish (Ecuador) (https://app.transifex.com/infotelGLPI/"
@@ -28,7 +28,7 @@ msgstr ""
 msgid "%1$s %2$s successfully created"
 msgstr ""
 
-#: src/Wizard.php:3279
+#: src/Wizard.php:3280
 #, php-format
 msgid "%1$s (expected format: %2$s)"
 msgstr ""
@@ -391,7 +391,7 @@ msgstr ""
 msgid "Add these blocks"
 msgstr ""
 
-#: tests/WizardTemplatesTest.php:254 src/Wizard.php:1646 src/Wizard.php:1655
+#: tests/WizardTemplatesTest.php:254 src/Wizard.php:1647 src/Wizard.php:1656
 msgctxt "button"
 msgid "Add to basket"
 msgstr "Añadir a la cesta"
@@ -573,7 +573,7 @@ msgstr ""
 
 #: tests/ExportImportSummaryTest.php:231 src/FieldOption.php:1696
 #: src/Field.php:943 src/Field.php:1159 src/Field.php:3520 src/Export.php:2419
-#: src/Wizard.php:1972 src/Step.php:1025 src/Step.php:1079 ⁨standard input⁩:263
+#: src/Wizard.php:1973 src/Step.php:1025 src/Step.php:1079 ⁨standard input⁩:263
 #: ⁨standard input⁩:167 ⁨standard input⁩:174 ⁨standard input⁩:213 ⁨standard input⁩:380
 #: ⁨standard input⁩:44 ⁨standard input⁩:66 ⁨standard input⁩:39
 #, fuzzy
@@ -748,6 +748,10 @@ msgstr "Casilla de verificación"
 
 #: src/Field.php:1379
 msgid "Checked email address"
+msgstr ""
+
+#: ⁨standard input⁩:60
+msgid "Checked on the whole answer. Empty: any answer."
 msgstr ""
 
 #: src/Field.php:1380
@@ -1140,12 +1144,12 @@ msgstr[0] "Fecha"
 msgstr[1] "Fecha"
 msgstr[2] "Fecha"
 
-#: src/Wizard.php:3257
+#: src/Wizard.php:3258
 #, php-format
 msgid "Date %s cannot be less than initial date"
 msgstr ""
 
-#: src/Wizard.php:3247
+#: src/Wizard.php:3248
 #, php-format
 msgid "Date %s cannot be less than today's date"
 msgstr "La fecha%s no puede ser inferior a la fecha de hoy"
@@ -1395,6 +1399,10 @@ msgstr "¿Quieres verlos?"
 msgid "Do you want to validate her?"
 msgstr "¿Quieres validarla?"
 
+#: ⁨standard input⁩:42
+msgid "Does not match the expected format"
+msgstr ""
+
 #: ⁨standard input⁩:136
 msgid ""
 "Done by the automatic action \"Solve the parent tickets whose child tickets "
@@ -1551,6 +1559,10 @@ msgstr ""
 msgid "Example"
 msgstr ""
 
+#: ⁨standard input⁩:65
+msgid "Example of the expected format"
+msgstr ""
+
 #: ⁨standard input⁩:145
 msgid ""
 "Example: two blocks. The first one, Identity, has the mandatory text fields "
@@ -1561,6 +1573,11 @@ msgstr ""
 
 #: src/Metademand.php:6548
 msgid "Existing childs tickets"
+msgstr ""
+
+#: src/Fields/Text.php:84 src/Fields/Tel.php:86
+#, php-format
+msgid "Expected format: %s"
 msgstr ""
 
 #: src/Export.php:128 ⁨standard input⁩:42
@@ -1611,7 +1628,7 @@ msgstr[0] "Campo"
 msgstr[1] "Campo"
 msgstr[2] "Campo"
 
-#: src/Wizard.php:3311
+#: src/Wizard.php:3312
 #, php-format
 msgid "Field do not correspond to the expected format. Please correct: %s"
 msgstr ""
@@ -1952,7 +1969,7 @@ msgstr ""
 "Si existen bloques hijos, éstos se ocultan al anular la selección de la "
 "opción configurada"
 
-#: src/Fields/Email.php:160 src/Fields/Text.php:199 src/Fields/Tel.php:165
+#: src/Fields/Email.php:160 src/Fields/Text.php:205 src/Fields/Tel.php:172
 #: src/Fields/Textarea.php:177 src/Fields/Url.php:131
 msgid "If field empty"
 msgstr "Si el campo está vacío"
@@ -2073,6 +2090,10 @@ msgid_plural "Initial forms"
 msgstr[0] "Formulario inicial"
 msgstr[1] "Formularios iniciales"
 msgstr[2] "Formularios iniciales"
+
+#: ⁨standard input⁩:51 ⁨standard input⁩:52
+msgid "Insert a model"
+msgstr ""
 
 #: src/Interticketfollowup.php:67 src/Interticketfollowup.php:354
 #: src/Profile.php:159
@@ -2278,11 +2299,11 @@ msgstr ""
 msgid "Maintenance mode"
 msgstr ""
 
-#: src/Wizard.php:938
+#: src/Wizard.php:939
 msgid "Make a change request"
 msgstr "Realizar una solicitud de cambio"
 
-#: src/Wizard.php:932
+#: src/Wizard.php:933
 msgid "Make a request"
 msgstr "Hacer una solicitud"
 
@@ -2301,6 +2322,10 @@ msgstr ""
 
 #: ⁨standard input⁩:78 ⁨standard input⁩:227 ⁨standard input⁩:53
 msgid "Mandatory field"
+msgstr ""
+
+#: ⁨standard input⁩:41
+msgid "Matches the expected format"
 msgstr ""
 
 #: ⁨standard input⁩:70
@@ -2324,7 +2349,7 @@ msgstr ""
 msgid "Message sent to a user or a group"
 msgstr ""
 
-#: setup.php:324 src/Menu.php:47 src/Metademand.php:135 src/Profile.php:153
+#: setup.php:326 src/Menu.php:47 src/Metademand.php:135 src/Profile.php:153
 #: src/Config.php:75 ⁨standard input⁩:73 ⁨standard input⁩:109 ⁨standard input⁩:146
 msgid "Meta-Demand"
 msgid_plural "Meta-Demands"
@@ -2470,7 +2495,7 @@ msgstr "Nuevo modelo"
 msgid "New number of block %d"
 msgstr ""
 
-#: tests/WizardTemplatesTest.php:249 src/Wizard.php:1636 ⁨standard input⁩:95
+#: tests/WizardTemplatesTest.php:249 src/Wizard.php:1637 ⁨standard input⁩:95
 #: ⁨standard input⁩:96 ⁨standard input⁩:72 ⁨standard input⁩:75
 msgid "Next"
 msgstr "Siguiente"
@@ -2527,7 +2552,7 @@ msgstr ""
 msgid "No error found: the file can be imported"
 msgstr ""
 
-#: src/Wizard.php:819 ⁨standard input⁩:53 ⁨standard input⁩:63
+#: src/Wizard.php:820 ⁨standard input⁩:53 ⁨standard input⁩:63
 msgid "No existing forms founded"
 msgstr "No se han fundado formularios"
 
@@ -2916,11 +2941,11 @@ msgstr ""
 msgid "Previous"
 msgstr "Anterior"
 
-#: src/Wizard.php:2114
+#: src/Wizard.php:2115
 msgid "Previous data edited"
 msgstr "Datos anteriores editados"
 
-#: src/Wizard.php:2107
+#: src/Wizard.php:2108
 msgid "Previous user"
 msgstr "Usuario anterior"
 
@@ -3017,7 +3042,7 @@ msgstr ""
 msgid "Regex"
 msgstr "Regex"
 
-#: ⁨standard input⁩:62 ⁨standard input⁩:55
+#: ⁨standard input⁩:45
 msgid "Regex to respect"
 msgstr ""
 
@@ -3037,11 +3062,11 @@ msgstr ""
 msgid "Rename"
 msgstr ""
 
-#: src/Wizard.php:936
+#: src/Wizard.php:937
 msgid "Report a problem"
 msgstr "Informar de un problema"
 
-#: src/Wizard.php:930
+#: src/Wizard.php:931
 msgid "Report an incident"
 msgstr "Reportar un incidente"
 
@@ -3144,13 +3169,13 @@ msgctxt "button"
 msgid "Save"
 msgstr ""
 
-#: tests/WizardTemplatesTest.php:244 src/Wizard.php:1637 ⁨standard input⁩:69
+#: tests/WizardTemplatesTest.php:244 src/Wizard.php:1638 ⁨standard input⁩:69
 #: ⁨standard input⁩:97 ⁨standard input⁩:98
 msgctxt "button"
 msgid "Save & Post"
 msgstr "Guardar y enviar"
 
-#: src/Wizard.php:1665
+#: src/Wizard.php:1666
 msgctxt "button"
 msgid "Save & send to another user / group"
 msgstr "Guardar y enviar a otro usuario / grupo"
@@ -3230,7 +3255,7 @@ msgstr ""
 msgid "Secondaries services"
 msgstr "Servicios secundarios"
 
-#: tests/WizardTemplatesTest.php:258 src/Wizard.php:1649
+#: tests/WizardTemplatesTest.php:258 src/Wizard.php:1650
 msgctxt "button"
 msgid "See basket summary & send it"
 msgstr "Ver el resumen de la cesta y enviarlo"
@@ -3323,6 +3348,10 @@ msgstr ""
 
 #: src/Field.php:1264
 msgid "Shown in a tooltip next to the title"
+msgstr ""
+
+#: ⁨standard input⁩:69
+msgid "Shown to the requester when the answer has another format"
 msgstr ""
 
 #: src/Field.php:1259
@@ -3540,6 +3569,10 @@ msgstr ""
 msgid "Templates"
 msgstr ""
 
+#: ⁨standard input⁩:73
+msgid "Test a value"
+msgstr ""
+
 #: src/Fields/Text.php:60 src/Freetablefield.php:220
 msgid "Text"
 msgstr "Texto"
@@ -3560,7 +3593,7 @@ msgstr ""
 msgid "Textarea"
 msgstr "Área de texto"
 
-#: src/Wizard.php:1582
+#: src/Wizard.php:1583
 msgid "Thanks to fill mandatory fields"
 msgstr "Gracias por rellenar los campos obligatorios"
 
@@ -3852,7 +3885,7 @@ msgstr "Hay un problema con la cesta"
 
 #: tests/StepRoutingTest.php:777 tests/StepRoutingTest.php:963
 #: tests/StepRoutingTest.php:1221 tests/StepRoutingTest.php:1632
-#: tests/StepRoutingTest.php:1638 src/Wizard.php:1837 src/Step.php:832
+#: tests/StepRoutingTest.php:1638 src/Wizard.php:1838 src/Step.php:832
 #: src/Step.php:1532 src/Step.php:1987 src/Step.php:2232 ⁨standard input⁩:58
 #: ⁨standard input⁩:56
 msgid "There is a problem with the setup"
@@ -3883,7 +3916,7 @@ msgstr ""
 msgid "There was a problem on upload your signature"
 msgstr ""
 
-#: src/Wizard.php:1814
+#: src/Wizard.php:1815
 msgid "There was a problem. The step-by-step mode configuration was reset"
 msgstr ""
 
@@ -3894,7 +3927,7 @@ msgid ""
 "requested: %s"
 msgstr ""
 
-#: src/Wizard.php:1583
+#: src/Wizard.php:1584
 msgid "These fields don\\'t respect regex"
 msgstr ""
 
@@ -3958,7 +3991,7 @@ msgstr ""
 msgid "This form is in maintenance mode"
 msgstr "Este formulario está en modo de mantenimiento"
 
-#: src/Wizard.php:2702 front/wizard.form.php:170
+#: src/Wizard.php:2703 front/wizard.form.php:170
 msgid "This form is not available"
 msgstr ""
 
@@ -3973,6 +4006,10 @@ msgstr ""
 
 #: src/Basketobject.php:103
 msgid "This reference already exists"
+msgstr ""
+
+#: ⁨standard input⁩:43
+msgid "This regular expression is not valid"
 msgstr ""
 
 #: front/ticketfield.form.php:77
@@ -4041,7 +4078,7 @@ msgstr "Para validar sin niño"
 msgid "Too many items to export at once"
 msgstr ""
 
-#: src/Wizard.php:3299
+#: src/Wizard.php:3300
 #, php-format
 msgid "Too much documents are upload, max %s. Please correct: %s"
 msgstr "Se han cargado demasiados documentos%s. Por favor, corrija:%s"
@@ -4443,21 +4480,21 @@ msgid "You cannot use this parameter if there is more than one category"
 msgstr "No puede utilizar este parámetro si hay más de una categoría"
 
 #: tests/StepRoutingTest.php:2079 tests/StepRoutingTest.php:2426
-#: tests/StepRoutingTest.php:2694 src/Wizard.php:1780 src/Step.php:2165
+#: tests/StepRoutingTest.php:2694 src/Wizard.php:1781 src/Step.php:2165
 msgid "You do not have access to the form"
 msgstr "No tiene acceso al formulario"
 
-#: src/Wizard.php:692
+#: src/Wizard.php:693
 msgid "You don't have the right to create meta-demand"
 msgstr "No tienes derecho a crear meta-demanda"
 
-#: src/Wizard.php:2059
+#: src/Wizard.php:2060
 msgid ""
 "You don't have the right to modify this form or the metademand don't accept "
 "form modifications"
 msgstr ""
 
-#: src/Wizard.php:690
+#: src/Wizard.php:691
 msgid "You don't have the right to update tickets"
 msgstr "No tiene derecho a actualizar los tickets"
 
@@ -4465,7 +4502,7 @@ msgstr "No tiene derecho a actualizar los tickets"
 msgid "You don't have the ticket creation right"
 msgstr "Usted no tiene el derecho de creación de entradas"
 
-#: src/Wizard.php:1271
+#: src/Wizard.php:1272
 #, php-format
 msgid "You have %d draft"
 msgid_plural "You have %d drafts"
@@ -4486,7 +4523,7 @@ msgstr ""
 msgid "You have items on your basket"
 msgstr "Tienes artículos en tu cesta"
 
-#: src/Wizard.php:1570 ⁨standard input⁩:42
+#: src/Wizard.php:1571 ⁨standard input⁩:42
 msgid "You have not entered any values. Is this normal?"
 msgstr ""
 
@@ -4512,11 +4549,11 @@ msgstr "Su cesta"
 msgid "Your blocks are not all defined"
 msgstr ""
 
-#: src/Wizard.php:485
+#: src/Wizard.php:486
 msgid "Your created forms"
 msgstr "Sus formularios creados"
 
-#: src/Wizard.php:493 front/draft.php:40 front/draft.form.php:69
+#: src/Wizard.php:494 front/draft.php:40 front/draft.form.php:69
 #: front/draftcreation.php:62 ⁨standard input⁩:74
 msgid "Your drafts"
 msgstr "Sus proyectos"
@@ -4540,12 +4577,12 @@ msgstr ""
 msgid "Your form will be validated by your supervisor"
 msgstr ""
 
-#: src/Wizard.php:500
+#: src/Wizard.php:501
 msgctxt "button"
 msgid "Your forms"
 msgstr "Sus formularios"
 
-#: src/Wizard.php:477
+#: src/Wizard.php:478
 msgid "Your models"
 msgstr "Sus modelos"
 
