@@ -95,6 +95,9 @@
         <file>tests/ReadonlyPresetTest.php</file>
         <file>tests/StepRoutingTest.php</file>
         <file>tests/TextAssistantTest.php</file>
+        <file>tests/LevelFieldDisplayTest.php</file>
+        <file>tests/ContractInformationTest.php</file>
+        <file>tests/RegexFormatTest.php</file>
       </testsuite>
    </testsuites>
 </phpunit>

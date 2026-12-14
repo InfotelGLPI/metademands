@@ -942,7 +942,7 @@ class MetademandPdf extends \TCPDF
                         && ($fields[$elt['id']] == "" || $fields[$elt['id']] == "0")) {
                         continue;
                     }
-                    if (in_array($elt['type'], ['informations', 'forminformation'])) {
+                    if (in_array($elt['type'], ['informations', 'forminformation', 'contractinformation'])) {
                         continue;
                     }
                     if ($elt['type'] == 'number'

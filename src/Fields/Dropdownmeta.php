@@ -70,6 +70,10 @@ class Dropdownmeta extends CommonDBTM
     public const ICON_DISPLAY = 1;
 
     public const BLOCK_DISPLAY = 2;
+
+    /** Objects whose values are the levels of a ticket: list or block display, comment per level */
+    public const LEVEL_ITEMS = ['urgency', 'impact', 'priority'];
+
     /**
      * Return the localized name of the current Type
      * Should be overloaded in each new class
@@ -445,147 +449,9 @@ class Dropdownmeta extends CommonDBTM
 
                 break;
             case 'urgency':
-                $field = "";
-                $ticket = new \Ticket();
-                if ($itilcategories_id == 0) {
-                    $itilcategories_id_array = json_decode($metademand->fields['itilcategories_id'], true);
-                    if (is_array($itilcategories_id_array) && count($itilcategories_id_array) == 1) {
-                        foreach ($itilcategories_id_array as $arr) {
-                            $itilcategories_id = $arr;
-                        }
-                    }
-                }
-
-                if ($itilcategories_id > 0) {
-                    $meta_tt = $ticket->getITILTemplateToUse(
-                        0,
-                        $metademand->fields['type'],
-                        $itilcategories_id,
-                        $metademand->fields['entities_id'],
-                    );
-                    if (isset($meta_tt->predefined['urgency'])) {
-                        $options['value'] = $meta_tt->predefined['urgency'];
-                        if (isset($_SESSION['plugin_metademands'][$data['plugin_metademands_metademands_id']]['fields'][$data['id']])) {
-                            $session_value = $_SESSION['plugin_metademands'][$data['plugin_metademands_metademands_id']]['fields'][$data['id']];
-                            if (is_array($session_value)) {
-                                foreach ($session_value as $k => $fieldSession) {
-                                    if ($fieldSession > 0) {
-                                        $options['value'] = $fieldSession;
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                if (isset($data['default_values'])) {
-                    $defaults = $data['default_values'];
-                    if (is_array($defaults) && count($defaults) > 0) {
-                        foreach ($defaults as $k => $v) {
-                            $options['value'] = $v;
-                        }
-                    }
-                }
-
-                $options['name'] = $namefield . "[" . $data['id'] . "]";
-                $options['display'] = false;
-                $options['required'] = ((isset($data['is_mandatory']) && $data['is_mandatory'] == 1) ? "required" : "");
-                $options['display_emptychoice'] = true;
-                $field .= \Ticket::dropdownUrgency($options);
-                break;
             case 'impact':
-                $field = "";
-                $ticket = new \Ticket();
-                if ($itilcategories_id == 0) {
-                    $itilcategories_id_array = json_decode($metademand->fields['itilcategories_id'], true);
-                    if (is_array($itilcategories_id_array) && count($itilcategories_id_array) == 1) {
-                        foreach ($itilcategories_id_array as $arr) {
-                            $itilcategories_id = $arr;
-                        }
-                    }
-                }
-
-                if ($itilcategories_id > 0) {
-                    $meta_tt = $ticket->getITILTemplateToUse(
-                        0,
-                        $metademand->fields['type'],
-                        $itilcategories_id,
-                        $metademand->fields['entities_id'],
-                    );
-                    if (isset($meta_tt->predefined['impact'])) {
-                        $options['value'] = $meta_tt->predefined['impact'];
-                        if (isset($_SESSION['plugin_metademands'][$data['plugin_metademands_metademands_id']]['fields'][$data['id']])) {
-                            $session_value = $_SESSION['plugin_metademands'][$data['plugin_metademands_metademands_id']]['fields'][$data['id']];
-                            if (is_array($session_value)) {
-                                foreach ($session_value as $k => $fieldSession) {
-                                    if ($fieldSession > 0) {
-                                        $options['value'] = $fieldSession;
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                if (isset($data['default_values'])) {
-                    $defaults = $data['default_values'];
-                    if (is_array($defaults) && count($defaults) > 0) {
-                        foreach ($defaults as $k => $v) {
-                            $options['value'] = $v;
-                        }
-                    }
-                }
-                $options['name'] = $namefield . "[" . $data['id'] . "]";
-                $options['display'] = false;
-                $options['required'] = ($data['is_mandatory'] ? "required" : "");
-                $options['display_emptychoice'] = true;
-                $field .= \Ticket::dropdownImpact($options);
-                break;
             case 'priority':
-                $field = "";
-                $ticket = new \Ticket();
-                if ($itilcategories_id == 0) {
-                    $itilcategories_id_array = json_decode($metademand->fields['itilcategories_id'], true);
-                    if (is_array($itilcategories_id_array) && count($itilcategories_id_array) == 1) {
-                        foreach ($itilcategories_id_array as $arr) {
-                            $itilcategories_id = $arr;
-                        }
-                    }
-                }
-                if ($itilcategories_id > 0) {
-                    $meta_tt = $ticket->getITILTemplateToUse(
-                        0,
-                        $metademand->fields['type'],
-                        $itilcategories_id,
-                        $metademand->fields['entities_id'],
-                    );
-                    if (isset($meta_tt->predefined['priority'])) {
-                        $options['value'] = $meta_tt->predefined['priority'];
-                        if (isset($_SESSION['plugin_metademands'][$data['plugin_metademands_metademands_id']]['fields'][$data['id']])) {
-                            $session_value = $_SESSION['plugin_metademands'][$data['plugin_metademands_metademands_id']]['fields'][$data['id']];
-                            if (is_array($session_value)) {
-                                foreach ($session_value as $k => $fieldSession) {
-                                    if ($fieldSession > 0) {
-                                        $options['value'] = $fieldSession;
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                if (isset($data['default_values'])) {
-                    $defaults = $data['default_values'];
-                    if (is_array($defaults) && count($defaults) > 0) {
-                        foreach ($defaults as $k => $v) {
-                            $options['value'] = $v;
-                        }
-                    }
-                }
-                $options['name'] = $namefield . "[" . $data['id'] . "]";
-                $options['display'] = false;
-                $options['required'] = ($data['is_mandatory'] ? "required" : "");
-                $options['display_emptychoice'] = true;
-                $field .= \Ticket::dropdownPriority($options);
+                $field = self::getLevelFieldInput($data, $metademand, $namefield, $value, (int) $itilcategories_id);
                 break;
             default:
                 //example other plugin with metademand class
@@ -609,6 +475,232 @@ class Dropdownmeta extends CommonDBTM
         }
 
         echo $field;
+    }
+
+    /**
+     * Whether the object of a specific dropdown is a level of the ticket (urgency, impact or
+     * priority): offered as a list or as blocks, each level with an optional comment.
+     *
+     * @param mixed $item
+     *
+     * @return bool
+     */
+    public static function isLevelItem($item): bool
+    {
+        return in_array($item, self::LEVEL_ITEMS, true);
+    }
+
+    /**
+     * Levels a field offers, from the highest to the lowest, as the dropdowns of the core
+     * do: the urgencies and impacts allowed by the configuration, the priorities 5 to 1.
+     *
+     * @param string $item urgency, impact or priority
+     *
+     * @return array<int, string> level => name
+     */
+    public static function getLevelChoices(string $item): array
+    {
+        global $CFG_GLPI;
+
+        $mask = match ($item) {
+            'urgency' => (int) ($CFG_GLPI['urgency_mask'] ?? 0),
+            'impact'  => (int) ($CFG_GLPI['impact_mask'] ?? 0),
+            default   => null,
+        };
+
+        $choices = [];
+        for ($level = 5; $level >= 1; $level--) {
+            // The medium level is always offered, as the core does
+            if ($mask !== null && $level !== 3 && !($mask & (1 << $level))) {
+                continue;
+            }
+            $choices[$level] = match ($item) {
+                'urgency' => \Ticket::getUrgencyName($level),
+                'impact'  => \Ticket::getImpactName($level),
+                default   => \Ticket::getPriorityName($level),
+            };
+        }
+
+        return $choices;
+    }
+
+    /**
+     * Comments of the levels of a field (parameter level_comments), empty ones left out.
+     *
+     * @param mixed $raw JSON object level => comment, or its decoded array
+     *
+     * @return array<int, string>
+     */
+    public static function decodeLevelComments($raw): array
+    {
+        if (is_string($raw) && $raw !== '') {
+            $raw = json_decode($raw, true);
+        }
+        if (!is_array($raw)) {
+            return [];
+        }
+
+        $comments = [];
+        foreach ($raw as $level => $comment) {
+            $comment = trim((string) (is_scalar($comment) ? $comment : ''));
+            if ((int) $level >= 1 && (int) $level <= 6 && $comment !== '') {
+                $comments[(int) $level] = $comment;
+            }
+        }
+
+        return $comments;
+    }
+
+    /**
+     * The comments posted for the levels of a field, as stored in its parameters: only the
+     * levels the field offers, as plain text, empty ones left out.
+     *
+     * @param string $item     urgency, impact or priority
+     * @param mixed  $comments posted comment[level]
+     *
+     * @return string|null JSON object level => comment, null when there is none
+     */
+    public static function encodeLevelComments(string $item, $comments): ?string
+    {
+        if (!is_array($comments)) {
+            return null;
+        }
+
+        $kept = [];
+        foreach (array_keys(self::getLevelChoices($item)) as $level) {
+            $comment = trim(strip_tags((string) (is_scalar($comments[$level] ?? null) ? $comments[$level] : '')));
+            if ($comment !== '') {
+                $kept[$level] = $comment;
+            }
+        }
+
+        return $kept === [] ? null : json_encode($kept, JSON_UNESCAPED_UNICODE);
+    }
+
+    /**
+     * The comments of the levels as stored, whatever wrote them (form, duplication, import):
+     * a JSON object level => plain text, null when there is none.
+     *
+     * @param mixed $raw
+     *
+     * @return string|null
+     */
+    public static function normalizeLevelComments($raw): ?string
+    {
+        $comments = array_map(
+            static fn(string $comment): string => trim(strip_tags($comment)),
+            self::decodeLevelComments($raw),
+        );
+        $comments = array_filter($comments, static fn(string $comment): bool => $comment !== '');
+
+        return $comments === [] ? null : json_encode($comments, JSON_UNESCAPED_UNICODE);
+    }
+
+    /**
+     * Input of an urgency, impact or priority field: the dropdown of the core, or one block
+     * per level with its comment (display type "Block display").
+     *
+     * @param array      $data              field, with its parameters
+     * @param Metademand $metademand        its meta-demand
+     * @param string     $namefield         field or basket
+     * @param mixed      $value             value posted before for the field
+     * @param int        $itilcategories_id category of the request
+     *
+     * @return string
+     */
+    private static function getLevelFieldInput(
+        array $data,
+        Metademand $metademand,
+        string $namefield,
+        $value,
+        int $itilcategories_id
+    ): string {
+        $item = (string) $data['item'];
+        $options = [];
+
+        if ($itilcategories_id == 0) {
+            $itilcategories_id_array = json_decode($metademand->fields['itilcategories_id'], true);
+            if (is_array($itilcategories_id_array) && count($itilcategories_id_array) == 1) {
+                foreach ($itilcategories_id_array as $arr) {
+                    $itilcategories_id = (int) $arr;
+                }
+            }
+        }
+
+        // The value predefined by the ticket template of the category
+        if ($itilcategories_id > 0) {
+            $meta_tt = (new \Ticket())->getITILTemplateToUse(
+                0,
+                $metademand->fields['type'],
+                $itilcategories_id,
+                $metademand->fields['entities_id'],
+            );
+            if (isset($meta_tt->predefined[$item])) {
+                $options['value'] = $meta_tt->predefined[$item];
+                $session_value = $_SESSION['plugin_metademands'][$data['plugin_metademands_metademands_id']]['fields'][$data['id']] ?? null;
+                if (is_array($session_value)) {
+                    foreach ($session_value as $fieldSession) {
+                        if ($fieldSession > 0) {
+                            $options['value'] = $fieldSession;
+                        }
+                    }
+                }
+            }
+        }
+
+        // The default value of the field
+        if (isset($data['default_values']) && is_array($data['default_values'])) {
+            foreach ($data['default_values'] as $v) {
+                $options['value'] = $v;
+            }
+        }
+
+        $is_mandatory = isset($data['is_mandatory']) && $data['is_mandatory'] == 1;
+
+        if (($data['display_type'] ?? self::CLASSIC_DISPLAY) == self::BLOCK_DISPLAY) {
+            // A value posted before (previous step, draft) wins over the default one
+            $selected = is_scalar($value) && (int) $value > 0 ? (int) $value : (int) ($options['value'] ?? 0);
+            $comments = self::decodeLevelComments($data['level_comments'] ?? null);
+
+            // Displayed as the block display of a radio button field: same cards, same icon
+            // (the one of the field), same comment under the name
+            $icon = (string) ($data['icon'] ?? '');
+            $block_options = [];
+            foreach (self::getLevelChoices($item) as $level => $name) {
+                $comment = $comments[$level] ?? '';
+                $block_options[] = [
+                    'key'          => $level,
+                    'name'         => (string) $name,
+                    'is_checked'   => $level === $selected,
+                    'has_comment'  => $comment !== '',
+                    'comment_html' => $comment !== '' ? RichText::getSafeHtml($comment) : '',
+                    'has_icon'     => $icon !== '',
+                    'icon'         => $icon,
+                    'icon_is_fa'   => str_contains($icon, 'fa-'),
+                    'hide_blocks'  => [],
+                ];
+            }
+
+            return TemplateRenderer::getInstance()->render('@metademands/fields/field_radio.html.twig', [
+                'is_block'    => true,
+                'is_required' => $is_mandatory,
+                'inline'      => '',
+                'namefield'   => $namefield,
+                'id'          => $data['id'],
+                'options'     => $block_options,
+            ]);
+        }
+
+        $options['name'] = $namefield . "[" . $data['id'] . "]";
+        $options['display'] = false;
+        $options['required'] = $is_mandatory ? "required" : "";
+        $options['display_emptychoice'] = true;
+
+        return match ($item) {
+            'urgency' => \Ticket::dropdownUrgency($options),
+            'impact'  => \Ticket::dropdownImpact($options),
+            default   => \Ticket::dropdownPriority($options),
+        };
     }
 
     /**
@@ -1039,6 +1131,16 @@ class Dropdownmeta extends CommonDBTM
                     'device_types'   => $device_types,
                 ];
             } else {
+                // One comment per level, shown under the level in block display
+                $comments = self::decodeLevelComments($params['level_comments'] ?? null);
+                $levels = [];
+                foreach (self::getLevelChoices($item) as $level => $name) {
+                    $levels[] = [
+                        'value'   => $level,
+                        'name'    => $name,
+                        'comment' => $comments[$level] ?? '',
+                    ];
+                }
                 $context['specific'] = [
                     'dropdown'      => [
                         'urgency'  => 'Ticket::dropdownUrgency',
@@ -1046,6 +1148,8 @@ class Dropdownmeta extends CommonDBTM
                         'priority' => 'Ticket::dropdownPriority',
                     ][$item],
                     'default_value' => count($default_values) > 0 ? end($default_values) : 0,
+                    'levels'        => $levels,
+                    'is_block'      => ($params['display_type'] ?? self::CLASSIC_DISPLAY) == self::BLOCK_DISPLAY,
                 ];
             }
         }
@@ -1065,9 +1169,10 @@ class Dropdownmeta extends CommonDBTM
             && $params['type'] == "dropdown_meta"
             && $params["item"] == "ITILCategory_Metademands";
 
+        // Free values and ticket levels: classic or block display
         $show_other_display_type = $params["id"] > 0
             && $params['type'] == "dropdown_meta"
-            && $params["item"] == "other";
+            && ($params["item"] == "other" || self::isLevelItem($params["item"]));
 
         $disp = [];
         $disp[self::CLASSIC_DISPLAY] = __("Classic display", "metademands");

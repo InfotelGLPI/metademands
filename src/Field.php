@@ -53,6 +53,7 @@ use Glpi\ItemTranslation\Context\TranslationHandler;
 use Glpi\RichText\RichText;
 use GlpiPlugin\Metademands\Fields\Basket;
 use GlpiPlugin\Metademands\Fields\Checkbox;
+use GlpiPlugin\Metademands\Fields\Contractinformation;
 use GlpiPlugin\Metademands\Fields\Date;
 use GlpiPlugin\Metademands\Fields\Dateinterval;
 use GlpiPlugin\Metademands\Fields\Datetime;
@@ -135,6 +136,7 @@ class Field extends CommonDBChild implements ProvideTranslationsInterface
         'title-block',
         'informations',
         'forminformation',
+        'contractinformation',
         'text',
         'tel',
         'email',
@@ -707,8 +709,9 @@ class Field extends CommonDBChild implements ProvideTranslationsInterface
 
         if ($ID < 1) {
             $type_list = self::$field_types;
-        } elseif ($this->fields["type"] == 'forminformation') {
-            // Fixed: alone in a block of its own, it would stay there as another type
+        } elseif (in_array($this->fields["type"], ['forminformation', Contractinformation::TYPE], true)) {
+            // Fixed: alone in a block of its own, it would stay there as another type; the
+            // contract information shows data of the Manageentities plugin, no text of its own
         } elseif (in_array($this->fields["type"], self::$field_title_types)) {
             // The information of the form is added as such (one per metademand, in its block)
             $type_list = array_values(array_diff(self::$field_title_types, ['forminformation']));
@@ -1281,6 +1284,11 @@ class Field extends CommonDBChild implements ProvideTranslationsInterface
                 'label2'  => __('Content of the information block, after the comments', 'metademands'),
                 'comment' => __('Content of the information block', 'metademands'),
             ],
+            // The card of the customer is drawn by Manageentities: no text of the field shows
+            Contractinformation::TYPE => [
+                'label2'  => __('Not shown', 'metademands'),
+                'comment' => __('Not shown', 'metademands'),
+            ],
             'date_interval'     => $interval,
             'datetime_interval' => $interval,
             'link'              => ['label2' => __('Text of the button, when the link is shown as a button', 'metademands')] + $default,
@@ -1300,6 +1308,7 @@ class Field extends CommonDBChild implements ProvideTranslationsInterface
             'title-block' => 'ti-layout-navbar',
             'informations' => 'ti-info-circle',
             'forminformation' => 'ti-info-square-rounded',
+            Contractinformation::TYPE => 'ti-file-certificate',
             'text' => 'ti-cursor-text',
             'tel' => 'ti-phone',
             'email' => 'ti-mail',
@@ -1332,7 +1341,7 @@ class Field extends CommonDBChild implements ProvideTranslationsInterface
      * other plugins go to the last one
      */
     private const FIELD_TYPE_FAMILIES = [
-        'layout'   => ['forminformation', 'title-block', 'title', 'informations'],
+        'layout'   => ['forminformation', 'title-block', 'title', 'informations', 'contractinformation'],
         'text'     => ['text', 'textarea', 'email', 'tel', 'url', 'signature'],
         'choice'   => ['yesno', 'radio', 'checkbox', 'dropdown_meta', 'dropdown_multiple'],
         'glpi'     => ['dropdown', 'dropdown_object', 'dropdown_ldap'],
@@ -1364,6 +1373,7 @@ class Field extends CommonDBChild implements ProvideTranslationsInterface
             'title'             => __('Heading of a section in a block', 'metademands'),
             'informations'      => __('Help or warning shown to the requester', 'metademands'),
             'forminformation'   => __('Presentation of the form, above its first block (first tab when the blocks are tabs)', 'metademands'),
+            Contractinformation::TYPE => __('Contract of the customer (Manageentities), shown only when there is one', 'metademands'),
             'text'              => __('Short answer on one line', 'metademands'),
             'textarea'          => __('Long answer, rich text possible', 'metademands'),
             'email'             => __('Checked email address', 'metademands'),
@@ -1510,6 +1520,10 @@ class Field extends CommonDBChild implements ProvideTranslationsInterface
 
         $options = [];
         foreach ($type_fields as $key => $types) {
+            // The contract information is read from the Manageentities plugin
+            if ($types === Contractinformation::TYPE && !Contractinformation::isAvailable()) {
+                continue;
+            }
             //delete type parent_field if no parent metademand & not field
             if ($types == 'parent_field') {
                 $metademands_parent = MetademandTask::getAncestorOfMetademandTask($metademands_id);
@@ -1560,6 +1574,7 @@ class Field extends CommonDBChild implements ProvideTranslationsInterface
             case 'title-block':
             case 'informations':
             case 'forminformation':
+            case Contractinformation::TYPE:
             case 'text':
             case 'tel':
             case 'email':
@@ -2369,6 +2384,8 @@ class Field extends CommonDBChild implements ProvideTranslationsInterface
                 'location_depth' => (int) ($metademand_params->fields["location_depth"] ?? 0),
                 'show_location_card' => (int) ($metademand_params->fields["show_location_card"] ?? 0),
                 'parent_fields_id' => (int) ($metademand_params->fields["parent_fields_id"] ?? 0),
+                'level_comments' => $metademand_params->fields["level_comments"] ?? null,
+                'regex_example' => (string) ($metademand_params->fields["regex_example"] ?? ''),
                 'custom_values' => $custom_values,
                 'default_values' => $default_values,
             ];
@@ -2410,6 +2427,15 @@ class Field extends CommonDBChild implements ProvideTranslationsInterface
                 $data['custom_values'] = FieldParameter::_unserialize(
                     $fieldparameter->fields['custom'],
                 );
+            }
+        }
+
+        // The contract information takes no room when the customer has no contract to show:
+        // its wrapper would leave an empty column in the block
+        if ($data['type'] === Contractinformation::TYPE) {
+            $data['_contract_entities_id'] = Contractinformation::getDisplayableEntity();
+            if ($data['_contract_entities_id'] === null && !$preview) {
+                return;
             }
         }
 
@@ -2461,7 +2487,7 @@ class Field extends CommonDBChild implements ProvideTranslationsInterface
         }
 
         // start wrapper div classes
-        if ($data['type'] == 'title' || $data['type'] == 'forminformation') {
+        if ($data['type'] == 'title' || $data['type'] == 'forminformation' || $data['type'] == Contractinformation::TYPE) {
             $data['row_display'] = 1;
             $data['is_mandatory'] = 0;
         }
@@ -2476,7 +2502,7 @@ class Field extends CommonDBChild implements ProvideTranslationsInterface
             && Session::getCurrentInterface() != 'central') {
             $class .= " itilmeta";
         }
-        if (!in_array($data['type'], ['informations', 'forminformation'], true)) {
+        if (!in_array($data['type'], ['informations', 'forminformation', 'contractinformation'], true)) {
             $class = "form-group ";
         }
         $bottomclass = "";
@@ -2541,7 +2567,8 @@ class Field extends CommonDBChild implements ProvideTranslationsInterface
         $render_label = ($data['type'] != "title"
             && $data['type'] != "title-block"
             && $data['type'] != "informations"
-            && $data['type'] != "forminformation");
+            && $data['type'] != "forminformation"
+            && $data['type'] != Contractinformation::TYPE);
         $hide_title_zero = (isset($data['hide_title']) && $data['hide_title'] == 0);
         $hidden_zero = ($hidden == 0);
 
@@ -2609,6 +2636,7 @@ class Field extends CommonDBChild implements ProvideTranslationsInterface
         $show_label2_alert = ($has_label2
             && $data['type'] != 'informations'
             && $data['type'] != 'forminformation'
+            && $data['type'] != Contractinformation::TYPE
             && $data['type'] != 'datetime_interval'
             && $data['type'] != 'date_interval');
         // Widget: getFieldInput() echoes the widget internally but the parent_field case
@@ -2697,6 +2725,8 @@ class Field extends CommonDBChild implements ProvideTranslationsInterface
                 return Information::class;
             case 'forminformation':
                 return Forminformation::class;
+            case Contractinformation::TYPE:
+                return Contractinformation::class;
             case 'text':
                 return Text::class;
             case 'tel':
@@ -2795,6 +2825,7 @@ class Field extends CommonDBChild implements ProvideTranslationsInterface
             case 'title-block':
             case 'informations':
             case 'forminformation':
+            case Contractinformation::TYPE:
             case 'title':
                 $class::showWizardField($data, $namefield, $value, $on_order, $preview, $config_url);
                 break;

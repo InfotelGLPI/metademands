@@ -22,6 +22,8 @@ parameters:
         - tools/phpstan-stubs/resources.php
         # Same for the AI provider of the optional glpiai plugin (TextAssistant)
         - tools/phpstan-stubs/glpiai.php
+        # Same for the customer card of the optional manageentities plugin (Fields\Contractinformation)
+        - tools/phpstan-stubs/manageentities.php
     bootstrapFiles:
         - ../../stubs/glpi_constants.php
         - ../../vendor/autoload.php

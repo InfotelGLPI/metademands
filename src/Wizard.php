@@ -2937,6 +2937,7 @@ class Wizard extends CommonDBTM
             && $value['type'] != 'title-block'
             && $value['type'] != 'informations'
             && $value['type'] != 'forminformation'
+            && $value['type'] != 'contractinformation'
             && $value['type'] != 'checkbox'
             && $value['type'] != 'radio'
             && $value['item'] != 'ITILCategory_Metademands'
@@ -3053,6 +3054,25 @@ class Wizard extends CommonDBTM
             } else {
                 $_SESSION['plugin_metademands'][$post['form_metademands_id']]['fields'][$id] = $post[$fieldname][$id];
             }
+        } elseif (in_array($value['type'], ['text', 'tel'], true)
+            && !empty($value['regex'])
+            && is_string($post[$fieldname][$id])
+            && $post[$fieldname][$id] !== '') {
+            // An optional answer given must have the format of the regex too: only the mandatory
+            // fields were checked, the regex of the others was left to the browser
+            if (!self::checkMandatoryFields(
+                $fieldname,
+                $value,
+                [
+                    'id' => $id,
+                    'value' => $post[$fieldname][$id],
+                ],
+                $post,
+            )) {
+                $KO = true;
+            } else {
+                $_SESSION['plugin_metademands'][$post['form_metademands_id']]['fields'][$id] = $post[$fieldname][$id];
+            }
         }
         //INFO : not used for update basket
         if ($value['item'] != 'ITILCategory_Metademands'
@@ -3143,6 +3163,7 @@ class Wizard extends CommonDBTM
                 case 'title-block':
                 case 'informations':
                 case 'forminformation':
+                case 'contractinformation':
                 case 'link':
                 case 'basket':
                     break;
@@ -3248,12 +3269,15 @@ class Wizard extends CommonDBTM
                 }
             }
 
-            // Check text with regex
-            if ($value['type'] == "text"
+            // Check text and phone with regex: on the whole answer, as the browser does (pattern)
+            if (in_array($value['type'], ['text', 'tel'], true)
                 && !empty($value["regex"])) {
                 if ((!empty($fields['value']) && $value['is_mandatory'] == 0) || $value['is_mandatory'] == 1) {
-                    if (!preg_match('/' . $value['regex'] . '/', $fields['value'])) {
-                        $msg3[] = addslashes($value['name']);
+                    if (!FieldParameter::matchesRegex((string) $value['regex'], (string) ($fields['value'] ?? ''))) {
+                        $example = trim((string) ($value['regex_example'] ?? ''));
+                        $msg3[] = addslashes($example !== ''
+                            ? sprintf(__('%1$s (expected format: %2$s)', 'metademands'), $value['name'], $example)
+                            : $value['name']);
                         $checkRegex[] = 1;
                     }
                 }

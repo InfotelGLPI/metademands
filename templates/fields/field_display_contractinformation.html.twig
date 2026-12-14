@@ -1,0 +1,50 @@
+{#
+ # -------------------------------------------------------------------------
+ # metademands plugin for GLPI
+ # Copyright (C) 2018-2026 by the metademands Development Team.
+ #
+ # https://github.com/InfotelGLPI/metademands
+ # -------------------------------------------------------------------------
+ #
+ # LICENSE
+ #
+ # This file is part of metademands.
+ #
+ # metademands is free software; you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation; either version 3 of the License, or
+ # (at your option) any later version.
+ #
+ # metademands is distributed in the hope that it will be useful,
+ # but WITHOUT ANY WARRANTY; without even the implied warranty of
+ # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ # GNU General Public License for more details.
+ #
+ # You should have received a copy of the GNU General Public License
+ # along with metademands. If not, see <http://www.gnu.org/licenses/>.
+ # --------------------------------------------------------------------------
+ #}
+
+{#- Contract information of the customer (Fields\Contractinformation::showWizardField()).
+ #
+ #  - name: title shown above the card, empty when hidden
+ #  - entities_id: the customer, null when there is nothing to show (preview only)
+ #  - placeholder: why the card is not there, for the designer in the preview
+ #  - preview, config_url: link to the field settings in the preview
+ #
+ #  The "Ongoing contract" and "Publisher subscription" badges of the summary card the
+ #  Manageentities plugin draws on the home page of the service catalog
+ #  (CustomerSummary::showContractBadges()).
+-#}
+{% import '@metademands/fields/field_wrapper.html.twig' as wrapper %}
+<div class="md-contract-information">
+    {%- if name is not empty %}<h4 class="mb-2">{{ name }}</h4>{% endif -%}
+    {%- if entities_id is not null -%}
+        {% do call('GlpiPlugin\\Manageentities\\CustomerSummary::showContractBadges', [entities_id]) %}
+    {%- else -%}
+        <div class="alert alert-secondary mb-0" role="status">
+            <i class="ti ti-file-certificate me-1"></i>{{ placeholder }}
+        </div>
+    {%- endif -%}
+    {%- if preview %}{{ wrapper.config_link(config_url) }}{% endif -%}
+</div>

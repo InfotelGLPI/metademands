@@ -3180,6 +3180,12 @@ class Export extends CommonDBTM
                 $toUpdate["readonly"] = $old["readonly"] ?? 0;
                 $toUpdate["hidden"] = $old["hidden"] ?? 0;
                 $toUpdate["show_location_card"] = $old["show_location_card"] ?? 0;
+                if (isset($old["level_comments"]) && is_string($old["level_comments"])) {
+                    $toUpdate["level_comments"] = $old["level_comments"];
+                }
+                if (isset($old["regex_example"]) && is_string($old["regex_example"])) {
+                    $toUpdate["regex_example"] = $old["regex_example"];
+                }
 
                 if ($plugin_metademands_fields_id != 0
                     && isset($mapTableField[$plugin_metademands_fields_id])) {

@@ -38,7 +38,7 @@
  */
 
 /** Types never mandatory: the "Mandatory" switch is hidden for them */
-const TITLE_TYPES = ['title', 'title-block', 'informations', 'forminformation'];
+const TITLE_TYPES = ['title', 'title-block', 'informations', 'forminformation', 'contractinformation'];
 /** Types whose comments are their content: the additional label and the comments are unfolded */
 const INFORMATION_TYPES = ['informations', 'forminformation'];
 /** The information of the form: alone in a block of its own, before the others (Field::prepareFormInformationInput()) */

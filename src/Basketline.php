@@ -180,7 +180,7 @@ class Basketline extends CommonDBTM
             }
 
             //hide blocks
-            if (in_array($v['type'], ['informations', 'forminformation']) || $v['type'] == 'title-block' || $v['type'] == 'title') {
+            if (in_array($v['type'], ['informations', 'forminformation', 'contractinformation']) || $v['type'] == 'title-block' || $v['type'] == 'title') {
                 continue;
             }
 
@@ -284,7 +284,7 @@ class Basketline extends CommonDBTM
 
         foreach ($content as $values) {
 
-            if (in_array($values['item'], ["informations", "forminformation"])) {
+            if (in_array($values['item'], ["informations", "forminformation", "contractinformation"])) {
                 continue;
             }
             //TODO drop if empty datas ??

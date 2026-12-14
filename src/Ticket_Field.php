@@ -287,6 +287,7 @@ class Ticket_Field extends CommonDBTM
             switch ($type) {
                 case 'informations':
                 case 'forminformation':
+                case 'contractinformation':
                 case 'title-block':
                 case 'basket':
                 case 'upload':

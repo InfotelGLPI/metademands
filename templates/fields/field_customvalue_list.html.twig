@@ -194,6 +194,7 @@
                             'values': specific.default_values,
                         })) }}
                     {% else %}
+                        <span class="text-nowrap">{{ __('Default value', 'metademands') }}</span>
                         {% do call(specific.dropdown, [{
                             'name': 'default[1]',
                             'value': specific.default_value,
@@ -206,6 +207,41 @@
                         <span class="sr-only">{{ _x('button', 'Save') }}</span>
                     </button>
                 </div>
+                {# Urgency, impact, priority: a comment per level, shown under it in block display #}
+                {% if specific.levels is defined %}
+                    {% if not specific.is_block %}
+                        <div class="alert alert-info mt-3 mb-2">
+                            {{ __('The comments are displayed in block display only (Specific parameters).', 'metademands') }}
+                        </div>
+                    {% endif %}
+                    <table class="table table-sm align-middle mt-2 mb-0">
+                        <thead>
+                        <tr>
+                            <th style="width: 200px; text-transform: none">{{ __('Name') }}</th>
+                            <th style="text-transform: none">{{ __('Comment') }}</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for level in specific.levels %}
+                            <tr>
+                                <td>
+                                    <label for="level_comment{{ level.value }}">{{ level.name }}</label>
+                                </td>
+                                <td>
+                                    <input type="text" class="form-control" id="level_comment{{ level.value }}"
+                                           name="level_comments[{{ level.value }}]" value="{{ level.comment }}"
+                                           maxlength="500">
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                    <div class="d-flex justify-content-end mt-2">
+                        <button type="submit" name="update" value="" class="btn btn-primary">
+                            <i class="ti ti-device-floppy me-1"></i>{{ _x('button', 'Save') }}
+                        </button>
+                    </div>
+                {% endif %}
             </form>
         </td>
     </tr>

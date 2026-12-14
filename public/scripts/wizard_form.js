@@ -1655,11 +1655,31 @@
      * Give back its default value to a field shown again: resetHiddenField() emptied it when
      * it was hidden, so that a field prefilled with the requester (for instance) came back
      * empty, and mandatory. Only the controls left empty are restored, to the value the page
-     * was rendered with (selected option, initial text).
+     * was rendered with (selected option, initial text, boxes checked).
      *
      * @param {number} key id of the field
      */
     function restoreDefaultValues(key) {
+        // Radio buttons and checkboxes: a group left without any choice gets back the ones
+        // the page was rendered with (the default urgency of a block shown later, for instance)
+        document.querySelectorAll(`[id-field="field${key}"], [id-field="field${key}-2"]`).forEach((wrapper) => {
+            const groups = new Map();
+            wrapper.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach((box) => {
+                if (box.name !== '') {
+                    groups.set(box.name, [...(groups.get(box.name) ?? []), box]);
+                }
+            });
+            groups.forEach((boxes) => {
+                if (boxes.some((box) => box.checked)) {
+                    return;
+                }
+                boxes.filter((box) => box.defaultChecked).forEach((box) => {
+                    box.checked = true;
+                    // Native event: the jQuery handlers (triggers of the field) follow it
+                    box.dispatchEvent(new Event('change', {bubbles: true}));
+                });
+            });
+        });
         // Date pickers: the date the page was rendered with (rememberDefaultDates())
         document.querySelectorAll(`[id-field="field${key}"] .flatpickr, [id-field="field${key}-2"] .flatpickr`)
             .forEach((wrapper) => {

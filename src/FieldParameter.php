@@ -35,6 +35,7 @@ use CommonGLPI;
 use DBConnection;
 use DbUtils;
 use Glpi\Application\View\TemplateRenderer;
+use GlpiPlugin\Metademands\Fields\Dropdownmeta;
 use Migration;
 use Plugin;
 use PluginFieldsContainer;
@@ -56,7 +57,7 @@ class FieldParameter extends CommonDBChild
     public static string $rightname = 'plugin_metademands';
 
     /** Field types that cannot be mandatory: nothing is typed into them */
-    public const NOT_MANDATORY_TYPES = ['title', 'title-block', 'informations', 'forminformation', 'link'];
+    public const NOT_MANDATORY_TYPES = ['title', 'title-block', 'informations', 'forminformation', 'contractinformation', 'link'];
 
     /** Types whose object (item) must be the same for a field to prefill another */
     public const PREFILL_ITEM_TYPES = ['dropdown', 'dropdown_object', 'dropdown_multiple', 'dropdown_meta'];
@@ -64,7 +65,7 @@ class FieldParameter extends CommonDBChild
     /** Types whose value is not prefilled by a field of the parent meta-demand */
     public const NOT_PREFILLABLE_TYPES = [
         'parent_field', 'upload', 'title', 'title-block', 'informations', 'forminformation',
-        'link', 'basket', 'signature',
+        'contractinformation', 'link', 'basket', 'signature',
     ];
 
     public static $allowed_parameters_types = [
@@ -72,6 +73,7 @@ class FieldParameter extends CommonDBChild
         'title-block',
         'informations',
         'forminformation',
+        'contractinformation',
         'text',
         'tel',
         'email',
@@ -194,6 +196,8 @@ class FieldParameter extends CommonDBChild
                         `location_depth`                      int                             DEFAULT 0,
                         `show_location_card`                  tinyint      NOT NULL           DEFAULT 0,
                         `parent_fields_id`                    int {$default_key_sign}         DEFAULT 0,
+                        `level_comments`                      text COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                        `regex_example`                       varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
                         PRIMARY KEY (`id`),
                         KEY `plugin_metademands_fields_id` (`plugin_metademands_fields_id`)
                ) ENGINE=InnoDB DEFAULT CHARSET={$default_charset} COLLATE={$default_collation} ROW_FORMAT=DYNAMIC;";
@@ -233,6 +237,16 @@ class FieldParameter extends CommonDBChild
         }
         if (!$DB->fieldExists($table, "parent_fields_id")) {
             $migration->addField($table, "parent_fields_id", "int {$default_key_sign} DEFAULT 0");
+            $migration->migrationOneTable($table);
+        }
+        // Comment of each level of an urgency, impact or priority field (JSON level => comment)
+        if (!$DB->fieldExists($table, "level_comments")) {
+            $migration->addField($table, "level_comments", "text COLLATE utf8mb4_unicode_ci DEFAULT NULL");
+            $migration->migrationOneTable($table);
+        }
+        // Example of the format the regex of a text or phone field expects, shown to the requester
+        if (!$DB->fieldExists($table, "regex_example")) {
+            $migration->addField($table, "regex_example", "varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL");
             $migration->migrationOneTable($table);
         }
     }
@@ -440,6 +454,7 @@ class FieldParameter extends CommonDBChild
                 case 'basket':
                 case 'link':
                 case 'parent_field':
+                case 'contractinformation':
                     break;
                 default:
                     if (isset($PLUGIN_HOOKS['metademands'])) {
@@ -472,7 +487,7 @@ class FieldParameter extends CommonDBChild
         $show_is_basket  = $show_row_display && ($params['is_order'] ?? 0) == 1;
 
         $excluded_for_ticket = [
-            'title', 'title-block', 'informations', 'forminformation', 'text', 'tel', 'email', 'url',
+            'title', 'title-block', 'informations', 'forminformation', 'contractinformation', 'text', 'tel', 'email', 'url',
             'checkbox', 'yesno', 'radio', 'number', 'range', 'basket', 'link', 'freetable',
         ];
         $show_used_by_ticket = !in_array($type, $excluded_for_ticket);
@@ -584,7 +599,7 @@ class FieldParameter extends CommonDBChild
 
         }
 
-        $excluded_for_plugin = ['title', 'title-block', 'informations', 'forminformation', 'link', 'freetable'];
+        $excluded_for_plugin = ['title', 'title-block', 'informations', 'forminformation', 'contractinformation', 'link', 'freetable'];
         $show_plugin_fields  = !in_array($type, $excluded_for_plugin) && Plugin::isPluginActive('fields');
         $plugin_fields       = [];
         $plugin_fields_value = 0;
@@ -725,6 +740,122 @@ class FieldParameter extends CommonDBChild
 
 
     /**
+     * Regular expressions offered by the parameters of a text or phone field ("Insert a model"),
+     * each with an example of what it accepts, given to the requester as the expected format.
+     * They are written for both engines: the browser (attribute pattern, unicode sets mode) and
+     * PHP (matchesRegex()).
+     *
+     * @return array<string, array{label: string, regex: string, example: string}>
+     */
+    public static function getRegexPresets(): array
+    {
+        return [
+            'phone_fr' => [
+                'label'   => __('French phone number', 'metademands'),
+                'regex'   => '(?:\+33 ?|0)[1-9](?:[ .\-]?\d{2}){4}',
+                'example' => '01 23 45 67 89',
+            ],
+            'uppercase' => [
+                'label'   => __('Upper case letters', 'metademands'),
+                'regex'   => '\p{Lu}+(?:[ \-\']\p{Lu}+)*',
+                'example' => 'DUPONT',
+            ],
+            'lowercase' => [
+                'label'   => __('Lower case letters', 'metademands'),
+                'regex'   => '\p{Ll}+(?:[ \-\']\p{Ll}+)*',
+                'example' => 'dupont',
+            ],
+            'glpi_version' => [
+                'label'   => __('GLPI version', 'metademands'),
+                'regex'   => '\d+\.\d+\.\d+',
+                'example' => '12.0.3',
+            ],
+            'plugin_version' => [
+                'label'   => __('Plugin version', 'metademands'),
+                'regex'   => '\d+\.\d+(?:\.\d+)?(?:[\-+][0-9A-Za-z.]+)?',
+                'example' => '2.4.1-beta1',
+            ],
+            'postcode_fr' => [
+                'label'   => __('French postcode', 'metademands'),
+                'regex'   => '(?:0[1-9]|[1-8]\d|9[0-8])\d{3}',
+                'example' => '44000',
+            ],
+            'integer' => [
+                'label'   => __('Whole number', 'metademands'),
+                'regex'   => '\d+',
+                'example' => '1234',
+            ],
+            'ipv4' => [
+                'label'   => __('IPv4 address', 'metademands'),
+                'regex'   => '(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)',
+                'example' => '192.168.1.10',
+            ],
+            'alphanumeric' => [
+                'label'   => __('Letters and digits', 'metademands'),
+                'regex'   => '[A-Za-z0-9]+',
+                'example' => 'AB12CD',
+            ],
+        ];
+    }
+
+    /**
+     * The regex of a field as PHP runs it: on the whole answer, as the browser does with the
+     * attribute pattern, a slash of the regex not breaking its delimiters
+     */
+    public static function toPcre(string $regex): string
+    {
+        // A slash not escaped yet (preceded by an even number of backslashes) is escaped
+        $escaped = preg_replace('/(?<!\\\\)((?:\\\\\\\\)*)\//', '$1\\/', $regex);
+
+        return '/^(?:' . $escaped . ')$/u';
+    }
+
+    /**
+     * Can PHP run this regex? An invalid one made the browser ignore the pattern and the
+     * server warn at each request
+     */
+    public static function isValidRegex(string $regex): bool
+    {
+        return @preg_match(self::toPcre($regex), '') !== false;
+    }
+
+    /**
+     * Does the answer match the regex of the field, as the browser judges it?
+     */
+    public static function matchesRegex(string $regex, string $value): bool
+    {
+        return @preg_match(self::toPcre($regex), $value) === 1;
+    }
+
+    /**
+     * The regex and its example of format, as stored: false (with a message) when the regex
+     * cannot run
+     *
+     * @param array<string, mixed> $input
+     *
+     * @return array<string, mixed>|false
+     */
+    private function checkRegexInput(array $input)
+    {
+        if (array_key_exists('regex', $input) && is_string($input['regex'])) {
+            $input['regex'] = trim($input['regex']);
+            if ($input['regex'] !== '' && !self::isValidRegex($input['regex'])) {
+                Session::addMessageAfterRedirect(
+                    sprintf(__('The regular expression is not valid: %s', 'metademands'), $input['regex']),
+                    false,
+                    ERROR,
+                );
+                return false;
+            }
+        }
+        if (array_key_exists('regex_example', $input)) {
+            $input['regex_example'] = mb_substr(trim(strip_tags((string) $input['regex_example'])), 0, 255);
+        }
+
+        return $input;
+    }
+
+    /**
      * @param array $input
      *
      * @return array|bool
@@ -734,6 +865,10 @@ class FieldParameter extends CommonDBChild
         if (!$this->checkMandatoryFields($input)) {
             return false;
         }
+        $input = $this->checkRegexInput($input);
+        if ($input === false) {
+            return false;
+        }
 
         // A colour ends up in style attributes: a hexadecimal one only, black otherwise
         if (empty($input['color']) || !self::isHexColor($input['color'])) {
@@ -741,13 +876,16 @@ class FieldParameter extends CommonDBChild
         }
 
         $input = $this->checkParentFieldInput($input, (int) ($input['plugin_metademands_fields_id'] ?? 0));
+        if (array_key_exists('level_comments', $input)) {
+            $input['level_comments'] = Dropdownmeta::normalizeLevelComments($input['level_comments']);
+        }
 
         // An information takes the whole row with its title hidden, unless told otherwise (the
         // copies of a field, the duplication and the import give their own parameters)
         $field = new Field();
         if (isset($input['plugin_metademands_fields_id'])
             && $field->getFromDB((int) $input['plugin_metademands_fields_id'])
-            && in_array($field->fields['type'], ['informations', 'forminformation'], true)) {
+            && in_array($field->fields['type'], ['informations', 'forminformation', 'contractinformation'], true)) {
             $input['row_display'] ??= 1;
             $input['hide_title']  ??= 1;
         }
@@ -766,6 +904,10 @@ class FieldParameter extends CommonDBChild
         if (!$this->checkMandatoryFields($input)) {
             return false;
         }
+        $input = $this->checkRegexInput($input);
+        if ($input === false) {
+            return false;
+        }
         if (isset($input["_blank_picture"])) {
             $input['icon'] = 'NULL';
         }
@@ -778,6 +920,9 @@ class FieldParameter extends CommonDBChild
             $input,
             (int) ($input['plugin_metademands_fields_id'] ?? $this->fields['plugin_metademands_fields_id'] ?? 0),
         );
+        if (array_key_exists('level_comments', $input)) {
+            $input['level_comments'] = Dropdownmeta::normalizeLevelComments($input['level_comments']);
+        }
 
         // The parent runs checkAttachedItemChangesAllowed(): moving the row to another
         // parent requires CREATE on the new one and PURGE on the old one.

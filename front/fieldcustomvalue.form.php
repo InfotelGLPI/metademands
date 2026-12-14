@@ -30,6 +30,7 @@
 use GlpiPlugin\Metademands\Field;
 use GlpiPlugin\Metademands\FieldCustomvalue;
 use GlpiPlugin\Metademands\FieldParameter;
+use GlpiPlugin\Metademands\Fields\Dropdownmeta;
 use GlpiPlugin\Metademands\Menu;
 use GlpiPlugin\Metademands\Metademand;
 
@@ -121,6 +122,10 @@ if (isset($_POST["add"])) {
         }
     } elseif (isset($_POST["item"]) && in_array($_POST["item"], Field::$field_specificobjects)) {
         $input["default"] = FieldParameter::_serialize($_POST['default']);
+        // Urgency, impact, priority: the comment of each level
+        if (Dropdownmeta::isLevelItem($_POST["item"]) && isset($_POST['level_comments'])) {
+            $input["level_comments"] = Dropdownmeta::encodeLevelComments($_POST["item"], $_POST['level_comments']);
+        }
         $input["plugin_metademands_fields_id"] = $_POST['plugin_metademands_fields_id'];
         if ($fieldparam->getFromDBByCrit(["plugin_metademands_fields_id" => $_POST['plugin_metademands_fields_id']])) {
             $input["id"] = $fieldparam->getID();

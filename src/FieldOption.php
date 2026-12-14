@@ -515,7 +515,8 @@ class FieldOption extends CommonDBChild
                             foreach ($fields_data as $id => $value) {
                                 if ($value['item'] != "ITILCategory_Metademands"
                                     && $value['item'] != "informations"
-                                    && $value['item'] != "forminformation") {
+                                    && $value['item'] != "forminformation"
+                                    && $value['type'] != "contractinformation") {
                                     $data[$id] = $value['rank'] . " - " . urldecode(
                                         html_entity_decode($value['name']),
                                     );
@@ -1070,6 +1071,7 @@ class FieldOption extends CommonDBChild
             case 'title-block':
             case 'informations':
             case 'forminformation':
+            case 'contractinformation':
             case 'number':
             case 'range':
             case 'freetable':
@@ -1227,6 +1229,7 @@ class FieldOption extends CommonDBChild
             case 'title-block':
             case 'informations':
             case 'forminformation':
+            case 'contractinformation':
             case 'basket':
             case 'link':
             case 'upload':
@@ -1365,6 +1368,7 @@ class FieldOption extends CommonDBChild
                 case 'title-block':
                 case 'informations':
                 case 'forminformation':
+                case 'contractinformation':
                 case 'range':
                 case 'number':
                 case 'freetable':
@@ -1551,7 +1555,8 @@ class FieldOption extends CommonDBChild
             foreach ($fields_data as $fields_id => $value) {
                 if ($value['item'] != "ITILCategory_Metademands"
                     && $value['item'] != "informations"
-                    && $value['item'] != "forminformation") {
+                    && $value['item'] != "forminformation"
+                    && $value['type'] != "contractinformation") {
                     $data[$fields_id] = $value['rank'] . " - " . urldecode(
                         html_entity_decode($value['name']),
                     );
@@ -2178,6 +2183,7 @@ class FieldOption extends CommonDBChild
             case 'title-block':
             case 'informations':
             case 'forminformation':
+            case 'contractinformation':
             case 'link':
             case 'upload':
             case 'datetime_interval':
@@ -2233,6 +2239,7 @@ class FieldOption extends CommonDBChild
             case 'title-block':
             case 'informations':
             case 'forminformation':
+            case 'contractinformation':
             case 'number':
             case 'range':
             case 'freetable':
@@ -3200,6 +3207,7 @@ class FieldOption extends CommonDBChild
             case 'title-block':
             case 'informations':
             case 'forminformation':
+            case 'contractinformation':
             case 'number':
             case 'range':
             case 'freetable':
@@ -3256,6 +3264,7 @@ class FieldOption extends CommonDBChild
             case 'title-block':
             case 'informations':
             case 'forminformation':
+            case 'contractinformation':
             case 'number':
             case 'range':
             case 'freetable':
@@ -3551,6 +3560,7 @@ class FieldOption extends CommonDBChild
             case 'title-block':
             case 'informations':
             case 'forminformation':
+            case 'contractinformation':
             case 'range':
             case 'number':
             case 'freetable':

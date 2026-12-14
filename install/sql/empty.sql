@@ -191,6 +191,8 @@ CREATE TABLE `glpi_plugin_metademands_fieldparameters`
     `location_depth`                      int                             DEFAULT 0,
     `show_location_card`                  tinyint      NOT NULL           DEFAULT 0,
     `parent_fields_id`                    int unsigned                    DEFAULT 0,
+    `level_comments`                      text COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+    `regex_example`                       varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
     PRIMARY KEY (`id`),
     KEY `plugin_metademands_fields_id` (`plugin_metademands_fields_id`)
 ) ENGINE = InnoDB

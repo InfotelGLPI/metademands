@@ -203,7 +203,7 @@ if (isset($_POST['save_model'])) {
                                     $_POST['field'][$id] = 0;
                                 }
                             }
-                            if (in_array($value['type'], ['informations', 'forminformation'])
+                            if (in_array($value['type'], ['informations', 'forminformation', 'contractinformation'])
                                 || $value['type'] == 'title') {
                                 if (!isset($_POST['field'][$id])) {
                                     $_POST['field'][$id] = 0;

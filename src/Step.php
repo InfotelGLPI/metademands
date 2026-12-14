@@ -1910,7 +1910,7 @@ class Step extends CommonDBChild
             } elseif (!array_key_exists($fields_id, $posted)) {
                 if ($type === 'radio') {
                     $posted[$fields_id] = null;
-                } elseif (in_array($type, ['checkbox', 'informations', 'forminformation', 'title'], true)) {
+                } elseif (in_array($type, ['checkbox', 'informations', 'forminformation', 'contractinformation', 'title'], true)) {
                     $posted[$fields_id] = 0;
                 }
             }

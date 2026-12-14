@@ -5088,8 +5088,9 @@ class Metademand extends CommonDBTM implements ServiceCatalogLeafInterface, Prov
                 }
 
                 // The information of the form presents it to the requester, it is not part of
-                // the request (Fields/Forminformation.php)
-                if ($field['type'] == 'forminformation') {
+                // the request (Fields/Forminformation.php), the contract information shows the
+                // customer what Manageentities knows (Fields/Contractinformation.php)
+                if ($field['type'] == 'forminformation' || $field['type'] == 'contractinformation') {
                     continue;
                 }
 
@@ -6969,6 +6970,8 @@ class Metademand extends CommonDBTM implements ServiceCatalogLeafInterface, Prov
                         $input['show_location_card'] = $oldParam['show_location_card'] ?? 0;
                         // Points to a field of another meta-demand (the parent): kept as is
                         $input['parent_fields_id'] = $oldParam['parent_fields_id'] ?? 0;
+                        $input['level_comments'] = $oldParam['level_comments'] ?? null;
+                        $input['regex_example'] = $oldParam['regex_example'] ?? '';
                         $input['plugin_metademands_fields_id'] = $newField['id'];
                         $fieldparameters->add($input);
                     }
