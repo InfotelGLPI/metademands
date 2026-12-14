@@ -29,7 +29,6 @@
 
 namespace GlpiPlugin\Metademands\Tests;
 
-
 use Glpi\Exception\RedirectException;
 use Glpi\Tests\DbTestCase;
 use GlpiPlugin\Metademands\Config;
