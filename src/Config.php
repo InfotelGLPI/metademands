@@ -641,10 +641,20 @@ class Config extends CommonDBTM implements ProvideTranslationsInterface
             $migration->migrationOneTable($table);
         }
 
+        // Same default as a new install (no redirection, the behaviour before this option).
+        // Bases upgraded to 3.6.12 or later got DEFAULT '1': only the column default is fixed,
+        // the value of the configuration is kept (it may have been chosen by the administrator).
         if (!$DB->fieldExists($table, "redirect_to_ticket_list_when_change_user_step_by_step")) {
-            $migration->addField($table, "redirect_to_ticket_list_when_change_user_step_by_step", "tinyint NOT NULL DEFAULT '1'");
-            $migration->migrationOneTable($table);
+            $migration->addField($table, "redirect_to_ticket_list_when_change_user_step_by_step", "tinyint NOT NULL DEFAULT '0'");
+        } else {
+            $migration->changeField(
+                $table,
+                "redirect_to_ticket_list_when_change_user_step_by_step",
+                "redirect_to_ticket_list_when_change_user_step_by_step",
+                "tinyint NOT NULL DEFAULT '0'",
+            );
         }
+        $migration->migrationOneTable($table);
 
         // Colours forced over the ones of each meta-demand (empty: the ones of the
         // meta-demands), comments of the types on the home of the wizard

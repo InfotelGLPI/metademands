@@ -34,6 +34,7 @@ use CommonDBTM;
 use CommonGLPI;
 use DBConnection;
 use Glpi\Application\View\TemplateRenderer;
+use Glpi\DBAL\QueryExpression;
 use Html;
 use Migration;
 use Problem;
@@ -144,7 +145,7 @@ class Form extends CommonDBTM
             // Existing rows predate the entity boundary and were reachable from everywhere.
             // Declaring them recursive from the root entity keeps them exactly as visible as
             // before: the boundary constrains the rows created from now on, and hides none.
-            $DB->update($table, ['is_recursive' => 1], ['1' => '1']);
+            $DB->update($table, ['is_recursive' => 1], [new QueryExpression('true')]);
         }
 
         //version 3.4.0
@@ -152,14 +153,7 @@ class Form extends CommonDBTM
             $migration->addField($table, "is_private", "tinyint NOT NULL DEFAULT 0");
             $migration->migrationOneTable($table);
 
-            $query = $DB->buildUpdate(
-                $table,
-                [
-                    'is_private' => 1,
-                ],
-                ['1' => '1'],
-            );
-            $DB->doQuery($query);
+            $DB->update($table, ['is_private' => 1], [new QueryExpression('true')]);
         }
     }
 
