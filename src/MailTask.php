@@ -180,7 +180,6 @@ class MailTask extends CommonDBChild
             $values['block_use'] = [];
         }
 
-        $values['name'] = stripslashes($values['name']);
         $values['type'] = $metademands->getField("type");
 
         $field  = new Field();
@@ -213,7 +212,7 @@ class MailTask extends CommonDBChild
             'user_right'           => $ticket->getDefaultActorRightSearch(CommonITILActor::REQUESTER),
             'groups_id_recipient'  => $values['groups_id_recipient'] ?? 0,
             'name'                 => $values['name'] ?? '',
-            'content'              => stripslashes($values['content'] ?? ''),
+            'content'              => $values['content'] ?? '',
             'mailtask_id'          => $values['mailtask_id'],
         ]);
     }

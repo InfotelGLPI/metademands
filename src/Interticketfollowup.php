@@ -574,6 +574,8 @@ class Interticketfollowup extends CommonITILObject
 
             foreach ($follows as $follow) {
                 $follow['can_edit']                                      = ($follow['tickets_id'] == $items_id && $follow['users_id'] == Session::getLoginUserID()) ? true : false;
+                // Content written by a user: sanitized by the timeline (safe_html), never output raw
+                $follow['is_content_safe']                               = false;
                 $item['timeline'][self::getType() . "_" . $follow['id']] = [
                     'type'     => self::getType(),
                     'item'     => $follow,

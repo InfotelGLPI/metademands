@@ -203,7 +203,6 @@ class TicketTask extends CommonDBChild
             $values['block_use'] = [];
         }
 
-        $values['name'] = stripslashes($values['name']);
         $values['type'] = $metademands->getField("type");
 
         $is_ticket_type = ($tasktype == Task::TICKET_TYPE);
@@ -360,7 +359,7 @@ class TicketTask extends CommonDBChild
             // Title / Description
             'title_required' => $is_mandatory('name'),
             'name' => $values['name'] ?? '',
-            'content' => stripslashes($values['content'] ?? ''),
+            'content' => $values['content'] ?? '',
             'tickettask_id' => $values['tickettask_id'],
             'tickettemplates_id' => $tickettemplates_id,
         ];

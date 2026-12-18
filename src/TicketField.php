@@ -1352,7 +1352,7 @@ class TicketField extends CommonDBChild
                                 Html::textarea(['name'              => $search["linkfield"],
                                     'cols'              => '45',
                                     'rows'              => '5',
-                                    'value'             => stripslashes(($input['value'] ?? '')),
+                                    'value'             => ($input['value'] ?? ''),
                                     'enable_richtext'   => true,
                                     'enable_fileupload' => false]);
                                 $already_display = true;
@@ -1361,7 +1361,7 @@ class TicketField extends CommonDBChild
                     }
 
                     if (!$plugdisplay && !$already_display) {
-                        echo Html::input($search["linkfield"], ['value' => stripslashes(($input['value'] ?? '')), 'size' => 40]);
+                        echo Html::input($search["linkfield"], ['value' => ($input['value'] ?? ''), 'size' => 40]);
                     }
             }
         } else {

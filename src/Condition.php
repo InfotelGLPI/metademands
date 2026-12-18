@@ -478,7 +478,7 @@ class Condition extends CommonDBChild
         ]);
         $dropdown_fields = [];
         foreach ($fields as $f) {
-            $dropdown_fields[$f['id']] = stripslashes($f['name']) . ' (' . $f['id'] . ') ';
+            $dropdown_fields[$f['id']] = $f['name'] . ' (' . $f['id'] . ') ';
         }
 
         TemplateRenderer::getInstance()->display('@metademands/condition_for_metademand.html.twig', [
@@ -1080,7 +1080,7 @@ class Condition extends CommonDBChild
         ]);
         $dropdown_fields = [];
         foreach ($fields as $f) {
-            $dropdown_fields[$f['id']] = stripslashes($f['name']) . ' (' . $f['id'] . ') ';
+            $dropdown_fields[$f['id']] = $f['name'] . ' (' . $f['id'] . ') ';
         }
 
         TemplateRenderer::getInstance()->display('@metademands/condition_form.html.twig', [

@@ -55,6 +55,7 @@ use GlpiPlugin\Metademands\GroupConfig;
 use GlpiPlugin\Metademands\Visibility;
 use GlpiPlugin\Metademands\Helpdesk\Tile\MetademandPageTile;
 use GlpiPlugin\Metademands\Interticketfollowup;
+use GlpiPlugin\Metademands\LegacyEscaping;
 use GlpiPlugin\Metademands\MailTask;
 use GlpiPlugin\Metademands\Metademand;
 use GlpiPlugin\Metademands\Metademand_Resource;
@@ -319,6 +320,9 @@ function plugin_metademands_install()
         }
     }
 
+    // Values stored escaped by the former versions (« d\'inventaire »): restored once
+    LegacyEscaping::restoreValues();
+
     Interticketfollowup::addNotifications();
     Stepform::addNotifications();
 
@@ -407,6 +411,8 @@ function plugin_metademands_uninstall()
     // Deleted by its exact itemtype: CronTask::unregister()'s LIKE pattern does not match the
     // backslashes of a namespaced itemtype, so the task stayed listed in the automatic actions.
     $DB->delete('glpi_crontasks', ['itemtype' => Metademand::class]);
+
+    LegacyEscaping::uninstall();
 
     return true;
 }

@@ -801,7 +801,7 @@ class Field extends CommonDBChild implements ProvideTranslationsInterface
             'is_active'              => (int) ($this->fields['is_active'] ?? 1) === 1,
             'entities_id'            => $entities_id,
             'is_recursive'           => $is_recursive,
-            'item_name'              => stripslashes($this->fields['name'] ?? ''),
+            'item_name'              => $this->fields['name'] ?? '',
             'label2'                 => $this->fields['label2'] ?? '',
             'comment'                => $this->fields['comment'] ?? '',
             'show_label2_required'   => $ID > 0 && in_array($this->fields['type'] ?? '', ['datetime_interval', 'date_interval']),
@@ -2629,7 +2629,7 @@ class Field extends CommonDBChild implements ProvideTranslationsInterface
         $label2 = '';
         if ($has_label2) {
             if (empty($label2 = self::displayField($data['id'], 'label2'))) {
-                $label2 = htmlspecialchars_decode(stripslashes($data['label2']));
+                $label2 = htmlspecialchars_decode($data['label2']);
             }
         }
 

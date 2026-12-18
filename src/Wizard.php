@@ -2115,7 +2115,7 @@ class Wizard extends CommonDBTM
                         'title' => __('Previous data edited', 'metademands'),
                         'user_label' => $user_label,
                         'user_name' => $user_name,
-                        'content' => stripslashes($parent_fields['content']),
+                        'content' => $parent_fields['content'],
                     ]);
                 }
 
@@ -3276,7 +3276,7 @@ class Wizard extends CommonDBTM
                 if ((!empty($fields['value']) && $value['is_mandatory'] == 0) || $value['is_mandatory'] == 1) {
                     if (!FieldParameter::matchesRegex((string) $value['regex'], (string) ($fields['value'] ?? ''))) {
                         $example = trim((string) ($value['regex_example'] ?? ''));
-                        $msg3[] = addslashes($example !== ''
+                        $msg3[] = ($example !== ''
                             ? sprintf(__('%1$s (expected format: %2$s)', 'metademands'), $value['name'], $example)
                             : $value['name']);
                         $checkRegex[] = 1;
