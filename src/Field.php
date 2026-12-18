@@ -772,6 +772,10 @@ class Field extends CommonDBChild implements ProvideTranslationsInterface
             }
         } elseif (in_array($this->fields["type"], self::$field_dropdown_types)) {
             $item_selector = ['value' => $this->fields["item"]];
+        } elseif ($this->fields["type"] == "basket") {
+            // The type of objects of a basket stays editable after creation: the objects
+            // offered in the basket follow it
+            $item_selector = ['value' => $this->fields["item"]];
         } elseif ($this->fields["type"] == "dropdown_multiple" && $this->fields["item"] != "other") {
             $item_selector = [
                 'value'    => $this->fields["item"],

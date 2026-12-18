@@ -155,6 +155,11 @@ if ($member_fields_id > 0 && $member_parameter->getFromDBByCrit(['plugin_metadem
 if ($member_groups !== [] && (int) $val > 0 && !FieldParameter::isMemberOfGroups((int) $val, $member_groups)) {
     $val = 0;
 }
+// "Cannot select oneself": never preselected either (the supervisor of the linked user may be the caller)
+if ((int) $val === (int) Session::getLoginUserID()
+    && FieldParameter::isSelfExcluded($member_parameter->fields['custom'] ?? '')) {
+    $val = 0;
+}
 
 $opt = [
     'name' => $_POST['field'],

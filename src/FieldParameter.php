@@ -1048,6 +1048,19 @@ class FieldParameter extends CommonDBChild
     }
 
     /**
+     * Whether a user field offers everybody but the user who fills it ("Exclude oneself from
+     * the list"), from the custom options of its parameters
+     *
+     * @param mixed $custom custom options, serialized or not
+     */
+    public static function isSelfExcluded($custom): bool
+    {
+        $options = is_array($custom) ? $custom : self::_unserialize($custom);
+
+        return is_array($options) && (int) ($options['exclude_self'] ?? 0) === 1;
+    }
+
+    /**
      * Groups whose members only a user field offers ("Members of these groups"), from the
      * custom options of its parameters, where they are ids separated by commas (each option
      * is a string, see _serialize()).

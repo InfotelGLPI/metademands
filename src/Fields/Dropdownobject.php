@@ -380,10 +380,14 @@ class Dropdownobject extends CommonDBTM
                     $value = Metademand::filterReadonlyPreset($data, $value, $md_session['fields'] ?? []);
                 }
 
+                // "Cannot select oneself": the user filling the form is neither offered nor
+                // preselected (Metademand::filterOfferedValue() drops him when posted)
+                $exclude_self = FieldParameter::isSelfExcluded($data['custom'] ?? '');
+
                 // Read-only and preset: empty when there is nothing to preset (a linked user without supervisor).
                 // Locked: empty as stored, never the reader nor his supervisor
                 if (empty($value) && !$readonly_preset && !$step_locked) {
-                    $value = ($data['default_use_id_requester'] == 0) ? 0 : Session::getLoginUserID();
+                    $value = ($data['default_use_id_requester'] == 0 || $exclude_self) ? 0 : Session::getLoginUserID();
                 }
                 if (empty($value) && !$readonly_preset && !$step_locked) {
                     $user = new User();
@@ -417,7 +421,9 @@ class Dropdownobject extends CommonDBTM
                     'readonly' => $data['readonly'] ?? false,
                 ];
 
-                if (Session::getCurrentInterface() != 'central') {
+                if ($exclude_self) {
+                    $opt['used'] = [(int) Session::getLoginUserID()];
+                } elseif (Session::getCurrentInterface() != 'central') {
                     $opt['toadd'][Session::getLoginUserID()] = [
                         'id' => Session::getLoginUserID(),
                         'text' => getUserName(Session::getLoginUserID()),
@@ -498,9 +504,46 @@ class Dropdownobject extends CommonDBTM
                     }
                 }
 
+                // "Cannot select oneself": never the user filling the form, preset by a linked
+                // field or kept in session included (but a locked value, filled by somebody else)
+                if ($exclude_self && !$step_locked && (int) $opt['value'] === (int) Session::getLoginUserID()) {
+                    $opt['value'] = 0;
+                }
+
                 $widget_html = User::dropdown($opt);
                 if ($opt['readonly']) {
-                    $widget_html .= Html::hidden($opt['name'], ['value' => $opt['value']]);
+                    // Read-only, the core prints the name only: the value posted is the hidden input.
+                    // An option of another field may give it a value by default: wizard_form.js
+                    // (writeDefaultValue()) sets the hidden input and the name shown
+                    $hidden_id   = Html::cleanId('readonly_' . $opt['name'] . $userrand);
+                    $widget_html = '<span data-md-readonly-display="' . htmlescape($opt['name']) . '">' . $widget_html . '</span>'
+                        . Html::hidden($opt['name'], ['value' => $opt['value'], 'id' => $hidden_id]);
+                    // The identity card loaded with the form reads the hidden input: the dropdown it
+                    // otherwise reads does not exist, and an empty value would blank the card
+                    if (isset($paramstooltip)) {
+                        $tooltip_script = Ajax::updateItem(
+                            "tooltip_user" . $data['id'],
+                            PLUGIN_METADEMANDS_WEBDIR . "/ajax/utooltipUpdate.php",
+                            $paramstooltip,
+                            $hidden_id,
+                            false,
+                        );
+                    }
+                    // Without its dropdown, the core binds none of the "toupdate" reloads: the identity card
+                    // and the fields linked to this user follow the hidden input instead, when it changes
+                    foreach ($toupdate as $update) {
+                        $widget_html .= Ajax::updateItemOnEvent(
+                            $hidden_id,
+                            $update['to_update'],
+                            $update['url'],
+                            $update['moreparams'] + [$update['value_fieldname'] => '__VALUE__'],
+                            ['change'],
+                            -1,
+                            -1,
+                            [],
+                            false,
+                        );
+                    }
                 }
 
                 $update_script = "";
@@ -615,7 +658,13 @@ class Dropdownobject extends CommonDBTM
                         $opt['specific_tags'] = ['required' => ($data['is_mandatory'] == 1 ? "required" : "")];
                     }
 
-                    $field .= Group::dropdown($opt);
+                    if (($data['readonly'] ?? 0) == 1) {
+                        // Name and hidden input, see readonlyWrapper()
+                        $opt['readonly'] = true;
+                        $field .= self::readonlyWrapper($name, Group::dropdown($opt));
+                    } else {
+                        $field .= Group::dropdown($opt);
+                    }
                 }
 
                 break;
@@ -644,11 +693,13 @@ class Dropdownobject extends CommonDBTM
                         'display'   => false];
                 }
 
-                if (isset($data['readonly']) && $data['readonly'] == 1 && $data['item'] == "Entity") {
+                // Read-only: the core prints the name of the value and its hidden input
+                // (Dropdown::show()); the wrapper marked data-md-readonly-display lets
+                // wizard_form.js (writeDefaultValue()) set both when an option of another field
+                // gives the field a value by default
+                $readonly = isset($data['readonly']) && $data['readonly'] == 1;
+                if ($readonly) {
                     $opt['readonly'] = true;
-                    if ($data['link_to_user'] == 0) {
-                        $field .= Html::hidden($namefield . "[" . $data['id'] . "]", ['value' => $value]);
-                    }
                 }
                 if (isset($data['is_mandatory']) && $data['is_mandatory'] == 1) {
                     $opt['specific_tags'] = ['required' => ($data['is_mandatory'] == 1 ? "required" : "")];
@@ -693,7 +744,12 @@ class Dropdownobject extends CommonDBTM
                         }
                         //TODO Error if mode basket : $value good value - not $_SESSION['plugin_metademands'][$data['plugin_metademands_metademands_id']]['fields'][$data['id']]
                         $options['value'] = $_SESSION['plugin_metademands'][$data['plugin_metademands_metademands_id']]['fields'][$data['id']] ?? 0;
-                        $field            .= Entity::dropdown($options);
+                        if ($readonly) {
+                            $options['readonly'] = true;
+                            $field .= self::readonlyWrapper($options['name'], Entity::dropdown($options));
+                        } else {
+                            $field .= Entity::dropdown($options);
+                        }
                     }
                 } else {
                     if ($data['item'] == Resource::class) {
@@ -701,6 +757,9 @@ class Dropdownobject extends CommonDBTM
                     }
 
                     $field = Dropdown::show($data['item'], $opt);
+                    if ($readonly) {
+                        $field = self::readonlyWrapper($opt['name'], $field);
+                    }
                 }
                 break;
         }
@@ -709,6 +768,18 @@ class Dropdownobject extends CommonDBTM
             '@metademands/fields/field_widget.html.twig',
             ['widget_html' => $field],
         );
+    }
+
+    /**
+     * Read-only rendering of a field, marked for wizard_form.js: the name shown and the hidden
+     * input it holds are set together when an option gives the field a value by default
+     *
+     * @param string $name name of the input of the field
+     * @param string $html name shown and hidden input
+     */
+    public static function readonlyWrapper(string $name, string $html): string
+    {
+        return '<span data-md-readonly-display="' . htmlescape($name) . '">' . $html . '</span>';
     }
 
     public static function showFieldCustomValues($values) {}
@@ -761,7 +832,8 @@ class Dropdownobject extends CommonDBTM
                     'elements' => FieldParameter::getMemberGroupsChoices(),
                     'multiple' => true,
                 ],
-                ['empty' => true],
+                // The user filling the form is not offered, nor kept when posted
+                ['label' => __('Cannot select oneself', 'metademands'), 'name' => 'exclude_self', 'value' => (int) ($custom_values['exclude_self'] ?? 0)],
             ];
             $rows[] = [
                 ['label' => __('Use id of requester by default', 'metademands'), 'name' => 'default_use_id_requester', 'value' => $params['default_use_id_requester']],

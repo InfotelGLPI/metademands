@@ -1698,6 +1698,10 @@ class Metademand extends CommonDBTM implements ServiceCatalogLeafInterface, Prov
                         $accepted[] = (int) $users_id;
                     }
                 }
+                // "Cannot select oneself": the submitter is not offered, whatever the browser posts
+                if (FieldParameter::isSelfExcluded($field['custom'] ?? ($field['custom_values'] ?? []))) {
+                    $accepted = array_values(array_diff($accepted, [(int) Session::getLoginUserID()]));
+                }
             }
         } elseif (is_a($item, CommonDBTM::class, true)) {
             $accepted = [];

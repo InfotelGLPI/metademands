@@ -2006,10 +2006,34 @@
      * @return {Array<HTMLInputElement|HTMLSelectElement|HTMLTextAreaElement>}
      */
     function defaultValueControls(key) {
-        return [...document.querySelectorAll(`[name="${CSS.escape(`field[${key}]`)}"]`)].filter((control) =>
+        const named = [...document.querySelectorAll(`[name="${CSS.escape(`field[${key}]`)}"]`)];
+        const controls = named.filter((control) =>
             control instanceof HTMLSelectElement
             || control instanceof HTMLTextAreaElement
             || (control instanceof HTMLInputElement && control.type !== 'hidden'));
+        if (controls.length > 0) {
+            return controls;
+        }
+        // A read-only field shows a name, marked data-md-readonly-display, and posts a hidden
+        // input (Dropdownobject::showWizardField(), ajax/readonly_dropdown_value.html.twig)
+        return named.filter((control) => control instanceof HTMLInputElement
+            && control.type === 'hidden'
+            && readonlyDisplay(control) !== null).slice(0, 1);
+    }
+
+    /**
+     * Name shown by a read-only field, which posts the hidden input given
+     *
+     * @param {HTMLInputElement} control
+     *
+     * @return {HTMLElement|null}
+     */
+    function readonlyDisplay(control) {
+        if (!(control instanceof HTMLInputElement) || control.type !== 'hidden') {
+            return null;
+        }
+        const wrapper = document.querySelector(`[data-md-readonly-display="${CSS.escape(control.name)}"]`);
+        return wrapper === null ? null : wrapper.querySelector('[readonly]') ?? wrapper;
     }
 
     /**
@@ -2025,7 +2049,9 @@
             return {value: controls.find((control) => control.checked)?.value ?? '', label: ''};
         }
         const value = first.value === '0' ? '' : first.value;
-        const label = first instanceof HTMLSelectElement ? first.selectedOptions[0]?.text ?? '' : '';
+        const label = first instanceof HTMLSelectElement
+            ? first.selectedOptions[0]?.text ?? ''
+            : readonlyDisplay(first)?.textContent ?? '';
         return {value: value, label: label};
     }
 
@@ -2053,6 +2079,11 @@
             first.value = wanted;
         } else {
             first.value = value;
+            // Read-only: the name shown follows the hidden input
+            const display = readonlyDisplay(first);
+            if (display !== null) {
+                display.textContent = value === '' ? '' : label;
+            }
         }
         // Native event: the select2 box and the jQuery handlers follow it
         changed.dispatchEvent(new Event('change', {bubbles: true}));

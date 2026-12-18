@@ -34,7 +34,11 @@
  #  - value_name:  label of the current value, a raw database column — escaped here
  #  - field_name:  name of the hidden input that carries the value back
  #  - value:       the current value
+ #
+ # The label is marked data-md-readonly-display: public/scripts/wizard_form.js
+ # (writeDefaultValue()) sets it with the hidden input when an option of another field
+ # gives the field a value by default.
  #}
 
-{{ value_name }}
+<span data-md-readonly-display="{{ field_name }}">{{ value_name }}</span>
 <input type="hidden" name="{{ field_name }}" value="{{ value }}">

@@ -63,6 +63,10 @@ if (isset($field->fields['type']) && $field->fields['type'] == 'dropdown_object'
     if (isset($_POST['member_groups'])) {
         $custom_values['member_groups'] = FieldParameter::formatMemberGroups($_POST['member_groups']);
     }
+    // "Cannot select oneself" (user field)
+    if (isset($_POST['exclude_self'])) {
+        $custom_values['exclude_self'] = (string) (int) $_POST['exclude_self'];
+    }
 }
 
 if (isset($field->fields['item']) && isset($field->fields['type'])
@@ -164,7 +168,11 @@ if (isset($_POST["add"])) {
         if (isset($_POST['member_groups'])) {
             $custom_values['member_groups'] = FieldParameter::formatMemberGroups($_POST['member_groups']);
         }
-        if (isset($_POST['user_group']) || isset($_POST['member_groups'])) {
+        // "Cannot select oneself"
+        if (isset($_POST['exclude_self'])) {
+            $custom_values['exclude_self'] = (string) (int) $_POST['exclude_self'];
+        }
+        if (isset($_POST['user_group']) || isset($_POST['member_groups']) || isset($_POST['exclude_self'])) {
             $_POST["custom"] = FieldParameter::_serialize($custom_values);
         }
     }

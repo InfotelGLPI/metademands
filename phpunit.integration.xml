@@ -71,6 +71,8 @@
         <file>tests/ExportFieldLinksTest.php</file>
         <file>tests/ServiceCatalogConfigTest.php</file>
         <file>tests/FieldMemberGroupsTest.php</file>
+        <file>tests/FieldExcludeSelfTest.php</file>
+        <file>tests/FieldReadonlyUserCardTest.php</file>
         <file>tests/TicketFieldManualTest.php</file>
         <file>tests/FieldSavedInputTest.php</file>
         <file>tests/HiddenBlockTicketTest.php</file>
