@@ -40,6 +40,11 @@ use GlpiPlugin\Metademands\Field;
  **/
 class Date extends CommonDBTM
 {
+    /** Types of the fields a date field can be compared with (Datetime included) */
+    public const COMPARABLE_TYPES = ['date', 'datetime'];
+
+    public const DEFAULT_COMPARE_OPERATOR = '>=';
+
     /**
      * Return the localized name of the current Type
      * Should be overloaded in each new class
@@ -80,11 +85,176 @@ class Date extends CommonDBTM
 
         echo TemplateRenderer::getInstance()->render(
             '@metademands/fields/field_span_widget.html.twig',
-            ['widget_html' => Html::showDateField($namefield . "[" . $data['id'] . "]", $opt)],
+            [
+                'widget_html' => Html::showDateField($namefield . "[" . $data['id'] . "]", $opt),
+                'attributes'  => Date::getCompareAttributes($data),
+            ],
         );
     }
 
     public static function showFieldCustomValues($params) {}
+
+    /**
+     * @return array<string, string> operator => label, the date of the field being the subject
+     */
+    public static function getCompareOperators(): array
+    {
+        return [
+            '>=' => __('Later than or equal to', 'metademands'),
+            '>'  => __('Later than', 'metademands'),
+            '<=' => __('Earlier than or equal to', 'metademands'),
+            '<'  => __('Earlier than', 'metademands'),
+        ];
+    }
+
+    /**
+     * The other date fields of a meta-demand, a date field can be compared with.
+     *
+     * @param int $metademands_id
+     * @param int $fields_id field being compared, left out
+     *
+     * @return array<int, string> field id => name
+     */
+    public static function getCompareFieldChoices(int $metademands_id, int $fields_id): array
+    {
+        global $DB;
+
+        $choices = [];
+        if ($metademands_id <= 0) {
+            return $choices;
+        }
+        foreach ($DB->request([
+            'SELECT' => ['id', 'name'],
+            'FROM'   => Field::getTable(),
+            'WHERE'  => [
+                'plugin_metademands_metademands_id' => $metademands_id,
+                'type'                              => self::COMPARABLE_TYPES,
+                'NOT'                               => ['id' => $fields_id],
+            ],
+            'ORDER'  => ['rank', 'order'],
+        ]) as $row) {
+            $name = trim((string) $row['name']);
+            $choices[(int) $row['id']] = $name !== '' ? $name : sprintf('%s %d', __('ID'), $row['id']);
+        }
+
+        return $choices;
+    }
+
+    /**
+     * Context of the comparison in the specific parameters of a date or date & hour field.
+     *
+     * @param array $params field parameters
+     *
+     * @return array<string, mixed>
+     */
+    public static function getCompareParameters(array $params): array
+    {
+        return [
+            'compare_choices'        => [0 => \Dropdown::EMPTY_VALUE] + self::getCompareFieldChoices(
+                (int) ($params['plugin_metademands_metademands_id'] ?? 0),
+                (int) ($params['id'] ?? 0),
+            ),
+            'compare_operators'      => self::getCompareOperators(),
+            'date_compare_fields_id' => (int) ($params['date_compare_fields_id'] ?? 0),
+            'date_compare_operator'  => (string) ($params['date_compare_operator'] ?? self::DEFAULT_COMPARE_OPERATOR),
+        ];
+    }
+
+    /**
+     * Attributes of the widget read by public/scripts/date_constraints.js.
+     *
+     * @param array $data field data
+     *
+     * @return array<string, string>
+     */
+    public static function getCompareAttributes(array $data): array
+    {
+        $reference_id = (int) ($data['date_compare_fields_id'] ?? 0);
+        if ($reference_id <= 0) {
+            return [];
+        }
+
+        return [
+            'data-md-date-compare-field'    => (string) $reference_id,
+            'data-md-date-compare-operator' => (string) ($data['date_compare_operator'] ?? self::DEFAULT_COMPARE_OPERATOR),
+        ];
+    }
+
+    /**
+     * Whether a date respects its comparison with another one. Nothing to compare while one of
+     * them is empty; a date without hour is compared with the day of the other one.
+     *
+     * @param mixed  $date      date of the field
+     * @param mixed  $reference date it is compared with
+     * @param string $operator  one of getCompareOperators()
+     *
+     * @return bool
+     */
+    public static function isCompareOk($date, $reference, string $operator): bool
+    {
+        if (!is_string($date) || !is_string($reference)
+            || in_array($date, ['', 'NULL'], true) || in_array($reference, ['', 'NULL'], true)) {
+            return true;
+        }
+        if (strlen($date) <= 10 || strlen($reference) <= 10) {
+            $date      = substr($date, 0, 10);
+            $reference = substr($reference, 0, 10);
+        }
+        $date_time      = strtotime($date);
+        $reference_time = strtotime($reference);
+        if ($date_time === false || $reference_time === false) {
+            return true;
+        }
+
+        return match ($operator) {
+            '>'     => $date_time > $reference_time,
+            '<='    => $date_time <= $reference_time,
+            '<'     => $date_time < $reference_time,
+            default => $date_time >= $reference_time,
+        };
+    }
+
+    /**
+     * @param string $operator        one of getCompareOperators()
+     * @param string $label           name of the field
+     * @param string $reference_label name of the field it is compared with
+     *
+     * @return string the error of a date not respecting its comparison
+     */
+    public static function getCompareMessage(string $operator, string $label, string $reference_label): string
+    {
+        $message = match ($operator) {
+            '>'     => __('%1$s must be later than %2$s', 'metademands'),
+            '<='    => __('%1$s cannot be later than %2$s', 'metademands'),
+            '<'     => __('%1$s must be earlier than %2$s', 'metademands'),
+            default => __('%1$s cannot be earlier than %2$s', 'metademands'),
+        };
+
+        return sprintf($message, $label, $reference_label);
+    }
+
+    /**
+     * @param string $operator     one of getCompareOperators()
+     * @param int    $reference_id field the date is compared with
+     *
+     * @return string the comparison, for the list of the fields ("Later than or equal to Departure")
+     */
+    public static function getCompareLabel(string $operator, int $reference_id): string
+    {
+        $reference = new Field();
+        if (!$reference->getFromDB($reference_id)) {
+            return '';
+        }
+        $operators = self::getCompareOperators();
+
+        return sprintf(
+            '%1$s %2$s',
+            $operators[$operator] ?? $operators[self::DEFAULT_COMPARE_OPERATOR],
+            trim((string) $reference->fields['name']) !== ''
+                ? $reference->fields['name']
+                : sprintf('%s %d', __('ID'), $reference_id),
+        );
+    }
 
     public static function showFieldParameters($params): string
     {
@@ -95,7 +265,7 @@ class Date extends CommonDBTM
                 'use_future_date'       => $params['use_future_date'],
                 'use_date_now'          => $params['use_date_now'],
                 'additional_number_day' => $params['additional_number_day'],
-            ],
+            ] + Date::getCompareParameters($params),
         );
     }
 

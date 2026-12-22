@@ -29,6 +29,9 @@
 
 namespace GlpiPlugin\Metademands;
 
+use User;
+use ITILValidationTemplate;
+use GlpiPlugin\Metademands\Fields\Date;
 use ChangeTemplate;
 use CommonDBChild;
 use CommonGLPI;
@@ -49,6 +52,9 @@ use TicketTemplate;
  */
 class FieldParameter extends CommonDBChild
 {
+    /** "Approver" object field: the user chosen in the field approves the object */
+    public const APPROVER_TICKET_FIELD = 59;
+
     public static $itemtype = Field::class;
     public static $items_id = 'plugin_metademands_fields_id';
     public $dohistory = true;
@@ -194,6 +200,9 @@ class FieldParameter extends CommonDBChild
                         `location_depth`                      int                             DEFAULT 0,
                         `show_location_card`                  tinyint      NOT NULL           DEFAULT 0,
                         `parent_fields_id`                    int {$default_key_sign}         DEFAULT 0,
+                        `date_compare_fields_id`              int {$default_key_sign}         DEFAULT 0,
+                        `date_compare_operator`               varchar(2)   NOT NULL           DEFAULT '>=',
+                        `itilvalidationtemplates_id`          int {$default_key_sign}         DEFAULT 0,
                         PRIMARY KEY (`id`),
                         KEY `plugin_metademands_fields_id` (`plugin_metademands_fields_id`)
                ) ENGINE=InnoDB DEFAULT CHARSET={$default_charset} COLLATE={$default_collation} ROW_FORMAT=DYNAMIC;";
@@ -233,6 +242,17 @@ class FieldParameter extends CommonDBChild
         }
         if (!$DB->fieldExists($table, "parent_fields_id")) {
             $migration->addField($table, "parent_fields_id", "int {$default_key_sign} DEFAULT 0");
+            $migration->migrationOneTable($table);
+        }
+        // Date field compared with another date field of the form
+        if (!$DB->fieldExists($table, "date_compare_fields_id")) {
+            $migration->addField($table, "date_compare_fields_id", "int {$default_key_sign} DEFAULT 0");
+            $migration->addField($table, "date_compare_operator", "varchar(2) NOT NULL DEFAULT '>='");
+            $migration->migrationOneTable($table);
+        }
+        // Validation template of the approval sent to the user of an "Approver" field
+        if (!$DB->fieldExists($table, "itilvalidationtemplates_id")) {
+            $migration->addField($table, "itilvalidationtemplates_id", "int {$default_key_sign} DEFAULT 0");
             $migration->migrationOneTable($table);
         }
     }
@@ -515,8 +535,8 @@ class FieldParameter extends CommonDBChild
 
             if (($type == "dropdown_object" && $params["item"] == "User")
                 || ($type == "dropdown_multiple" && $params["item"] == "User")) {
-                $allowed_fields[59] = __('Approver');
-                $granted_fields = [4, 66, 59];
+                $allowed_fields[self::APPROVER_TICKET_FIELD] = __('Approver');
+                $granted_fields = [4, 66, self::APPROVER_TICKET_FIELD];
             }
             if ($type == "dropdown_object" && $params["item"] == "Group") {
                 $granted_fields = [71, 65];
@@ -643,6 +663,7 @@ class FieldParameter extends CommonDBChild
             'metademands_id'      => $params['plugin_metademands_metademands_id'] ?? 0,
             'parent_prefill_choices' => $parent_prefill_choices,
             'parent_fields_id'    => (int) ($params['parent_fields_id'] ?? 0),
+            'validation_template' => self::getApproverTemplateParameters($params),
         ]);
     }
 
@@ -741,6 +762,8 @@ class FieldParameter extends CommonDBChild
         }
 
         $input = $this->checkParentFieldInput($input, (int) ($input['plugin_metademands_fields_id'] ?? 0));
+        $input = $this->checkDateCompareInput($input, (int) ($input['plugin_metademands_fields_id'] ?? 0));
+        $input = $this->checkApproverTemplateInput($input);
 
         // An information takes the whole row with its title hidden, unless told otherwise (the
         // copies of a field, the duplication and the import give their own parameters)
@@ -778,10 +801,96 @@ class FieldParameter extends CommonDBChild
             $input,
             (int) ($input['plugin_metademands_fields_id'] ?? $this->fields['plugin_metademands_fields_id'] ?? 0),
         );
+        $input = $this->checkDateCompareInput(
+            $input,
+            (int) ($input['plugin_metademands_fields_id'] ?? $this->fields['plugin_metademands_fields_id'] ?? 0),
+        );
+        $input = $this->checkApproverTemplateInput($input);
 
         // The parent runs checkAttachedItemChangesAllowed(): moving the row to another
         // parent requires CREATE on the new one and PURGE on the old one.
         return parent::prepareInputForUpdate($input);
+    }
+
+    /**
+     * Validation template of the approval sent to the user chosen in an "Approver" field (object
+     * field 59 of a user field): shown once the field is used as approver.
+     *
+     * @param array $params field parameters
+     *
+     * @return array<string, mixed>|null value and entity of the template dropdown, null when hidden
+     */
+    private static function getApproverTemplateParameters(array $params): ?array
+    {
+        if ((int) ($params['used_by_ticket'] ?? 0) !== self::APPROVER_TICKET_FIELD
+            || ($params['item'] ?? '') !== User::class
+            || !in_array($params['type'] ?? '', ['dropdown_object', 'dropdown_multiple'], true)) {
+            return null;
+        }
+        $metademand = new Metademand();
+        $metademand->getFromDB((int) ($params['plugin_metademands_metademands_id'] ?? 0));
+
+        return [
+            'value'       => (int) ($params['itilvalidationtemplates_id'] ?? 0),
+            'entity'      => (int) ($metademand->fields['entities_id'] ?? 0),
+            'entity_sons' => (bool) ($metademand->fields['is_recursive'] ?? false),
+        ];
+    }
+
+    /**
+     * The validation template of an approver field must exist: 0 otherwise.
+     *
+     * @param array<string, mixed> $input
+     *
+     * @return array<string, mixed>
+     */
+    private function checkApproverTemplateInput(array $input): array
+    {
+        if (!isset($input['itilvalidationtemplates_id'])) {
+            return $input;
+        }
+        $templates_id = (int) $input['itilvalidationtemplates_id'];
+        $input['itilvalidationtemplates_id'] = $templates_id > 0
+            && (new ITILValidationTemplate())->getFromDB($templates_id) ? $templates_id : 0;
+
+        return $input;
+    }
+
+    /**
+     * The date a date field is compared with must be another date field of its meta-demand: 0
+     * otherwise. An unknown operator is the default one.
+     *
+     * @param array<string, mixed> $input
+     * @param int                  $fields_id field the parameters belong to
+     *
+     * @return array<string, mixed>
+     */
+    private function checkDateCompareInput(array $input, int $fields_id): array
+    {
+        if (array_key_exists('date_compare_operator', $input)
+            && !array_key_exists((string) $input['date_compare_operator'], Date::getCompareOperators())) {
+            $input['date_compare_operator'] = Date::DEFAULT_COMPARE_OPERATOR;
+        }
+        if (!isset($input['date_compare_fields_id'])) {
+            return $input;
+        }
+        $reference_id = (int) $input['date_compare_fields_id'];
+        $input['date_compare_fields_id'] = 0;
+        if ($reference_id <= 0) {
+            return $input;
+        }
+
+        $field = new Field();
+        if (!$field->getFromDB($fields_id)
+            || !in_array($field->fields['type'], Date::COMPARABLE_TYPES, true)) {
+            return $input;
+        }
+        $choices = Date::getCompareFieldChoices((int) $field->fields['plugin_metademands_metademands_id'], $fields_id);
+        if (isset($choices[$reference_id])) {
+            $input['date_compare_fields_id'] = $reference_id;
+        }
+
+        return $input;
     }
 
     /**

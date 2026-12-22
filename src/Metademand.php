@@ -29,6 +29,7 @@
 
 namespace GlpiPlugin\Metademands;
 
+use GlpiPlugin\Metademands\Fields\Date;
 use ChangeTask;
 use CommonDBTM;
 use CommonGLPI;
@@ -2007,6 +2008,8 @@ class Metademand extends CommonDBTM implements ServiceCatalogLeafInterface, Prov
                 $this->input["metademands_oldID"],
             );
             if (!empty($fields)) {
+                // Old field id => id of its copy
+                $cloned_fields = [];
                 foreach ($fields as $field) {
                     $override_input['plugin_metademands_metademands_id'] = $this->getID();
                     $override_input['name'] = $field->fields["name"];
@@ -2014,6 +2017,9 @@ class Metademand extends CommonDBTM implements ServiceCatalogLeafInterface, Prov
                     $override_input['plugin_metademands_fields_id'] = 0;
                     $override_input['plugin_metademands_tasks_id'] = 0;
                     $idfield = $field->clone($override_input);
+                    if ($idfield) {
+                        $cloned_fields[$field->getID()] = (int) $idfield;
+                    }
 
                     //                    $fields_parameters = FieldParameter::getItemsAssociatedTo(
                     //                        Field::class,,
@@ -2048,6 +2054,10 @@ class Metademand extends CommonDBTM implements ServiceCatalogLeafInterface, Prov
                     //                        }
                     //                    }
                 }
+
+                // Date fields compared with another one: the copy of that one (the parameters
+                // were cloned with the old field, refused by FieldParameter::prepareInputForAdd())
+                self::cloneDateCompareFields($cloned_fields);
             }
 
             // ADD tasks
@@ -3606,6 +3616,9 @@ class Metademand extends CommonDBTM implements ServiceCatalogLeafInterface, Prov
 
                     $searchOption = Search::getOptions($object_class);
                     $linked_tickets = [];
+                    // Approvals of the "Approver" fields having a validation template: requested
+                    // once the object exists (addTemplateApprovals())
+                    $template_approvals = [];
                     foreach ($list_fields as $id => $fields_values) {
                         $metafield = Field::getCachedField((int) $id);
                         $params = [];
@@ -3687,7 +3700,15 @@ class Metademand extends CommonDBTM implements ServiceCatalogLeafInterface, Prov
                                         // A validation target grants the designated user a say on the
                                         // ticket, so the posted identifier gets the same treatment as
                                         // the other actors.
+                                        $approver_templates_id = (int) ($fields_values['itilvalidationtemplates_id'] ?? 0);
                                         foreach (self::filterActorValues($v[$id], User::class) as $validator_id) {
+                                            if ($approver_templates_id > 0) {
+                                                $template_approvals[] = [
+                                                    'users_id'                   => (int) $validator_id,
+                                                    'itilvalidationtemplates_id' => $approver_templates_id,
+                                                ];
+                                                continue;
+                                            }
                                             $parent_fields["_validation_targets"][] = ['itemtype_target' => User::class, 'items_id_target' => $validator_id];
                                             $parent_ticketfields["_validation_targets"][] = ['itemtype_target' => User::class, 'items_id_target' => $validator_id];
                                         }
@@ -3971,6 +3992,9 @@ class Metademand extends CommonDBTM implements ServiceCatalogLeafInterface, Prov
                             //                            $input['_actors'] = [];
 
                             $parent_tickets_id = $object->add($input);
+                            if ($parent_tickets_id && $object instanceof CommonITILObject) {
+                                self::addTemplateApprovals($object, $template_approvals);
+                            }
                             self::incrementFormUsageCount($metademand);
                             if ($parent_tickets_id) {
                                 self::deleteCreatedStepform($options);
@@ -6908,6 +6932,10 @@ class Metademand extends CommonDBTM implements ServiceCatalogLeafInterface, Prov
                         $input['show_location_card'] = $oldParam['show_location_card'] ?? 0;
                         // Points to a field of another meta-demand (the parent): kept as is
                         $input['parent_fields_id'] = $oldParam['parent_fields_id'] ?? 0;
+                        // Date field of the same meta-demand: its copy
+                        $input['date_compare_fields_id'] = $associated_oldfields[$oldParam['date_compare_fields_id'] ?? 0] ?? 0;
+                        $input['date_compare_operator'] = $oldParam['date_compare_operator'] ?? Date::DEFAULT_COMPARE_OPERATOR;
+                        $input['itilvalidationtemplates_id'] = $oldParam['itilvalidationtemplates_id'] ?? 0;
                         $input['plugin_metademands_fields_id'] = $newField['id'];
                         $fieldparameters->add($input);
                     }
@@ -7130,6 +7158,72 @@ class Metademand extends CommonDBTM implements ServiceCatalogLeafInterface, Prov
         }
 
         return $sla_state;
+    }
+
+    /**
+     * Request the approvals of the "Approver" fields having a validation template: the approval
+     * step of the template and its comment, rendered for the created object, as the core does
+     * for a template chosen on the object (CommonITILObject::manageValidationAdd()). The users
+     * of the template are not asked: the template only shapes the approval of the chosen user.
+     *
+     * @param CommonITILObject                                                      $object    created object
+     * @param array<int, array{users_id: int, itilvalidationtemplates_id: int}> $approvals approvals to request
+     */
+    private static function addTemplateApprovals(CommonITILObject $object, array $approvals): void
+    {
+        if ($approvals === [] || $object->isNewItem()) {
+            return;
+        }
+
+        $targets = [];
+        foreach ($approvals as $approval) {
+            $target = [
+                'itemtype_target' => User::class,
+                'items_id_target' => $approval['users_id'],
+            ];
+            $template = ITILValidationTemplate::getById($approval['itilvalidationtemplates_id']);
+            if ($template) {
+                // A template saved without approval step: the default step (the core throws on it)
+                if ((new ValidationStep())->getFromDB((int) $template->fields['validationsteps_id'])) {
+                    $target['validationsteps_id'] = (int) $template->fields['validationsteps_id'];
+                }
+                $comment = $template->getRenderedContent($object);
+                if ($comment !== '') {
+                    $target['comment_submission'] = $comment;
+                }
+            }
+            $targets[] = $target;
+        }
+
+        $object->manageValidationAdd([
+            '_add_validation'     => [],
+            'entities_id'         => $object->fields['entities_id'],
+            'type'                => $object->fields['type'] ?? null,
+            '_validation_targets' => $targets,
+        ]);
+    }
+
+    /**
+     * Give the cloned date fields the copy of the date field they were compared with.
+     *
+     * @param array<int, int> $cloned_fields old field id => id of its copy
+     */
+    private static function cloneDateCompareFields(array $cloned_fields): void
+    {
+        foreach ($cloned_fields as $old_id => $new_id) {
+            $old_parameter = new FieldParameter();
+            $new_parameter = new FieldParameter();
+            if (!$old_parameter->getFromDBByCrit(['plugin_metademands_fields_id' => $old_id])
+                || !isset($cloned_fields[(int) $old_parameter->fields['date_compare_fields_id']])
+                || !$new_parameter->getFromDBByCrit(['plugin_metademands_fields_id' => $new_id])) {
+                continue;
+            }
+            $new_parameter->update([
+                'id'                     => $new_parameter->getID(),
+                'date_compare_fields_id' => $cloned_fields[(int) $old_parameter->fields['date_compare_fields_id']],
+                'date_compare_operator'  => $old_parameter->fields['date_compare_operator'],
+            ]);
+        }
     }
 
     /**

@@ -374,6 +374,11 @@
                                                     <i class="ti ti-arrow-back-up me-1"></i>{{ row.parent_prefill_label|length > 40 ? row.parent_prefill_label|slice(0, 40) ~ '…' : row.parent_prefill_label }}
                                                 </span>
                                             {% endif %}
+                                            {% if row.date_compare_label is not empty %}
+                                                <span class="badge bg-orange-lt" title="{{ __('Date compared with another date field', 'metademands') }} : {{ row.date_compare_label }}">
+                                                    <i class="ti ti-calendar-event me-1"></i>{{ row.date_compare_label|length > 40 ? row.date_compare_label|slice(0, 40) ~ '…' : row.date_compare_label }}
+                                                </span>
+                                            {% endif %}
                                             {% if row.value_to_check_label is not empty %}
                                                 <span class="badge bg-purple-lt" title="{{ __('Value to check', 'metademands') }} : {{ row.value_to_check_label }}">
                                                     <i class="ti ti-arrow-fork me-1"></i>{{ row.value_to_check_label|length > 40 ? row.value_to_check_label|slice(0, 40) ~ '…' : row.value_to_check_label }}

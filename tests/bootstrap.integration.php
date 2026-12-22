@@ -52,7 +52,9 @@ if (!$DB->tableExists('glpi_plugin_metademands_metademands')) {
     || !$DB->fieldExists('glpi_plugin_metademands_fields', 'is_active')
     || !$DB->fieldExists('glpi_plugin_metademands_configs', 'solutiontemplates_id')
     || !$DB->fieldExists('glpi_plugin_metademands_fieldoptions', 'is_negated')
-    || !$DB->fieldExists('glpi_plugin_metademands_fieldoptions', 'default_field_id')) {
+    || !$DB->fieldExists('glpi_plugin_metademands_fieldoptions', 'default_field_id')
+    || !$DB->fieldExists('glpi_plugin_metademands_fieldparameters', 'date_compare_fields_id')
+    || !$DB->fieldExists('glpi_plugin_metademands_fieldparameters', 'itilvalidationtemplates_id')) {
     // Tables kept from a previous run: apply the schema changes made since
     $migration = new Migration(PLUGIN_METADEMANDS_VERSION);
     \GlpiPlugin\Metademands\Config::install($migration);
@@ -60,6 +62,7 @@ if (!$DB->tableExists('glpi_plugin_metademands_metademands')) {
     \GlpiPlugin\Metademands\Basketobject::install($migration);
     \GlpiPlugin\Metademands\FieldOption::install($migration);
     \GlpiPlugin\Metademands\FieldValidation::install($migration);
+    \GlpiPlugin\Metademands\FieldParameter::install($migration);
     // add() keeps only the columns it has cached: forget the ones read before the change
     $DB->clearSchemaCache();
 }

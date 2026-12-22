@@ -29,6 +29,7 @@
 
 namespace GlpiPlugin\Metademands;
 
+use GlpiPlugin\Metademands\Fields\Date;
 use CommonDBTM;
 use CommonDropdown;
 use CommonGLPI;
@@ -2177,11 +2178,15 @@ class Export extends CommonDBTM
                 if (!self::isKeptReference($parameter['link_to_user'] ?? 0, $fields_ids)) {
                     $lost_field_links++;
                 }
+                // Date field compared with another one
+                if (!self::isKeptReference($parameter['date_compare_fields_id'] ?? 0, $fields_ids)) {
+                    $lost_field_links++;
+                }
                 $custom = FieldParameter::_unserialize($parameter['custom'] ?? FieldParameter::_serialize([]));
                 if (is_array($custom) && FieldParameter::getMemberGroupsIds($custom) !== []) {
                     array_push($groups_not_found, ...self::findMemberGroups($parameter, $entities_id)[1]);
                 }
-                self::collectReferencedItems($parameter, ['authldaps_id'], $missing_items, $found_items);
+                self::collectReferencedItems($parameter, ['authldaps_id', 'itilvalidationtemplates_id'], $missing_items, $found_items);
             }
             foreach ($customvalues as $customvalue) {
                 if (!isset($fields_ids[(int) ($customvalue['plugin_metademands_fields_id'] ?? 0)])) {
@@ -3094,6 +3099,11 @@ class Export extends CommonDBTM
                 $toUpdate["used_by_child"] = $old["used_by_child"] ?? 0;
                 // "Link this field to a user field": the new id of that field
                 $toUpdate["link_to_user"] = $mapTableField[(int) ($old["link_to_user"] ?? 0)] ?? 0;
+                // Date field compared with another one: the new id of that one
+                $toUpdate["date_compare_fields_id"] = $mapTableField[(int) ($old["date_compare_fields_id"] ?? 0)] ?? 0;
+                $toUpdate["date_compare_operator"] = $old["date_compare_operator"] ?? Date::DEFAULT_COMPARE_OPERATOR;
+                // Validation template of an approver field: when it exists here
+                $toUpdate["itilvalidationtemplates_id"] = (int) ($old["itilvalidationtemplates_id"] ?? 0);
                 $toUpdate["default_use_id_requester"] = $old["default_use_id_requester"] ?? 0;
                 $toUpdate["default_use_id_requester_supervisor"] = $old["default_use_id_requester_supervisor"] ?? 0;
                 $toUpdate["use_future_date"] = $old["use_future_date"] ?? 0;
@@ -3157,6 +3167,11 @@ class Export extends CommonDBTM
                 $toUpdate["used_by_child"] = $old["used_by_child"] ?? 0;
                 // "Link this field to a user field": the new id of that field
                 $toUpdate["link_to_user"] = $mapTableField[(int) ($old["link_to_user"] ?? 0)] ?? 0;
+                // Date field compared with another one: the new id of that one
+                $toUpdate["date_compare_fields_id"] = $mapTableField[(int) ($old["date_compare_fields_id"] ?? 0)] ?? 0;
+                $toUpdate["date_compare_operator"] = $old["date_compare_operator"] ?? Date::DEFAULT_COMPARE_OPERATOR;
+                // Validation template of an approver field: when it exists here
+                $toUpdate["itilvalidationtemplates_id"] = (int) ($old["itilvalidationtemplates_id"] ?? 0);
                 $toUpdate["default_use_id_requester"] = $old["default_use_id_requester"] ?? 0;
                 $toUpdate["default_use_id_requester_supervisor"] = $old["default_use_id_requester_supervisor"] ?? 0;
                 $toUpdate["use_future_date"] = $old["use_future_date"] ?? 0;

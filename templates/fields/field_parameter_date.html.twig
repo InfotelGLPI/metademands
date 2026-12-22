@@ -32,6 +32,8 @@
  # Expected context:
  #  - used_by_child, use_future_date, use_date_now: yes / no
  #  - additional_number_day: days added to the default date
+ #  - compare_choices, compare_operators: other date fields of the form, comparison operators
+ #  - date_compare_fields_id, date_compare_operator: the date the field is compared with
 -#}
 {% import 'components/form/fields_macros.html.twig' as fields %}
 
@@ -56,6 +58,12 @@
             <label
                 class="col-sm-3 col-form-label">{{ __('Additional number day to the default date', 'metademands') }}</label>
             <div class="col-sm-3">{{ fields.dropdownNumberField('additional_number_day', additional_number_day, '', bare|merge({'min': 0, 'max': 500})) }}</div>
+        </div>
+        <div class="row g-2 align-items-center mb-2">
+            <label class="col-sm-3 col-form-label">{{ __('The date must be', 'metademands') }}</label>
+            <div class="col-sm-3">{{ fields.dropdownArrayField('date_compare_operator', date_compare_operator, compare_operators, '', bare) }}</div>
+            <label class="col-sm-3 col-form-label">{{ __('Than the date of the field', 'metademands') }}</label>
+            <div class="col-sm-3">{{ fields.dropdownArrayField('date_compare_fields_id', date_compare_fields_id, compare_choices, '', bare) }}</div>
         </div>
     </div>
 </div>

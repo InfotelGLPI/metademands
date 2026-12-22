@@ -29,6 +29,7 @@
 
 namespace GlpiPlugin\Metademands;
 
+use GlpiPlugin\Metademands\Fields\Date;
 use CommonDBTM;
 use CommonGLPI;
 use CommonITILActor;
@@ -2917,9 +2918,6 @@ class Wizard extends CommonDBTM
 
         if (($value['type'] == 'date_interval' || $value['type'] == 'datetime_interval') && !isset($value['second_date_ok'])) {
             $value['second_date_ok'] = true;
-            $value['id'] = $id . '-2';
-            $value['name'] = $value['label2'];
-            $data[$id . '-2'] = $value;
         }
 
         if (!isset($post[$fieldname][$id])) {
@@ -3057,6 +3055,29 @@ class Wizard extends CommonDBTM
                 $_SESSION['plugin_metademands'][$post['form_metademands_id']]['fields'][$id] = $post[$fieldname][$id];
             }
         }
+        // An optional interval given must be ordered too: only the mandatory fields were checked
+        if ($value['is_mandatory'] != 1
+            && $KO === false
+            && ($value['type'] == 'date_interval' || $value['type'] == 'datetime_interval')
+            && !self::checkMandatoryFields(
+                $fieldname,
+                $value,
+                [
+                    'id' => $id,
+                    'value' => $post[$fieldname][$id] ?? '',
+                ],
+                $post,
+            )) {
+            $KO = true;
+        }
+
+        // A date compared with another date field of the form
+        if ($KO === false
+            && in_array($value['type'], Date::COMPARABLE_TYPES, true)
+            && !self::checkDateCompare($value, $id, $post, $fieldname)) {
+            $KO = true;
+        }
+
         //INFO : not used for update basket
         if ($value['item'] != 'ITILCategory_Metademands'
             && $KO === false
@@ -3097,6 +3118,98 @@ class Wizard extends CommonDBTM
     }
 
     /**
+     * Comparison of a date field with another date field of the form (Fields\Date): the
+     * reference date is posted with it, or kept in session from a previous step.
+     *
+     * @param array  $value     field definition
+     * @param mixed  $id        field id
+     * @param array  $post      posted values
+     * @param string $fieldname key of the posted values
+     *
+     * @return bool false, with a message, when the date does not respect the comparison
+     */
+    private static function checkDateCompare(array $value, $id, array $post, $fieldname): bool
+    {
+        $reference_id = (int) ($value['date_compare_fields_id'] ?? 0);
+        if ($reference_id <= 0) {
+            return true;
+        }
+        $metademands_id = (int) ($post['form_metademands_id'] ?? $post['metademands_id'] ?? 0);
+        $date           = $post[$fieldname][$id] ?? '';
+        $reference_date = $post[$fieldname][$reference_id]
+            ?? $_SESSION['plugin_metademands'][$metademands_id]['fields'][$reference_id]
+            ?? '';
+
+        $reference = new Field();
+        if (!$reference->getFromDB($reference_id)
+            || (int) $reference->fields['plugin_metademands_metademands_id'] !== (int) ($value['plugin_metademands_metademands_id'] ?? 0)
+            || !in_array($reference->fields['type'], Date::COMPARABLE_TYPES, true)) {
+            return true;
+        }
+        // A date of a hidden block is not part of the answer
+        $hidden_blocks = $_SESSION['plugin_metademands'][$metademands_id]['hidden_blocks'] ?? [];
+        if (in_array($reference->fields['rank'], $hidden_blocks)
+            || in_array($value['rank'] ?? null, $hidden_blocks)) {
+            return true;
+        }
+
+        $operator = (string) ($value['date_compare_operator'] ?? Date::DEFAULT_COMPARE_OPERATOR);
+        if (Date::isCompareOk($date, $reference_date, $operator)) {
+            return true;
+        }
+
+        $reference_label = Field::displayField($reference_id, 'name');
+        if ($reference_label === '') {
+            $reference_label = (string) $reference->fields['name'];
+        }
+        $label = Field::displayField($id, 'name');
+        if ($label === '') {
+            $label = (string) $value['name'];
+        }
+        Session::addMessageAfterRedirect(
+            Date::getCompareMessage($operator, $label, $reference_label),
+            false,
+            ERROR,
+        );
+
+        return false;
+    }
+
+    /**
+     * Label of the end date of an interval field, cited by its error messages.
+     *
+     * @param array $value field definition
+     *
+     * @return string the second label (stored as HTML), the field name without it
+     */
+    private static function getEndDateLabel(array $value): string
+    {
+        $label2 = trim(RichText::getTextFromHtml((string) ($value['label2'] ?? '')));
+
+        return $label2 !== '' ? $label2 : (string) $value['name'];
+    }
+
+    /**
+     * Order of the two dates of a date or date & hour interval.
+     *
+     * @param mixed $start start date posted
+     * @param mixed $end   end date posted
+     *
+     * @return bool false only when both dates are given and the end one is earlier than the start one
+     */
+    public static function isDateIntervalOrdered($start, $end): bool
+    {
+        if (!is_string($start) || !is_string($end)
+            || in_array($start, ['', 'NULL'], true) || in_array($end, ['', 'NULL'], true)) {
+            return true;
+        }
+        $start_time = strtotime($start);
+        $end_time   = strtotime($end);
+
+        return $start_time === false || $end_time === false || $end_time >= $start_time;
+    }
+
+    /**
      * @param array $value
      * @param array $fields
      * @param       $fieldname
@@ -3134,6 +3247,7 @@ class Wizard extends CommonDBTM
         $msg = [];
         $msg2 = [];
         $msg3 = [];
+        $msg4 = [];
         $all_fields = $post[$fieldname];
 
         if ($value['type'] != 'parent_field') {
@@ -3231,14 +3345,19 @@ class Wizard extends CommonDBTM
                 }
             }
 
-            // Check date interval is right
+            // Check date interval is right: the end date cannot be earlier than the start date
             if (($value['type'] == 'date_interval' || $value['type'] == 'datetime_interval')
-                && isset($all_fields[$fields['id'] . '-2'])) {
-                $value2 = $all_fields[$fields['id'] . '-2'];
-                if (strtotime($fields['value']) > strtotime($value2)) {
-                    $msg[] = sprintf(__("Date %s cannot be less than initial date", 'metademands'), $value['name']);
-                    $checkKoDateInterval[] = 1;
-                }
+                && !self::isDateIntervalOrdered($fields['value'] ?? '', $all_fields[$fields['id'] . '-2'] ?? '')) {
+                $msg4[] = sprintf(__("Date %s cannot be less than initial date", 'metademands'), self::getEndDateLabel($value));
+                $checkKoDateInterval[] = 1;
+            }
+            // A mandatory interval needs its end date too, the browser only requires it
+            if ($value['is_mandatory'] == 1
+                && ($value['type'] == 'date_interval' || $value['type'] == 'datetime_interval')
+                && !empty($fields['value']) && $fields['value'] !== 'NULL'
+                && in_array($all_fields[$fields['id'] . '-2'] ?? '', ['', 'NULL'], true)) {
+                $msg[] = self::getEndDateLabel($value);
+                $checkKo[] = 1;
             }
 
             // Check File upload field
@@ -3263,13 +3382,16 @@ class Wizard extends CommonDBTM
             }
         }
 
-        if (in_array(1, $checkKo)
-            || in_array(1, $checkKoDateInterval)) {
+        if (in_array(1, $checkKo)) {
             Session::addMessageAfterRedirect(
                 sprintf(__("Mandatory fields are not filled. Please correct: %s"), implode(', ', $msg)),
                 false,
                 ERROR,
             );
+            return false;
+        }
+        if (in_array(1, $checkKoDateInterval)) {
+            Session::addMessageAfterRedirect(implode(', ', $msg4), false, ERROR);
             return false;
         }
         if (in_array(1, $checkNbDoc)) {

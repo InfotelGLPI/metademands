@@ -93,6 +93,8 @@
         <file>tests/SecurityReport3FixesTest.php</file>
         <file>tests/ReadonlyPresetTest.php</file>
         <file>tests/StepRoutingTest.php</file>
+        <file>tests/DateCompareTest.php</file>
+        <file>tests/ApproverTemplateTest.php</file>
       </testsuite>
    </testsuites>
 </phpunit>

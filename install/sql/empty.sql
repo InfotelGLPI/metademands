@@ -191,6 +191,9 @@ CREATE TABLE `glpi_plugin_metademands_fieldparameters`
     `location_depth`                      int                             DEFAULT 0,
     `show_location_card`                  tinyint      NOT NULL           DEFAULT 0,
     `parent_fields_id`                    int unsigned                    DEFAULT 0,
+    `date_compare_fields_id`              int unsigned                    DEFAULT 0,
+    `date_compare_operator`               varchar(2)   NOT NULL           DEFAULT '>=',
+    `itilvalidationtemplates_id`          int unsigned                    DEFAULT 0,
     PRIMARY KEY (`id`),
     KEY `plugin_metademands_fields_id` (`plugin_metademands_fields_id`)
 ) ENGINE = InnoDB
