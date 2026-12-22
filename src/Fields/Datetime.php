@@ -78,7 +78,10 @@ class Datetime extends CommonDBTM
 
         echo TemplateRenderer::getInstance()->render(
             '@metademands/fields/field_span_widget.html.twig',
-            ['widget_html' => Html::showDateTimeField($namefield . "[" . $data['id'] . "]", $opt)],
+            [
+                'widget_html' => Html::showDateTimeField($namefield . "[" . $data['id'] . "]", $opt),
+                'attributes'  => Date::getCompareAttributes($data),
+            ],
         );
     }
 
@@ -93,7 +96,7 @@ class Datetime extends CommonDBTM
                 'use_future_date'       => $params['use_future_date'],
                 'use_date_now'          => $params['use_date_now'],
                 'additional_number_day' => $params['additional_number_day'],
-            ],
+            ] + Date::getCompareParameters($params),
         );
     }
 

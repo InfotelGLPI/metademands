@@ -1068,6 +1068,15 @@ class Field extends CommonDBChild implements ProvideTranslationsInterface
                                 : $prefill_field->fields['name']);
                         }
                     }
+                    // Date field compared with another one
+                    $date_compare_label = '';
+                    if (in_array($value['type'], Date::COMPARABLE_TYPES, true)
+                        && (int) ($fp_cur['date_compare_fields_id'] ?? 0) > 0) {
+                        $date_compare_label = Date::getCompareLabel(
+                            (string) ($fp_cur['date_compare_operator'] ?? Date::DEFAULT_COMPARE_OPERATOR),
+                            (int) $fp_cur['date_compare_fields_id'],
+                        );
+                    }
                     // Tasks launched by the field
                     $task_names = [];
                     foreach ($fo_cur as $opt) {
@@ -1146,6 +1155,7 @@ class Field extends CommonDBChild implements ProvideTranslationsInterface
                         'shown_blocks' => $shown_blocks,
                         'object_field_label' => $object_field_label === \Dropdown::EMPTY_VALUE ? '' : $object_field_label,
                         'parent_prefill_label' => $prefill_label,
+                        'date_compare_label' => $date_compare_label,
                         'task_names' => $task_names,
                         'debug_order' => $debug ? $value['order'] : null,
                     ];
@@ -2388,6 +2398,9 @@ class Field extends CommonDBChild implements ProvideTranslationsInterface
                 'location_depth' => (int) ($metademand_params->fields["location_depth"] ?? 0),
                 'show_location_card' => (int) ($metademand_params->fields["show_location_card"] ?? 0),
                 'parent_fields_id' => (int) ($metademand_params->fields["parent_fields_id"] ?? 0),
+                'date_compare_fields_id' => (int) ($metademand_params->fields["date_compare_fields_id"] ?? 0),
+                'date_compare_operator' => (string) ($metademand_params->fields["date_compare_operator"] ?? Date::DEFAULT_COMPARE_OPERATOR),
+                'itilvalidationtemplates_id' => (int) ($metademand_params->fields["itilvalidationtemplates_id"] ?? 0),
                 'level_comments' => $metademand_params->fields["level_comments"] ?? null,
                 'regex_example' => (string) ($metademand_params->fields["regex_example"] ?? ''),
                 'custom_values' => $custom_values,
@@ -3396,6 +3409,12 @@ class Field extends CommonDBChild implements ProvideTranslationsInterface
 
         // Options of other fields giving this field a value by default
         $purged_id = (int) $this->fields['id'];
+        // Date fields compared with this one
+        $DB->update(
+            FieldParameter::getTable(),
+            ['date_compare_fields_id' => 0],
+            ['date_compare_fields_id' => $purged_id],
+        );
         $DB->update(
             FieldOption::getTable(),
             ['default_field_id' => 0, 'default_value' => null],

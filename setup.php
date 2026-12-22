@@ -136,6 +136,8 @@ function plugin_init_metademands()
         $PLUGIN_HOOKS[Hooks::ADD_JAVASCRIPT_MODULE]['metademands'][] = 'scripts/wizard_layout.js';
         // ES module: delegated click listeners replacing the inline event handlers (CSP), in both interfaces
         $PLUGIN_HOOKS[Hooks::ADD_JAVASCRIPT_MODULE]['metademands'][] = 'scripts/csp_handlers.js';
+        // ES module: limits of the date fields (end of an interval, date compared with another one)
+        $PLUGIN_HOOKS[Hooks::ADD_JAVASCRIPT_MODULE]['metademands'][] = 'scripts/date_constraints.js';
         //        $PLUGIN_HOOKS["javascript"]['metademands'] = [PLUGIN_METADEMANDS_WEBDIR . "/lib/fuse.js"];
         //        $PLUGIN_HOOKS["javascript"]['metademands'] = [PLUGIN_METADEMANDS_WEBDIR . "/lib/fuzzysearch.js.php"];
 

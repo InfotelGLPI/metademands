@@ -93,6 +93,18 @@
                 {% endif %}
             </div>
         {% endif %}
+        {% if validation_template is not null %}
+            <div class="row g-2 align-items-center mb-2">
+                <label class="col-sm-3 col-form-label">{{ __('Validation template sent to the approver', 'metademands') }}</label>
+                <div class="col-sm-9">
+                    {{ fields.dropdownField('ITILValidationTemplate', 'itilvalidationtemplates_id', validation_template.value, '', bare|merge({
+                        'entity': validation_template.entity,
+                        'entity_sons': validation_template.entity_sons,
+                    })) }}
+                    <div class="form-text">{{ __('Approval step and comment of the validation requested from the user chosen in this field', 'metademands') }}</div>
+                </div>
+            </div>
+        {% endif %}
         {% if parent_prefill_choices|length > 0 %}
             <div class="row g-2 align-items-center mb-2">
                 <label class="col-sm-3 col-form-label">{{ __('Prefill with the field of the parent meta-demand', 'metademands') }}</label>
