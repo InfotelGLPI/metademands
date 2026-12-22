@@ -61,7 +61,7 @@ use GlpiPlugin\Resources\Resource;
 
 use function Safe\define;
 
-define('PLUGIN_METADEMANDS_VERSION', '3.7.6');
+define('PLUGIN_METADEMANDS_VERSION', '3.7.7');
 
 global $CFG_GLPI;
 
